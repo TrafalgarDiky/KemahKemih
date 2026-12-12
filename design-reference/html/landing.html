@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing — KemahKemih</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{margin:0;background:#161B36}
+a{color:#F2A65A}a:hover{color:#F6B877}
+.bg-sunrise{background-image:linear-gradient(180deg,rgba(20,24,40,.50) 0%,rgba(20,24,40,.15) 40%,rgba(20,24,40,.60) 100%),url(../img/sunrise.jpg)}
+.bg-magrib{background-image:linear-gradient(180deg,rgba(28,22,48,.45),rgba(28,22,48,.65)),url(../img/magrib.jpg)}
+.bg-night{background-image:linear-gradient(180deg,rgba(10,12,36,.30),rgba(10,12,36,.80)),url(../img/night.jpg)}
+.btn{transition:transform .2s,background-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.kartu{transition:transform .25s,background-color .25s}
+.kartu:hover{transform:translateY(-4px)}
+.marquee-track{animation:geser 30s linear infinite}
+.brand-box:hover .marquee-track{animation-play-state:paused}
+@keyframes geser{to{transform:translateX(-50%)}}
+@media (max-width:760px){.nav-links{display:none !important}.nav-ghost{display:none !important}}
+</style>
+
+</head>
+<body>
+<div style="font-family: 'Euclid Circular B', 'Poppins', system-ui, sans-serif; background-color: #161B36; color: #FFFFFF; -webkit-font-smoothing: antialiased">
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 10; padding: 22px 0">
+<div style="width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+<a href="#beranda" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none; font-size: 22px; font-weight: 700; letter-spacing: -0.3px"><svg aria-hidden="true" viewBox="0 0 256 256" width="30" height="30" fill="#F2A65A" style="flex-shrink: 0"><path d="M255.31,188.75l-64-144A8,8,0,0,0,184,40H72a8,8,0,0,0-7.31,4.75h0l0,.12v0L.69,188.75A8,8,0,0,0,8,200H248a8,8,0,0,0,7.31-11.25ZM64,184H20.31L64,85.7Zm16,0V85.7L123.69,184Z"></path></svg><span>Kemah<span style="color: #F2A65A">Kemih</span></span></a>
+<nav class="nav-links" style="display: flex; gap: 30px; font-size: 15px; font-weight: 500"><a href="#beranda" style="color: rgba(255,255,255,0.85); text-decoration: none">Beranda</a><a href="#katalog" style="color: rgba(255,255,255,0.85); text-decoration: none">Katalog</a><a href="#gabung" style="color: rgba(255,255,255,0.85); text-decoration: none">Gabung</a></nav>
+<div style="display: flex; gap: 10px; align-items: center">
+<a class="btn nav-ghost" href="popup-masuk.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: transparent; color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.6); padding: 11px 20px; font-size: 15px"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M141.66,133.66l-40,40a8,8,0,0,1-11.32-11.32L116.69,136H24a8,8,0,0,1,0-16h92.69L90.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,141.66,133.66ZM200,32H136a8,8,0,0,0,0,16h56V208H136a8,8,0,0,0,0,16h64a8,8,0,0,0,8-8V40A8,8,0,0,0,200,32Z"></path></svg>Masuk</a>
+<a class="btn" href="popup-daftar.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: #F2A65A; color: #2A1B0E; padding: 11px 20px; font-size: 15px">Daftar</a>
+</div>
+</div>
+</header>
+
+<section id="beranda" class="bg-sunrise" style="position: relative; min-height: 900px; display: flex; flex-direction: column; justify-content: center; background-size: cover; background-position: center; color: #FFFFFF">
+<div style="width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; box-sizing: border-box; padding-top: 140px; padding-bottom: 90px">
+<div style="max-width: 800px; margin: 0 auto; text-align: center">
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background-color: rgba(255,255,255,0.15); backdrop-filter: blur(6px); font-size: 14px; font-weight: 500"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z"></path></svg>Sewa alat camping &amp; pendakian</span>
+<h1 style="margin: 22px 0 0; font-size: 76px; line-height: 1.05; font-weight: 700; letter-spacing: -1.5px; text-shadow: 0 2px 24px rgba(0,0,0,0.25)">Berangkat pagi,<br>alat sudah siap.</h1>
+<p style="margin: 20px auto 0; max-width: 620px; font-size: 18px; line-height: 1.6; opacity: 0.92">KemahKemih menyewakan tenda, carrier, sleeping bag, sampai kompor. Pesan dari rumah, ambil di toko atau kami antar ke basecamp tujuanmu.</p>
+<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px">
+<a class="btn" href="#katalog" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: #F2A65A; color: #2A1B0E; padding: 15px 28px; font-size: 16px">Lihat Katalog<svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg></a>
+<a class="btn" href="#gabung" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: transparent; color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.6); padding: 15px 28px; font-size: 16px">Mulai Sewa</a>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 64px">
+<div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="30" height="30" fill="#F2A65A" style="flex-shrink: 0"><path d="M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z"></path></svg>
+<h3 style="margin: 6px 0 0; font-size: 17px; font-weight: 600">Diantar ke basecamp</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.85">Alat bisa diantar ke alamat atau titik pendakian pilihanmu.</p>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="30" height="30" fill="#F2A65A" style="flex-shrink: 0"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm0,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48ZM200,40H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-64,72V144a8,8,0,0,1,16,0v32a8,8,0,0,1-16,0Zm80-16a8,8,0,0,1-8,8H184v40a8,8,0,0,1-8,8H144a8,8,0,0,1,0-16h24V144a8,8,0,0,1,16,0v8h24A8,8,0,0,1,216,160Zm0,32v16a8,8,0,0,1-16,0V192a8,8,0,0,1,16,0Z"></path></svg>
+<h3 style="margin: 6px 0 0; font-size: 17px; font-weight: 600">Bayar fleksibel</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.85">Cash, transfer, atau QRIS. Pilih yang paling praktis.</p>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="30" height="30" fill="#F2A65A" style="flex-shrink: 0"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path></svg>
+<h3 style="margin: 6px 0 0; font-size: 17px; font-weight: 600">Alat terawat</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.85">Dicek dan dibersihkan setiap selesai dipakai.</p>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="30" height="30" fill="#F2A65A" style="flex-shrink: 0"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"></path></svg>
+<h3 style="margin: 6px 0 0; font-size: 17px; font-weight: 600">Harga per hari</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.85">Bayar sesuai lama sewa, total dihitung otomatis.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="katalog" class="bg-magrib" style="position: relative; min-height: 900px; display: flex; flex-direction: column; justify-content: center; background-size: cover; background-position: center; color: #FFFFFF">
+<div style="width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; box-sizing: border-box; padding-top: 120px; padding-bottom: 90px">
+<div style="max-width: 920px; margin: 0 auto; text-align: center">
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background-color: rgba(255,255,255,0.15); backdrop-filter: blur(6px); font-size: 14px; font-weight: 500"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z"></path></svg>Katalog alat</span>
+<h2 style="margin: 22px 0 0; font-size: 58px; line-height: 1.08; font-weight: 700; letter-spacing: -1px; text-shadow: 0 2px 20px rgba(0,0,0,0.3)">Sampai basecamp sore,<br>tenda berdiri sebelum gelap.</h2>
+<p style="margin: 20px auto 0; max-width: 620px; font-size: 18px; line-height: 1.6; opacity: 0.92">Beberapa alat yang bisa kamu sewa. Harga per hari, stok diperbarui setiap ada penyewaan.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 52px">
+<div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M136,192H8L72,48Z" opacity="0.2"></path><path d="M255.31,188.75l-64-144A8,8,0,0,0,184,40H72a8,8,0,0,0-7.27,4.69.21.21,0,0,0,0,.06l0,.12,0,0L.69,188.75A8,8,0,0,0,8,200H248a8,8,0,0,0,7.31-11.25ZM64,184H20.31L64,85.7Zm16,0V85.7L123.69,184Zm61.2,0L84.31,56H178.8l56.89,128Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Tenda</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Tenda Dome 4 Orang</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp35.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 8</span>
+</div>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M208,96V216a8,8,0,0,1-8,8H176V152a16,16,0,0,0-16-16H96a16,16,0,0,0-16,16v72H56a8,8,0,0,1-8-8V96A48,48,0,0,1,96,48h64A48,48,0,0,1,208,96Z" opacity="0.2"></path><path d="M168,40.58V32A24,24,0,0,0,144,8H112A24,24,0,0,0,88,32v8.58A56.09,56.09,0,0,0,40,96V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V96A56.09,56.09,0,0,0,168,40.58ZM112,24h32a8,8,0,0,1,8,8v8H104V32A8,8,0,0,1,112,24Zm56,136H88v-8a8,8,0,0,1,8-8h64a8,8,0,0,1,8,8ZM88,176h48v8a8,8,0,0,0,16,0v-8h16v40H88Zm112,40H184V152a24,24,0,0,0-24-24H96a24,24,0,0,0-24,24v64H56V96A40,40,0,0,1,96,56h64a40,40,0,0,1,40,40V216ZM152,88a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,88Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Carrier</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Carrier 60L</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp25.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 10</span>
+</div>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M248,112v56H112V80H216A32,32,0,0,1,248,112Z" opacity="0.2"></path><path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Tidur</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Sleeping Bag Polar</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp10.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 15</span>
+</div>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M216,80V184a24,24,0,0,1-24,24H64a24,24,0,0,1-24-24V80Z" opacity="0.2"></path><path d="M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Masak</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Kompor Portable</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp15.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 6</span>
+</div>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M248,112v56H112V80H216A32,32,0,0,1,248,112Z" opacity="0.2"></path><path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Tidur</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Matras Gulung</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp5.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 20</span>
+</div>
+</div><div class="kartu" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 16px 16px 20px; display: flex; flex-direction: column">
+<div style="height: 140px; border-radius: 14px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 256 256" width="64" height="64" fill="currentColor" style="flex-shrink: 0"><path d="M192,64V77.33a8,8,0,0,1-1.6,4.8l-20.8,27.74a8,8,0,0,0-1.6,4.8V224a8,8,0,0,1-8,8H96a8,8,0,0,1-8-8V114.67a8,8,0,0,0-1.6-4.8L65.6,82.13a8,8,0,0,1-1.6-4.8V64Z" opacity="0.2"></path><path d="M184,16H72A16,16,0,0,0,56,32V77.33a16.12,16.12,0,0,0,3.2,9.6L80,114.67V224a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16V114.67l20.8-27.74a16.12,16.12,0,0,0,3.2-9.6V32A16,16,0,0,0,184,16ZM72,32H184V56H72V32Zm91.2,73.07a16.12,16.12,0,0,0-3.2,9.6V224H96V114.67a16.12,16.12,0,0,0-3.2-9.6L72,77.33V72H184v5.33ZM136,120v32a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Z"></path></svg></div>
+<span style="margin: 14px 4px 0; font-size: 13px; font-weight: 500; opacity: 0.75">Lainnya</span>
+<h3 style="margin: 4px 4px 14px; font-size: 18px; font-weight: 600">Headlamp LED</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<span style="font-size: 18px; font-weight: 700">Rp8.000<span style="font-size: 14px; font-weight: 400; opacity: 0.75">/hari</span></span>
+<span style="padding: 5px 10px; border-radius: 999px; background-color: rgba(146,214,170,0.22); color: #C9F2D6; font-size: 12px; font-weight: 600">Stok 12</span>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: center; margin-top: 34px">
+<a class="btn" href="popup-masuk.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: #F2A65A; color: #2A1B0E; padding: 15px 28px; font-size: 16px">Sewa sekarang<svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg></a>
+</div>
+</div>
+</section>
+
+<section id="gabung" class="bg-night" style="position: relative; min-height: 900px; display: flex; flex-direction: column; justify-content: center; background-size: cover; background-position: center; color: #FFFFFF; justify-content: space-between">
+<div style="width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; box-sizing: border-box; flex-grow: 1; display: flex; align-items: center; justify-content: center; padding-top: 120px; padding-bottom: 60px">
+<div style="max-width: 800px; text-align: center">
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background-color: rgba(255,255,255,0.15); backdrop-filter: blur(6px); font-size: 14px; font-weight: 500"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"></path></svg>Malam di gunung</span>
+<h2 style="margin: 22px 0 0; font-size: 58px; line-height: 1.08; font-weight: 700; letter-spacing: -1px; text-shadow: 0 2px 20px rgba(0,0,0,0.3)">Siap untuk<br>perjalanan berikutnya?</h2>
+<p style="margin: 20px auto 0; max-width: 620px; font-size: 18px; line-height: 1.6; opacity: 0.92">Buat akun untuk memesan alat, memantau pesanan, dan melihat tagihan. Sudah punya akun? Langsung masuk.</p>
+<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px">
+<a class="btn" href="popup-daftar.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: #F2A65A; color: #2A1B0E; padding: 15px 28px; font-size: 16px"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"></path></svg>Daftar</a>
+<a class="btn" href="popup-masuk.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; background-color: transparent; color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.6); padding: 15px 28px; font-size: 16px"><svg aria-hidden="true" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" style="flex-shrink: 0"><path d="M141.66,133.66l-40,40a8,8,0,0,1-11.32-11.32L116.69,136H24a8,8,0,0,1,0-16h92.69L90.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,141.66,133.66ZM200,32H136a8,8,0,0,0,0,16h56V208H136a8,8,0,0,0,0,16h64a8,8,0,0,0,8-8V40A8,8,0,0,0,200,32Z"></path></svg>Masuk</a>
+</div>
+</div>
+</div>
+
+<footer style="padding-bottom: 28px">
+<div style="width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; box-sizing: border-box">
+<div class="brand-box" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; background-color: rgba(255,255,255,0.10); display: flex; align-items: center; gap: 24px; padding: 18px 24px; flex-wrap: wrap">
+<span style="flex-shrink: 0; padding-right: 24px; border-right: 1px solid rgba(255,255,255,0.25); font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; opacity: 0.75">Merek alat yang tersedia</span>
+<div style="flex: 1 1 300px; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)">
+<div class="marquee-track" style="display: flex; width: max-content"><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">EIGER</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">CONSINA</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">AREI</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">REI</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">NATUREHIKE</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">DEUTER</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">OSPREY</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">THE NORTH FACE</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">COLUMBIA</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">SALOMON</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">FORESTER</span><span style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">AVTECH</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">EIGER</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">CONSINA</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">AREI</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">REI</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">NATUREHIKE</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">DEUTER</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">OSPREY</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">THE NORTH FACE</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">COLUMBIA</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">SALOMON</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">FORESTER</span><span aria-hidden="true" style="padding: 0 30px; font-size: 20px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; opacity: 0.9">AVTECH</span></div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; font-size: 14px; opacity: 0.8">
+<div style="display: flex; gap: 20px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" viewBox="0 0 256 256" width="17" height="17" fill="#F2A65A" style="flex-shrink: 0"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"></path></svg>Jl. Ciledug Raya No. 99, Jakarta Selatan</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" viewBox="0 0 256 256" width="17" height="17" fill="#F2A65A" style="flex-shrink: 0"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"></path></svg>0812-3456-7800</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" viewBox="0 0 256 256" width="17" height="17" fill="#F2A65A" style="flex-shrink: 0"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"></path></svg>@kemahkemih</span></div>
+<p style="margin: 0">© 2026 KemahKemih · Dibuat oleh Kelompok 2 — Rafael Nugroho Diputra, Diky Firmansyah, Fikri Fauzi</p>
+</div>
+</div>
+</footer>
+</section>
+</div>
+
+</body>
+</html>

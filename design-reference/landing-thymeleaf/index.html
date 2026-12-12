@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KemahKemih — Sewa Alat Camping</title>
+
+    <!-- font cadangan (dipakai selama file Euclid Circular B belum ada) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ikon Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="nav">
+    <div class="wrap">
+        <a class="logo" href="#beranda"><i class="ph-fill ph-tent"></i><b>Kemah<span>Kemih</span></b></a>
+
+        <nav class="nav-links">
+            <a href="#beranda">Beranda</a>
+            <a href="#katalog">Katalog</a>
+            <a href="#gabung">Gabung</a>
+        </nav>
+
+        <!-- belum login -->
+        <div class="nav-actions" th:if="${namaLogin == null}">
+            <button type="button" class="btn btn-ghost" data-buka="masuk"><i class="ph ph-sign-in"></i>Masuk</button>
+            <button type="button" class="btn btn-primary" data-buka="daftar">Daftar</button>
+        </div>
+
+        <!-- sudah login -->
+        <div class="nav-actions" th:if="${namaLogin != null}">
+            <span class="hello" th:text="'Halo, ' + ${namaLogin}">Halo</span>
+            <a class="btn btn-primary"
+               th:href="${roleLogin == 'PELANGGAN'} ? @{/pelanggan/beranda} : @{/staff/dashboard}">
+                <i class="ph ph-squares-four"></i>Dashboard
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ================= 1. SUNRISE: PERKENALAN + KELEBIHAN ================= -->
+<section class="parallax" id="beranda">
+    <div class="bg" style="background-image: url('/img/sunrise.jpg')"></div>
+    <div class="shade shade-sunrise"></div>
+
+    <div class="wrap isi">
+        <div class="hero-content">
+            <span class="eyebrow"><i class="ph ph-mountains"></i>Sewa alat camping &amp; pendakian</span>
+            <h1>Berangkat pagi,<br>alat sudah siap.</h1>
+            <p>KemahKemih menyewakan tenda, carrier, sleeping bag, sampai kompor.
+               Pesan dari rumah, ambil di toko atau kami antar ke basecamp tujuanmu.</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary btn-lg" href="#katalog">Lihat Katalog <i class="ph ph-arrow-right"></i></a>
+                <a class="btn btn-ghost btn-lg" href="#gabung">Mulai Sewa</a>
+            </div>
+        </div>
+
+        <div class="glass-grid kelebihan">
+            <div class="glass-card">
+                <i class="ph ph-truck"></i>
+                <h4>Diantar ke basecamp</h4>
+                <p>Alat bisa diantar ke alamat atau titik pendakian pilihanmu.</p>
+            </div>
+            <div class="glass-card">
+                <i class="ph ph-qr-code"></i>
+                <h4>Bayar fleksibel</h4>
+                <p>Cash, transfer, atau QRIS. Pilih yang paling praktis.</p>
+            </div>
+            <div class="glass-card">
+                <i class="ph ph-shield-check"></i>
+                <h4>Alat terawat</h4>
+                <p>Dicek dan dibersihkan setiap selesai dipakai.</p>
+            </div>
+            <div class="glass-card">
+                <i class="ph ph-calendar-check"></i>
+                <h4>Harga per hari</h4>
+                <p>Bayar sesuai lama sewa, total dihitung otomatis.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 2. MAGRIB: KATALOG ================= -->
+<section class="parallax" id="katalog">
+    <div class="bg" style="background-image: url('/img/magrib.jpg')"></div>
+    <div class="shade shade-magrib"></div>
+
+    <div class="wrap isi">
+        <div class="hero-content">
+            <span class="eyebrow"><i class="ph ph-sun-horizon"></i>Katalog alat</span>
+            <h2>Sampai basecamp sore,<br>tenda berdiri sebelum gelap.</h2>
+            <p>Beberapa alat yang bisa kamu sewa. Harga per hari, stok diperbarui setiap ada penyewaan.</p>
+        </div>
+
+        <div class="glass-grid produk">
+            <div class="glass-card produk-card" th:each="b : ${barangPopuler}">
+                <div class="thumb">
+                    <img th:if="${b.foto != null}" th:src="@{'/uploads/' + ${b.foto}}" th:alt="${b.namaBarang}">
+                    <th:block th:if="${b.foto == null}">
+                        <th:block th:switch="${b.kategori}">
+                            <i th:case="'Tenda'" class="ph-duotone ph-tent"></i>
+                            <i th:case="'Carrier'" class="ph-duotone ph-backpack"></i>
+                            <i th:case="'Tidur'" class="ph-duotone ph-bed"></i>
+                            <i th:case="'Masak'" class="ph-duotone ph-cooking-pot"></i>
+                            <i th:case="*" class="ph-duotone ph-flashlight"></i>
+                        </th:block>
+                    </th:block>
+                </div>
+                <span class="kategori" th:text="${b.kategori}">Tenda</span>
+                <h4 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h4>
+                <div class="baris">
+                    <span class="harga">Rp<span th:text="${#numbers.formatInteger(b.hargaSewaPerHari, 3, 'POINT')}">35.000</span><small>/hari</small></span>
+                    <span class="stok" th:classappend="${b.stok == 0} ? 'habis'"
+                          th:text="${b.stok > 0} ? 'Stok ' + ${b.stok} : 'Habis'">Stok 8</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-cta">
+            <button type="button" class="btn btn-primary btn-lg" data-buka="masuk">Sewa sekarang <i class="ph ph-arrow-right"></i></button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= 3. NIGHT: DAFTAR / MASUK + FOOTER ================= -->
+<section class="parallax parallax-akhir" id="gabung">
+    <div class="bg" style="background-image: url('/img/night.jpg')"></div>
+    <div class="shade shade-night"></div>
+
+    <div class="wrap isi">
+        <div class="hero-content">
+            <span class="eyebrow"><i class="ph ph-moon-stars"></i>Malam di gunung</span>
+            <h2>Siap untuk<br>perjalanan berikutnya?</h2>
+            <p>Buat akun untuk memesan alat, memantau pesanan, dan melihat tagihan. Sudah punya akun? Langsung masuk.</p>
+
+            <div class="hero-cta" th:if="${namaLogin == null}">
+                <button type="button" class="btn btn-primary btn-lg" data-buka="daftar"><i class="ph ph-user-plus"></i>Daftar</button>
+                <button type="button" class="btn btn-ghost btn-lg" data-buka="masuk"><i class="ph ph-sign-in"></i>Masuk</button>
+            </div>
+            <div class="hero-cta" th:if="${namaLogin != null}">
+                <a class="btn btn-primary btn-lg"
+                   th:href="${roleLogin == 'PELANGGAN'} ? @{/pelanggan/beranda} : @{/staff/dashboard}">
+                    <i class="ph ph-squares-four"></i>Buka Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="wrap">
+            <!-- kotak transparan: merek berjalan -->
+            <div class="brand-box">
+                <span class="brand-label">Merek alat yang tersedia</span>
+                <div class="marquee">
+                    <!-- daftar merek ditulis 2x supaya putarannya menyambung tanpa jeda -->
+                    <div class="marquee-track">
+                        <span>EIGER</span><span>CONSINA</span><span>AREI</span><span>REI</span>
+                        <span>NATUREHIKE</span><span>DEUTER</span><span>OSPREY</span><span>THE NORTH FACE</span>
+                        <span>COLUMBIA</span><span>SALOMON</span><span>FORESTER</span><span>AVTECH</span>
+                        <span aria-hidden="true">EIGER</span><span aria-hidden="true">CONSINA</span><span aria-hidden="true">AREI</span><span aria-hidden="true">REI</span>
+                        <span aria-hidden="true">NATUREHIKE</span><span aria-hidden="true">DEUTER</span><span aria-hidden="true">OSPREY</span><span aria-hidden="true">THE NORTH FACE</span>
+                        <span aria-hidden="true">COLUMBIA</span><span aria-hidden="true">SALOMON</span><span aria-hidden="true">FORESTER</span><span aria-hidden="true">AVTECH</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- di luar kotak: kontak, tahun, pembuat -->
+            <div class="footer-bawah">
+                <div class="kontak">
+                    <span><i class="ph ph-map-pin"></i>Jl. Ciledug Raya No. 99, Jakarta Selatan</span>
+                    <span><i class="ph ph-whatsapp-logo"></i>0812-3456-7800</span>
+                    <span><i class="ph ph-instagram-logo"></i>@kemahkemih</span>
+                </div>
+                <p>© 2026 KemahKemih · Dibuat oleh Kelompok 2 — Rafael Nugroho Diputra, Diky Firmansyah, Fikri Fauzi</p>
+            </div>
+        </div>
+    </footer>
+</section>
+
+<!-- ================= POP-UP MASUK / DAFTAR (model slide) ================= -->
+<div class="modal" id="modalAkun" aria-hidden="true">
+    <div class="auth-box" id="authBox" role="dialog" aria-modal="true">
+        <button type="button" class="tutup" data-tutup aria-label="Tutup"><i class="ph ph-x"></i></button>
+
+        <!-- FORM MASUK -->
+        <div class="form-pane pane-masuk">
+            <form th:action="@{/login}" method="post">
+                <h3>Masuk</h3>
+                <p class="sub">Gunakan akun KemahKemih kamu.</p>
+
+                <label for="m-username">Username</label>
+                <input id="m-username" name="username" required>
+
+                <label for="m-password">Password</label>
+                <input id="m-password" name="password" type="password" required>
+
+                <button class="btn btn-dark btn-full" type="submit">Masuk</button>
+                <p class="pindah-hp">Belum punya akun? <a href="#" data-mode="daftar">Daftar</a></p>
+            </form>
+        </div>
+
+        <!-- FORM DAFTAR -->
+        <div class="form-pane pane-daftar">
+            <form th:action="@{/daftar}" method="post">
+                <h3>Daftar Akun</h3>
+                <p class="sub">Data sesuai KTP, dipakai sebagai jaminan penyewaan.</p>
+
+                <div class="dua-kolom">
+                    <div>
+                        <label for="d-ktp">No. KTP</label>
+                        <input id="d-ktp" name="noKtp" maxlength="16" placeholder="16 digit" required>
+                    </div>
+                    <div>
+                        <label for="d-nama">Nama Lengkap</label>
+                        <input id="d-nama" name="namaPelanggan" required>
+                    </div>
+                    <div>
+                        <label for="d-hp">No. HP</label>
+                        <input id="d-hp" name="noHp" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                    <div>
+                        <label for="d-email">Email <span class="opsional">(opsional)</span></label>
+                        <input id="d-email" name="email" type="email">
+                    </div>
+                </div>
+
+                <label for="d-alamat">Alamat</label>
+                <input id="d-alamat" name="alamat" required>
+
+                <label for="d-username">Username</label>
+                <input id="d-username" name="username" required>
+
+                <div class="dua-kolom">
+                    <div>
+                        <label for="d-password">Password</label>
+                        <input id="d-password" name="password" type="password" required>
+                    </div>
+                    <div>
+                        <label for="d-ulang">Ulangi Password</label>
+                        <input id="d-ulang" name="konfirmasiPassword" type="password" required>
+                    </div>
+                </div>
+
+                <button class="btn btn-dark btn-full" type="submit">Daftar</button>
+                <p class="pindah-hp">Sudah punya akun? <a href="#" data-mode="masuk">Masuk</a></p>
+            </form>
+        </div>
+
+        <!-- PANEL GESER (overlay) -->
+        <div class="overlay-wrap">
+            <div class="overlay">
+                <div class="overlay-panel overlay-kiri">
+                    <i class="ph ph-campfire"></i>
+                    <h3>Sudah punya akun?</h3>
+                    <p>Masuk untuk melihat pesanan dan tagihanmu.</p>
+                    <button type="button" class="btn btn-ghost" data-mode="masuk">Masuk</button>
+                </div>
+                <div class="overlay-panel overlay-kanan">
+                    <i class="ph ph-tent"></i>
+                    <h3>Baru di KemahKemih?</h3>
+                    <p>Daftar sekali, lalu pesan alat kapan saja dari rumah.</p>
+                    <button type="button" class="btn btn-ghost" data-mode="daftar">Daftar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script th:src="@{/js/landing.js}"></script>
+</body>
+</html>

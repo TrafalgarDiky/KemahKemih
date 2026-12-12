@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up Daftar — KemahKemih</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{margin:0}
+a{color:#C8682F}a:hover{color:#A9541F}
+.latar{background-image:linear-gradient(rgba(10,12,30,.62),rgba(10,12,30,.62)),url(../img/night.jpg)}
+.panel-gambar{background-image:linear-gradient(180deg,rgba(22,27,54,.35),rgba(22,27,54,.75)),url(../img/night.jpg)}
+input:focus{outline:none;border-color:#C8682F !important;background-color:#FFFFFF !important}
+.btn{transition:transform .2s,background-color .2s}
+.btn:hover{transform:translateY(-2px)}
+/* animasi geser: posisi diatur dari class mode-daftar */
+.pane,.overlay-wrap,.overlay,.overlay-panel{transition:transform .6s ease-in-out}
+.pane-masuk{z-index:2}
+.pane-daftar{z-index:1;opacity:0}
+.mode-daftar .pane-masuk{transform:translateX(100%)}
+.mode-daftar .pane-daftar{transform:translateX(100%);opacity:1;z-index:5;animation:muncul .6s}
+@keyframes muncul{0%,49.99%{opacity:0;z-index:1}50%,100%{opacity:1;z-index:5}}
+.mode-daftar .overlay-wrap{transform:translateX(-100%)}
+.mode-daftar .overlay{transform:translateX(50%)}
+.overlay-kiri{transform:translateX(-20%)}
+.mode-daftar .overlay-kiri{transform:translateX(0)}
+.mode-daftar .overlay-kanan{transform:translateX(20%)}
+</style>
+
+</head>
+<body>
+<div class="latar" style="font-family: 'Euclid Circular B', 'Poppins', system-ui, sans-serif; width: 1440px; height: 900px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; -webkit-font-smoothing: antialiased">
+<div class="auth-box mode-daftar" role="dialog" aria-modal="true" aria-label="Masuk atau daftar" style="position: relative; width: 980px; height: 640px; background-color: #FFFFFF; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.35)">
+<a href="landing.html" aria-label="Tutup" style="position: absolute; top: 16px; right: 16px; z-index: 200; width: 44px; height: 44px; border-radius: 50%; background-color: rgba(255,255,255,0.92); color: #1F2430; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.12)"><svg aria-hidden="true" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" style="flex-shrink: 0"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></a>
+<div class="pane pane-masuk" style="position: absolute; top: 0; left: 0; width: 50%; height: 100%; background-color: #FFFFFF; display: flex; overflow-y: auto">
+<form style="width: 100%; margin: auto 0; padding: 40px 44px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: #1F2430">Masuk</h2>
+<p style="margin: 6px 0 8px; font-size: 14px; color: #6B6F7B">Gunakan akun KemahKemih kamu.</p>
+<div><label for="m-username" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Username</label><input id="m-username" type="text" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div>
+<div><label for="m-password" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Password</label><input id="m-password" type="password" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div>
+<button type="button" class="btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; width: 100%; margin-top: 22px; padding: 13px; font-size: 15px; border: 0; cursor: pointer; font-family: inherit; background-color: #1F2430; color: #FFFFFF">Masuk</button>
+</form>
+</div>
+<div class="pane pane-daftar" style="position: absolute; top: 0; left: 0; width: 50%; height: 100%; background-color: #FFFFFF; display: flex; overflow-y: auto">
+<form style="width: 100%; margin: auto 0; padding: 40px 44px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: #1F2430">Daftar Akun</h2>
+<p style="margin: 6px 0 8px; font-size: 14px; color: #6B6F7B">Data sesuai KTP, dipakai sebagai jaminan penyewaan.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px"><div><label for="d-ktp" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">No. KTP</label><input id="d-ktp" type="text" placeholder="16 digit" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div><div><label for="d-nama" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Nama Lengkap</label><input id="d-nama" type="text" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px"><div><label for="d-hp" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">No. HP</label><input id="d-hp" type="tel" placeholder="08xxxxxxxxxx" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div><div><label for="d-email" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Email <span style="font-weight: 400; color: #6B6F7B">(opsional)</span></label><input id="d-email" type="email" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div></div>
+<div><label for="d-alamat" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Alamat</label><input id="d-alamat" type="text" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div>
+<div><label for="d-username" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Username</label><input id="d-username" type="text" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px"><div><label for="d-password" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Password</label><input id="d-password" type="password" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div><div><label for="d-ulang" style="display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #1F2430">Ulangi Password</label><input id="d-ulang" type="password" style="width: 100%; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #E6E1D8; border-radius: 10px; font-family: inherit; font-size: 14px; background-color: #FBFAF7; color: #1F2430; min-height: 44px"></div></div>
+<button type="button" class="btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; width: 100%; margin-top: 22px; padding: 13px; font-size: 15px; border: 0; cursor: pointer; font-family: inherit; background-color: #1F2430; color: #FFFFFF">Daftar</button>
+</form>
+</div>
+<div class="overlay-wrap" style="position: absolute; top: 0; left: 50%; width: 50%; height: 100%; overflow: hidden; z-index: 100">
+<div class="overlay panel-gambar" style="position: relative; left: -100%; width: 200%; height: 100%; background-size: cover; background-position: center">
+<div class="overlay-panel overlay-kiri" style="position: absolute; top: 0; left: 0; width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 52px; box-sizing: border-box; color: #FFFFFF">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="46" height="46" fill="#F2A65A" style="flex-shrink: 0"><path d="M223.62,226.42a8,8,0,0,1-10.05,5.2L128,204.39,42.43,231.62a8,8,0,1,1-4.85-15.25l64-20.37-64-20.38a8,8,0,1,1,4.85-15.24L128,187.6l85.57-27.22a8,8,0,1,1,4.85,15.24l-64,20.38,64,20.37A8,8,0,0,1,223.62,226.42ZM68,108c0-20.1,9.77-40.87,28.24-60a156,156,0,0,1,27.57-22.76,8,8,0,0,1,8.38,0C134.47,26.59,188,60.08,188,108a60,60,0,0,1-120,0Zm60,44a16,16,0,0,0,16-16c0-13.57-10-24.46-16-29.79-6,5.33-16,16.22-16,29.79A16,16,0,0,0,128,152ZM84,108a43.83,43.83,0,0,0,12.09,30.24c0-.74-.09-1.49-.09-2.24,0-28,26.44-45.91,27.56-46.66a8,8,0,0,1,8.88,0C133.56,90.09,160,108,160,136c0,.75,0,1.5-.09,2.24A43.83,43.83,0,0,0,172,108c0-32-32.26-58-44-66.34C116.27,50,84,76,84,108Z"></path></svg>
+<h2 style="margin: 14px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Sudah punya akun?</h2>
+<p style="margin: 10px 0 24px; line-height: 1.6; opacity: 0.9">Masuk untuk melihat pesanan dan tagihanmu.</p>
+<button type="button" class="btn" data-mode="masuk" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; padding: 11px 26px; font-size: 15px; cursor: pointer; font-family: inherit; background-color: transparent; color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.7)">Masuk</button>
+</div>
+<div class="overlay-panel overlay-kanan" style="position: absolute; top: 0; right: 0; width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 52px; box-sizing: border-box; color: #FFFFFF">
+<svg aria-hidden="true" viewBox="0 0 256 256" width="46" height="46" fill="#F2A65A" style="flex-shrink: 0"><path d="M255.31,188.75l-64-144A8,8,0,0,0,184,40H72a8,8,0,0,0-7.27,4.69.21.21,0,0,0,0,.06l0,.12,0,0L.69,188.75A8,8,0,0,0,8,200H248a8,8,0,0,0,7.31-11.25ZM64,184H20.31L64,85.7Zm16,0V85.7L123.69,184Zm61.2,0L84.31,56H178.8l56.89,128Z"></path></svg>
+<h2 style="margin: 14px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Baru di KemahKemih?</h2>
+<p style="margin: 10px 0 24px; line-height: 1.6; opacity: 0.9">Daftar sekali, lalu pesan alat kapan saja dari rumah.</p>
+<button type="button" class="btn" data-mode="daftar" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 600; text-decoration: none; box-sizing: border-box; min-height: 44px; padding: 11px 26px; font-size: 15px; cursor: pointer; font-family: inherit; background-color: transparent; color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.7)">Daftar</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+var box = document.querySelector('.auth-box');
+document.querySelectorAll('[data-mode]').forEach(function (b) {
+  b.addEventListener('click', function () { box.classList.toggle('mode-daftar', b.dataset.mode === 'daftar'); });
+});
+</script>
+</body>
+</html>
