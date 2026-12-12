@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar — KemahKemih</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-side">
+        <a class="brand" th:href="@{/}" style="color:#F4F2EC">Kemah<span>Kemih</span></a>
+        <div>
+            <h2>Buat akun,<br>pesan alat dari rumah.</h2>
+            <p style="margin-top:12px;opacity:.85">Pilih alat, tentukan tanggal, lalu ambil di toko atau kami antar ke titik pendakianmu.</p>
+        </div>
+        <small style="opacity:.6">© 2026 KemahKemih · Kelompok 2</small>
+    </div>
+
+    <div class="auth-form">
+        <form class="lebar" th:action="@{/daftar}" th:object="${form}" method="post" novalidate>
+            <h1>Daftar Akun</h1>
+            <p class="muted">Data sesuai KTP, dipakai sebagai jaminan penyewaan.</p>
+
+            <label for="noKtp">No. KTP (NIK)</label>
+            <input id="noKtp" th:field="*{noKtp}" th:errorclass="is-invalid" maxlength="16" placeholder="16 digit angka">
+            <div class="field-error" th:if="${#fields.hasErrors('noKtp')}" th:errors="*{noKtp}"></div>
+
+            <label for="namaPelanggan">Nama Lengkap</label>
+            <input id="namaPelanggan" th:field="*{namaPelanggan}" th:errorclass="is-invalid">
+            <div class="field-error" th:if="${#fields.hasErrors('namaPelanggan')}" th:errors="*{namaPelanggan}"></div>
+
+            <div class="grid-2">
+                <div>
+                    <label for="noHp">No. HP / WhatsApp</label>
+                    <input id="noHp" th:field="*{noHp}" th:errorclass="is-invalid" placeholder="08xxxxxxxxxx">
+                    <div class="field-error" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></div>
+                </div>
+                <div>
+                    <label for="email">Email <span class="muted">(opsional)</span></label>
+                    <input id="email" th:field="*{email}" th:errorclass="is-invalid">
+                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+            </div>
+
+            <label for="alamat">Alamat</label>
+            <textarea id="alamat" rows="2" th:field="*{alamat}" th:errorclass="is-invalid"></textarea>
+            <div class="field-error" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></div>
+
+            <label for="username">Username</label>
+            <input id="username" th:field="*{username}" th:errorclass="is-invalid">
+            <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+
+            <div class="grid-2">
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}" th:errorclass="is-invalid">
+                    <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                <div>
+                    <label for="konfirmasiPassword">Ulangi Password</label>
+                    <input id="konfirmasiPassword" type="password" th:field="*{konfirmasiPassword}" th:errorclass="is-invalid">
+                    <div class="field-error" th:if="${#fields.hasErrors('konfirmasiPassword')}" th:errors="*{konfirmasiPassword}"></div>
+                </div>
+            </div>
+
+            <button class="btn" type="submit" style="width:100%;margin-top:22px">Daftar</button>
+            <p class="muted" style="margin-top:16px;font-size:14px">
+                Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
+            </p>
+        </form>
+    </div>
+</div>
+</body>
+</html>

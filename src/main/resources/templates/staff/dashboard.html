@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — KemahKemih</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: topbar}"></div>
+<div class="container">
+    <div class="card">
+        <h1 th:text="'Halo, ' + ${namaLogin}">Halo</h1>
+        <p class="muted">Menu yang bisa kamu akses:</p>
+
+        <div class="menu-list">
+            <span>Dashboard</span><span>Pelanggan</span><span>Barang</span>
+            <span>Penyewaan</span><span>Pengembalian</span><span>Komplain</span>
+            <span>Pengeluaran</span><span>Laporan Penyewaan</span>
+            <!-- hanya muncul untuk pemilik -->
+            <th:block th:if="${roleLogin == 'PEMILIK'}">
+                <span class="khusus">Staff &amp; Akun</span>
+                <span class="khusus">Laporan Pengeluaran</span>
+                <span class="khusus">Laporan Laba</span>
+            </th:block>
+        </div>
+
+        <p class="muted">Tes hak akses: <a th:href="@{/pemilik/laporan-laba}">buka halaman Laporan Laba (khusus pemilik)</a></p>
+    </div>
+</div>
+</body>
+</html>
