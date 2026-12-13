@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!-- isi <head> yang sama untuk semua halaman setelah login.
+     Cara pakai: <head th:replace="~{fragments/kepala :: kepala('Judul Halaman')}"></head> -->
+<head th:fragment="kepala(judul)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${judul} + ' — KemahKemih'">KemahKemih</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <script th:src="@{/js/panel.js}" defer></script>
+</head>
+</html>

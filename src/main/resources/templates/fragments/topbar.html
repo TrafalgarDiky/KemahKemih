@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Baris atas: sapaan, judul halaman, tanggal, dan info akun.
+     Cara pakai: <header th:replace="~{fragments/topbar :: topbar('Judul')}"></header>
+     sapaan, namaDepan, tanggalHariIni, inisialLogin dikirim oleh InfoLoginAdvice -->
+<header th:fragment="topbar(judul)" class="kaca topbar">
+    <div>
+        <p class="redup" th:text="${sapaan} + ', ' + ${namaDepan}">Selamat malam, Agus</p>
+        <h1 th:text="${judul}">Ringkasan hari ini</h1>
+    </div>
+    <div class="topbar-kanan">
+        <span class="pil"><i class="ph ph-calendar-blank"></i><span th:text="${tanggalHariIni}">Minggu, 13 Desember 2026</span></span>
+        <div class="akun">
+            <span class="avatar" aria-hidden="true" th:text="${inisialLogin}">AH</span>
+            <div>
+                <strong th:text="${namaLogin}">Agus Headlamp</strong>
+                <span class="chip" th:classappend="${roleLogin == 'PEMILIK'} ? 'amber' : 'biru'" th:text="${roleLabel}">Pemilik</span>
+            </div>
+        </div>
+    </div>
+</header>
+</body>
+</html>

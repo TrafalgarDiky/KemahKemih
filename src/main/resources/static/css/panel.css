@@ -1,0 +1,142 @@
+/* ===== Tampilan semua halaman setelah login (tema malam + kartu kaca) ===== */
+:root{
+  --aksen:#F2A65A;--aksen-hover:#F6B877;--teks-aksen:#2A1B0E;
+  --redup:rgba(255,255,255,.68);--garis:rgba(255,255,255,.08);
+  --font:"Euclid Circular B","Poppins",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:#0E1030}
+body{margin:0;font-family:var(--font);color:#fff;-webkit-font-smoothing:antialiased}
+/* foto malam dibuat diam di belakang, tidak ikut ter-scroll */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,36,.35),rgba(10,12,36,.70)),url("/img/night.jpg") center/cover}
+a{color:var(--aksen);text-decoration:none}
+a:hover{color:var(--aksen-hover)}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--aksen);outline-offset:2px}
+.redup{color:var(--redup);font-size:14px}
+.kecil{font-size:13px}
+.mini{font-size:12px}
+.tebal{font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== SUSUNAN HALAMAN ===== */
+.layout{display:flex;align-items:flex-start;gap:24px;min-height:100vh;padding:24px}
+.isi{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}
+.kaca{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.18)}
+
+/* ===== SIDEBAR ===== */
+.sidebar{position:sticky;top:24px;width:260px;height:calc(100vh - 48px);flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:0 16px;border-radius:34px;
+  background:rgba(255,255,255,.06);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);color:rgba(255,255,255,.95);transition:width .3s;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.10),inset 0 0 60px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.25)}
+.sidebar header{display:flex;align-items:center;gap:10px;height:86px;flex-shrink:0;padding:10px 8px 0;border-bottom:1px solid var(--garis)}
+.sidebar .logo{width:34px;height:34px;object-fit:contain}
+.sidebar .merek{font-size:18px;font-weight:600;letter-spacing:.3px}
+.sidebar .merek span{color:var(--aksen)}
+.sidebar ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;width:100%}
+.sidebar .nav{flex:1;min-height:0;margin-top:8px;overflow-y:auto;scrollbar-width:none}
+.sidebar .nav > li{flex-shrink:0}
+.sidebar .nav > li:last-child{margin-top:auto;margin-bottom:16px}
+.sidebar .nav a,.sidebar .nav button{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:50px;padding:0 16px;border:0;border-radius:10px;
+  background:transparent;color:rgba(255,255,255,.95);font-family:inherit;font-size:15px;line-height:1;text-align:left;cursor:pointer;transition:background-color .3s}
+.sidebar .nav a:focus-visible,.sidebar .nav button:focus-visible{outline-offset:-2px}
+.sidebar .nav i{font-size:18px}
+.sidebar .nav a span,.sidebar .nav button span{flex:1}
+.sidebar .nav a:hover,.sidebar .nav button:hover{background:rgba(255,255,255,.04)}
+.sidebar .nav .active > a,.sidebar .nav .open > button{background:rgba(255,255,255,.10)}
+.sidebar .menu-toggle{margin-left:auto;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:18px;display:grid;place-items:center;cursor:pointer}
+.sidebar .menu-toggle:hover{background:rgba(255,255,255,.06)}
+.sidebar .nav .chevron{font-size:15px;transition:transform .3s}
+.sidebar .open > button .chevron{transform:rotate(-180deg)}
+/* submenu: tinggi baris 0fr -> 1fr supaya buka-tutupnya halus */
+.sidebar .sub-menu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s}
+.sidebar .sub-menu > ul{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .5s}
+.sidebar .open > .sub-menu{grid-template-rows:1fr}
+.sidebar .open > .sub-menu > ul{visibility:visible}
+.sidebar .nav .sub-menu a{height:44px;padding-left:48px;font-size:14px;color:rgba(255,255,255,.72)}
+.sidebar .sub-menu a::before{content:"";position:absolute;top:50%;left:24px;translate:0 -50%;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.35)}
+.sidebar .nav .sub-menu .current a{color:#fff;background:rgba(255,255,255,.08)}
+.sidebar .sub-menu .current a::before{background:var(--aksen)}
+
+/* ===== BARIS ATAS ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 24px}
+.topbar h1{margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.3px}
+.topbar-kanan{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.85)}
+.pil i{font-size:18px}
+.akun{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.akun > div{display:flex;flex-direction:column;gap:3px}
+.akun strong{font-size:14px;font-weight:600}
+.avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(242,166,90,.25);color:#FFE2C4;font-size:14px;font-weight:600}
+
+/* ===== KARTU RINGKASAN ===== */
+.kartu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.kartu{padding:22px;display:flex;flex-direction:column;gap:14px}
+.kartu-atas{display:flex;align-items:center;justify-content:space-between}
+.kartu strong{font-size:30px;font-weight:600;letter-spacing:-.5px}
+.ikon{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;background:rgba(242,166,90,.16);color:var(--aksen);font-size:20px}
+
+/* ===== TOMBOL ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.22);transition:background-color .2s}
+.btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn i{font-size:18px}
+.btn-utama{background:var(--aksen);color:var(--teks-aksen);border-color:transparent}
+.btn-utama:hover{background:var(--aksen-hover);color:var(--teks-aksen)}
+.btn-kecil{min-height:36px;padding:0 14px;font-size:13px}
+.aksi-cepat{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== PANEL, TABEL, DAFTAR ===== */
+.dua-sisi{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.panel{padding:20px 22px 10px}
+.panel-lebar{flex:2 1 560px;min-width:0;padding-top:22px}
+.kolom-samping{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.panel-judul{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.panel h2{font-size:18px;font-weight:600}
+.panel-judul p{margin-top:4px}
+.panel-kecil{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.panel-kecil > i{font-size:20px;color:var(--aksen)}
+.panel-kecil h2{flex:1;font-size:16px}
+.panel-kecil a{font-size:13px}
+.kosong{padding:16px 0 18px;font-size:14px;color:var(--redup)}
+.tabel-bungkus{position:relative;overflow-x:auto} /* relative: supaya .sr-only tidak melebarkan halaman di HP */
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;text-align:left;white-space:nowrap}
+th{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+td{font-size:14px;border-top:1px solid var(--garis)}
+td.kanan{text-align:right}
+td .baris{display:block}
+td .baris + .baris{margin-top:3px}
+.daftar{list-style:none;margin:0;padding:0}
+.daftar li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.daftar li + li{border-top:1px solid var(--garis)}
+.daftar li > div{min-width:0}
+.daftar p{font-size:14px;overflow-wrap:anywhere}
+.daftar p + p{margin-top:3px;font-size:13px}
+
+/* ===== CHIP STATUS ===== */
+.chip{display:inline-flex;align-self:flex-start;align-items:center;flex-shrink:0;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.amber{background:rgba(242,166,90,.20);color:#FFD9B0}
+.chip.hijau{background:rgba(120,210,150,.20);color:#C9F2D6}
+.chip.biru{background:rgba(120,170,255,.22);color:#D3E2FF}
+.chip.merah{background:rgba(255,120,110,.22);color:#FFD2CD}
+.chip.abu{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+
+/* ===== DESKTOP: sidebar diciutkan, tinggal ikon ===== */
+@media(min-width:901px){
+  .sidebar.ciut{width:82px}
+  .sidebar.ciut .logo,.sidebar.ciut .merek,.sidebar.ciut .nav span,.sidebar.ciut .chevron,.sidebar.ciut .sub-menu{display:none}
+  .sidebar.ciut .menu-toggle{margin:0 auto}
+}
+/* ===== HP / TABLET: sidebar pindah ke atas, menu dibuka lewat tombol ===== */
+@media(max-width:900px){
+  .layout{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
+  .sidebar{position:static;width:100%;height:auto;border-radius:24px}
+  .sidebar header{height:68px;padding-top:0;border-bottom:0}
+  .sidebar .nav{display:none;margin:0}
+  .sidebar.buka-hp .nav{display:flex}
+  .isi{flex:none;gap:16px}
+}
+@media(max-width:600px){
+  .panel-lebar,.kolom-samping{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -20,7 +20,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // halaman publik: boleh dibuka tanpa login
                 .requestMatchers("/", "/login", "/daftar", "/katalog/**", "/akses-ditolak",
-                                 "/css/**", "/js/**", "/img/**", "/uploads/**").permitAll()
+                                 "/css/**", "/js/**", "/img/**", "/fonts/**", "/uploads/**").permitAll()
                 // hak akses per role
                 .requestMatchers("/pemilik/**").hasRole("PEMILIK")
                 .requestMatchers("/staff/**").hasAnyRole("PEMILIK", "KARYAWAN")

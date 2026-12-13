@@ -1,32 +1,144 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard — KemahKemih</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/kepala :: kepala('Dashboard')}"></head>
 <body>
-<div th:replace="~{fragments/header :: topbar}"></div>
-<div class="container">
-    <div class="card">
-        <h1 th:text="'Halo, ' + ${namaLogin}">Halo</h1>
-        <p class="muted">Menu yang bisa kamu akses:</p>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
 
-        <div class="menu-list">
-            <span>Dashboard</span><span>Pelanggan</span><span>Barang</span>
-            <span>Penyewaan</span><span>Pengembalian</span><span>Komplain</span>
-            <span>Pengeluaran</span><span>Laporan Penyewaan</span>
-            <!-- hanya muncul untuk pemilik -->
-            <th:block th:if="${roleLogin == 'PEMILIK'}">
-                <span class="khusus">Staff &amp; Akun</span>
-                <span class="khusus">Laporan Pengeluaran</span>
-                <span class="khusus">Laporan Laba</span>
-            </th:block>
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${roleLogin == 'PEMILIK' ? 'Ringkasan hari ini' : 'Tugas hari ini'})}"></header>
+
+        <!-- ===== KARTU RINGKASAN ===== -->
+        <div class="kartu-grid">
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Pesanan baru</span><span class="ikon"><i class="ph ph-package"></i></span></div>
+                <strong th:text="${pesananOnline + pesananToko}">3</strong>
+                <span class="redup kecil" th:text="${pesananOnline} + ' online, ' + ${pesananToko} + ' di toko'">2 online, 1 di toko</span>
+            </div>
+
+            <!-- khusus karyawan -->
+            <div class="kaca kartu" th:if="${roleLogin == 'KARYAWAN'}">
+                <div class="kartu-atas"><span class="redup">Perlu verifikasi bayar</span><span class="ikon"><i class="ph ph-seal-check"></i></span></div>
+                <strong th:text="${perluVerifikasi}">1</strong>
+                <span class="redup kecil">bukti transfer / QRIS</span>
+            </div>
+
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Sedang disewa</span><span class="ikon"><i class="ph ph-tent"></i></span></div>
+                <strong th:text="${unitDisewa}">12</strong>
+                <span class="redup kecil" th:text="'dari ' + ${totalUnit} + ' unit alat'">dari 81 unit alat</span>
+            </div>
+
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Jatuh tempo hari ini</span><span class="ikon"><i class="ph ph-clock"></i></span></div>
+                <strong th:text="${#lists.size(jatuhTempo)}">2</strong>
+                <span class="redup kecil">perlu dikembalikan</span>
+            </div>
+
+            <!-- khusus pemilik -->
+            <div class="kaca kartu" th:if="${roleLogin == 'PEMILIK'}">
+                <div class="kartu-atas"><span class="redup" th:text="'Pendapatan ' + ${namaBulan}">Pendapatan Desember</span><span class="ikon"><i class="ph ph-wallet"></i></span></div>
+                <strong th:text="${pendapatan}">Rp 8,45 jt</strong>
+                <span class="redup kecil">sewa + denda, lunas</span>
+            </div>
         </div>
 
-        <p class="muted">Tes hak akses: <a th:href="@{/pemilik/laporan-laba}">buka halaman Laporan Laba (khusus pemilik)</a></p>
-    </div>
+        <!-- ===== TOMBOL CEPAT ===== -->
+        <div class="aksi-cepat">
+            <a class="btn btn-utama" th:href="@{/staff/penyewaan/tambah}"><i class="ph ph-plus"></i>Buat pesanan di toko</a>
+            <a class="btn" th:href="@{/staff/pengembalian/tambah}"><i class="ph ph-hand-coins"></i>Catat pengembalian</a>
+            <a class="btn" th:href="@{/staff/pengeluaran/tambah}"><i class="ph ph-receipt"></i>Catat pengeluaran</a>
+        </div>
+
+        <div class="dua-sisi">
+            <!-- ===== TABEL PESANAN TERBARU ===== -->
+            <section class="kaca panel panel-lebar">
+                <div class="panel-judul">
+                    <div>
+                        <h2>Pesanan terbaru</h2>
+                        <p class="redup kecil">Pesanan online dan di toko, terbaru di atas</p>
+                    </div>
+                    <a class="btn" th:href="@{/staff/penyewaan}">Lihat semua <i class="ph ph-arrow-up-right"></i></a>
+                </div>
+
+                <p class="kosong" th:if="${#lists.isEmpty(pesananTerbaru)}">Belum ada pesanan.</p>
+
+                <div class="tabel-bungkus" th:unless="${#lists.isEmpty(pesananTerbaru)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Pelanggan</th><th>Total</th><th>Bayar</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${pesananTerbaru}">
+                            <td class="tebal" th:text="${p.idPenyewaan}">SW014</td>
+                            <td>
+                                <span class="baris" th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</span>
+                                <span class="baris redup mini" th:text="${p.sumberPesanan} + ' · ' + ${p.caraTerima}">Online · Diantar</span>
+                            </td>
+                            <td class="tebal" th:text="${p.totalBiaya == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 210.000</td>
+                            <td><span th:replace="~{fragments/chip :: status(${p.statusBayar})}"></span></td>
+                            <td><span th:replace="~{fragments/chip :: status(${p.status})}"></span></td>
+                            <!-- tulisan tombol mengikuti langkah berikutnya dari pesanan -->
+                            <td class="kanan" th:with="aksi=${p.statusBayar == 'Menunggu Verifikasi' ? 'Verifikasi' : (p.status == 'Dipesan' ? 'Proses' : 'Detail')}">
+                                <a class="btn btn-kecil" th:classappend="${aksi != 'Detail'} ? 'btn-utama'"
+                                   th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}" th:text="${aksi}">Detail</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="kolom-samping">
+                <!-- ===== JATUH TEMPO ===== -->
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-clock"></i><h2>Jatuh tempo hari ini</h2><a th:href="@{/staff/pengembalian}">Lihat semua</a></div>
+                    <p class="kosong" th:if="${#lists.isEmpty(jatuhTempo)}">Tidak ada yang jatuh tempo.</p>
+                    <ul class="daftar">
+                        <li th:each="p : ${jatuhTempo}">
+                            <div>
+                                <p class="tebal" th:text="${p.idPenyewaan} + ' · ' + ${p.pelanggan.namaPelanggan}">SW008 · Budi</p>
+                                <!-- details.![...] = ambil nama barang dari setiap detail, lalu digabung dengan koma -->
+                                <p class="redup kecil" th:text="${#strings.listJoin(p.details.![barang.namaBarang], ', ')}">Tenda, Matras</p>
+                            </div>
+                            <span class="chip amber">Hari ini</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- ===== KOMPLAIN ===== -->
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-chat-circle-text"></i><h2>Komplain baru</h2><a th:href="@{/staff/komplain}">Lihat semua</a></div>
+                    <p class="kosong" th:if="${#lists.isEmpty(komplainAktif)}">Tidak ada komplain.</p>
+                    <ul class="daftar">
+                        <li th:each="k : ${komplainAktif}">
+                            <div>
+                                <p class="tebal" th:text="${k.idKomplain} + ' · ' + ${k.penyewaan.pelanggan.namaPelanggan}">KP003 · Rizky</p>
+                                <p class="redup kecil" th:text="${#strings.abbreviate(k.isiKomplain, 60)}">Resleting tenda macet</p>
+                            </div>
+                            <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- ===== STOK MENIPIS (khusus pemilik) ===== -->
+                <section class="kaca panel" th:if="${roleLogin == 'PEMILIK'}">
+                    <div class="panel-kecil"><i class="ph ph-warning"></i><h2>Stok menipis</h2><a th:href="@{/staff/barang}">Kelola barang</a></div>
+                    <p class="kosong" th:if="${#lists.isEmpty(stokMenipis)}">Semua stok aman.</p>
+                    <ul class="daftar">
+                        <li th:each="b : ${stokMenipis}">
+                            <div>
+                                <p class="tebal" th:text="${b.namaBarang}">Kompor Portable</p>
+                                <p class="redup kecil" th:text="${b.kategori}">Masak</p>
+                            </div>
+                            <span class="chip" th:classappend="${b.stok <= 2} ? 'merah' : 'amber'"
+                                  th:text="${b.stok == 0} ? 'Habis' : 'Sisa ' + ${b.stok}">Sisa 2</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
 </div>
 </body>
 </html>
