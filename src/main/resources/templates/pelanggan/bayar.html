@@ -60,14 +60,16 @@
                 <section class="kaca panel proses" th:switch="${tahap}">
                     <th:block th:case="'bayar'">
                         <h2>Cara bayar</h2>
-                        <!-- GANTI dua tulisan dalam kurung di bawah dengan data toko yang asli -->
+                        <!-- data pembayaran toko (contoh). Gambar QR: static/img/qris-toko.png -->
                         <div class="total-pesanan" th:if="${p.metodeBayar == 'QRIS'}">
                             <p class="redup kecil">Scan QRIS toko</p>
-                            <p class="tebal">(gambar QRIS toko belum diisi)</p>
+                            <img class="gambar-qris" th:src="@{/img/qris-toko.png}" alt="Kode QR pembayaran KemahKemih">
                         </div>
                         <div class="total-pesanan" th:unless="${p.metodeBayar == 'QRIS'}">
                             <p class="redup kecil">Transfer ke rekening toko</p>
-                            <p class="tebal">(nomor rekening toko belum diisi)</p>
+                            <strong>1234 5678 90</strong>
+                            <p>a/n PT. KemahKemih</p>
+                            <p class="tebal">Bank Bini</p>
                         </div>
                         <p class="redup kecil">Bayar sesuai total, lalu kirim foto atau tangkapan layar buktinya. Kalau bukti sebelumnya ditolak, kirim ulang di sini.</p>
 

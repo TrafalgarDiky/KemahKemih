@@ -79,6 +79,7 @@ public class PenyewaanController {
 
     private String tampilkanForm(Model model) {
         model.addAttribute("daftarBarang", barangService.cari("", ""));
+        model.addAttribute("daftarKategori", BarangService.KATEGORI);
         model.addAttribute("daftarPelanggan", pelangganService.cari(""));
         model.addAttribute("hariIni", LocalDate.now());
         return "staff/penyewaan-form";

@@ -10,25 +10,56 @@
         <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
 
         <form class="dua-sisi formulir-pesanan" id="formPesanan" th:action="@{/staff/penyewaan/tambah}" th:object="${form}" method="post" novalidate>
-            <!-- ===== PILIH BARANG ===== -->
             <section class="kaca panel panel-lebar">
+                <!-- ===== PILIH BARANG: klik barang = tambah 1 ke pesanan ===== -->
                 <h2>Pilih barang</h2>
-                <p class="redup kecil">Isi jumlah pada barang yang disewa, kosongkan yang lain.</p>
+                <div class="cari cari-tombol" role="search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="search" id="cariBarang" placeholder="Cari di semua kategori…" aria-label="Cari barang" autocomplete="off">
+                    <button class="btn btn-kecil btn-utama" type="button" id="tombolCari">Cari</button>
+                </div>
+                <div class="saring" id="saringKategori" role="group" aria-label="Saring kategori">
+                    <button class="btn" type="button" th:each="k : ${daftarKategori}" th:attr="data-kategori=${k}" th:text="${k}">Tenda</button>
+                </div>
 
-                <ul class="daftar pilih-barang">
+                <div class="rak-barang" id="rakBarang">
+                    <button class="rak-item" type="button" th:each="b : ${daftarBarang}" th:disabled="${b.stok == 0}"
+                            th:attr="data-id=${b.idBarang},data-kategori=${b.kategori},data-nama=${b.namaBarang}">
+                        <span th:replace="~{fragments/gambar-barang :: gambar(${b})}"></span>
+                        <span class="rak-teks">
+                            <span class="tebal" th:text="${b.namaBarang}">Tenda Dome 4 Orang</span>
+                            <span class="redup kecil" th:text="'Rp ' + ${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')} + '/hari'">Rp 35.000/hari</span>
+                            <span class="redup kecil" th:text="${b.stok == 0 ? 'Stok habis' : 'Stok ' + b.stok}">Stok 8</span>
+                        </span>
+                        <span class="rak-jumlah" hidden></span>
+                    </button>
+                </div>
+                <p class="kosong" id="rakKosong" hidden></p>
+
+                <!-- ===== BARANG DIPESAN: semua barang sudah ada di sini, yang belum dipilih disembunyikan ===== -->
+                <h2 class="judul-dipesan">Barang dipesan (<span id="jumlahDipesan">0</span>)</h2>
+                <p class="kosong" id="dipesanKosong">Belum ada barang. Klik barang di atas untuk menambahkan.</p>
+                <ul class="daftar pilih-barang" id="daftarDipesan">
                     <!-- nama input jumlah[B001] otomatis masuk ke Map jumlah di PenyewaanForm -->
-                    <li th:each="b : ${daftarBarang}" th:with="kolom=${'jumlah[' + b.idBarang + ']'}">
+                    <li class="baris-keranjang" th:each="b : ${daftarBarang}" th:attr="data-id=${b.idBarang}"
+                        th:with="kolom=${'jumlah[' + b.idBarang + ']'}, jumlah=${form.jumlah[b.idBarang]}, salah=${#fields.hasErrors(kolom)}"
+                        th:hidden="${(jumlah == null or jumlah <= 0) and !salah}">
                         <div class="sel-barang">
                             <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
                             <div>
                                 <p class="tebal" th:text="${b.namaBarang}">Tenda Dome 4 Orang</p>
-                                <p class="redup kecil" th:text="'Rp ' + ${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')} + '/hari · ' + ${b.stok == 0 ? 'stok habis' : 'stok ' + b.stok}">Rp 35.000/hari · stok 8</p>
-                                <p class="salah" th:if="${#fields.hasErrors(kolom)}">Harus berupa angka bulat</p>
+                                <p class="redup kecil" th:text="'Rp ' + ${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')} + '/hari · stok ' + ${b.stok}">Rp 35.000/hari · stok 8</p>
+                                <p class="salah" th:if="${salah}">Harus berupa angka bulat</p>
                             </div>
                         </div>
-                        <input class="kotak-jumlah" type="number" min="0" inputmode="numeric" placeholder="0"
-                               th:name="${kolom}" th:value="${form.jumlah[b.idBarang]}" th:max="${b.stok}" th:disabled="${b.stok == 0}"
-                               th:attr="data-harga=${b.hargaSewaPerHari},aria-label=${'Jumlah ' + b.namaBarang}">
+                        <div class="atur-jumlah">
+                            <button class="btn" type="button" data-ubah="-1" th:attr="aria-label=${'Kurangi ' + b.namaBarang}"><i class="ph ph-minus"></i></button>
+                            <input class="kotak-jumlah" type="number" min="0" inputmode="numeric"
+                                   th:name="${kolom}" th:value="${jumlah}" th:max="${b.stok}"
+                                   th:attr="data-harga=${b.hargaSewaPerHari},aria-label=${'Jumlah ' + b.namaBarang}">
+                            <button class="btn" type="button" data-ubah="1" th:attr="aria-label=${'Tambah ' + b.namaBarang}"><i class="ph ph-plus"></i></button>
+                            <button class="btn btn-bahaya" type="button" data-hapus th:attr="aria-label=${'Hapus ' + b.namaBarang}"><i class="ph ph-trash"></i></button>
+                        </div>
                     </li>
                 </ul>
             </section>
@@ -37,11 +68,25 @@
             <div class="kolom-samping">
                 <section class="kaca panel formulir formulir-sempit">
                     <div>
-                        <label for="noKtp">Pelanggan</label>
-                        <select id="noKtp" th:field="*{noKtp}" th:errorclass="tidak-valid">
-                            <option value="">Pilih pelanggan</option>
-                            <option th:each="k : ${daftarPelanggan}" th:value="${k.noKtp}" th:text="${k.namaPelanggan} + ' · ' + ${k.noHp}">Andi</option>
-                        </select>
+                        <label for="cariPelanggan">Pelanggan</label>
+                        <!-- yang dikirim ke server tetap No. KTP, diisi penyewaan.js saat nama diklik -->
+                        <input type="hidden" id="noKtp" th:field="*{noKtp}">
+                        <input id="cariPelanggan" type="search" placeholder="Ketik nama atau No. HP" autocomplete="off"
+                               th:classappend="${#fields.hasErrors('noKtp')} ? 'tidak-valid'">
+                        <div class="hasil-pelanggan" id="hasilPelanggan" hidden>
+                            <button type="button" th:each="k : ${daftarPelanggan}" th:attr="data-ktp=${k.noKtp},data-nama=${k.namaPelanggan},data-hp=${k.noHp}">
+                                <span class="tebal" th:text="${k.namaPelanggan}">Andi</span>
+                                <span class="redup kecil" th:text="${k.noHp}">081234567890</span>
+                            </button>
+                            <p class="redup kecil" id="pelangganKosong" hidden>Pelanggan tidak ditemukan</p>
+                        </div>
+                        <div class="pelanggan-terpilih" id="pelangganTerpilih" hidden>
+                            <div>
+                                <p class="tebal" id="namaTerpilih"></p>
+                                <p class="redup kecil" id="hpTerpilih"></p>
+                            </div>
+                            <button class="btn btn-kecil" type="button" id="gantiPelanggan">Ganti</button>
+                        </div>
                         <p class="salah" th:if="${#fields.hasErrors('noKtp')}" th:errors="*{noKtp}"></p>
                         <p class="kecil bantuan">Belum terdaftar? <a th:href="@{/staff/pelanggan/tambah}">Tambah pelanggan</a></p>
                     </div>

@@ -14,6 +14,7 @@
     <!-- ikon Phosphor -->
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 
+    <link rel="icon" type="image/png" th:href="@{/img/logo-kk.png}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>
 <body>
@@ -21,7 +22,7 @@
 <!-- ================= NAVBAR ================= -->
 <header class="nav">
     <div class="wrap">
-        <a class="logo" href="#beranda"><i class="ph-fill ph-tent"></i><b>Kemah<span>Kemih</span></b></a>
+        <a class="logo" href="#beranda"><img th:src="@{/img/logo-kk.png}" alt=""><b>Kemah<span>Kemih</span></b></a>
 
         <nav class="nav-links">
             <a href="#beranda">Beranda</a>
@@ -168,14 +169,12 @@
             <div class="brand-box">
                 <span class="brand-label">Merek alat yang tersedia</span>
                 <div class="marquee">
-                    <!-- daftar merek ditulis 2x supaya putarannya menyambung tanpa jeda -->
+                    <!-- daftar logo diulang 2x supaya putarannya menyambung tanpa jeda; gambarnya di static/img/merek -->
                     <div class="marquee-track">
-                        <span>EIGER</span><span>CONSINA</span><span>AREI</span><span>REI</span>
-                        <span>NATUREHIKE</span><span>DEUTER</span><span>OSPREY</span><span>THE NORTH FACE</span>
-                        <span>COLUMBIA</span><span>SALOMON</span><span>FORESTER</span><span>AVTECH</span>
-                        <span aria-hidden="true">EIGER</span><span aria-hidden="true">CONSINA</span><span aria-hidden="true">AREI</span><span aria-hidden="true">REI</span>
-                        <span aria-hidden="true">NATUREHIKE</span><span aria-hidden="true">DEUTER</span><span aria-hidden="true">OSPREY</span><span aria-hidden="true">THE NORTH FACE</span>
-                        <span aria-hidden="true">COLUMBIA</span><span aria-hidden="true">SALOMON</span><span aria-hidden="true">FORESTER</span><span aria-hidden="true">AVTECH</span>
+                        <th:block th:each="putaran : ${#numbers.sequence(1, 2)}">
+                            <img th:each="merek : ${ {'eiger', 'naturehike', 'consina', 'the-north-face', 'rei', 'osprey', 'salomon', 'bgn', 'kopdes', 'sawit'} }"
+                                 th:src="@{/img/merek/{nama}.png(nama=${merek})}" th:alt="${putaran == 1 ? merek : ''}">
+                        </th:block>
                     </div>
                 </div>
             </div>
