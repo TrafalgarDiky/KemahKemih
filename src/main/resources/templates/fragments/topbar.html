@@ -14,14 +14,35 @@
         <!-- ikon keranjang, khusus pelanggan. @keranjang = bean Keranjang milik session yang sedang login -->
         <a class="pil ikon-keranjang" th:if="${roleLogin == 'PELANGGAN'}" th:href="@{/pelanggan/keranjang}">
             <i class="ph ph-shopping-cart-simple"></i><span>Keranjang</span><strong id="angkaKeranjang" th:text="${@keranjang.totalUnit()}">2</strong></a>
-        <div class="akun">
-            <span class="avatar" aria-hidden="true" th:text="${inisialLogin}">AH</span>
-            <div>
-                <strong th:text="${namaLogin}">Agus Headlamp</strong>
-                <span class="chip" th:classappend="${roleLogin == 'PEMILIK' ? 'amber' : (roleLogin == 'KARYAWAN' ? 'biru' : 'hijau')}" th:text="${roleLabel}">Pemilik</span>
+        <!-- pelanggan: logo akun langsung membuka halaman Profil -->
+        <a class="akun" th:if="${roleLogin == 'PELANGGAN'}" th:href="@{/pelanggan/profil}" title="Profil" aria-label="Buka profil">
+            <span th:replace="~{:: avatar}"></span></a>
+
+        <!-- pemilik dan karyawan: details/summary adalah buka-tutup bawaan HTML.
+             setelah upload, menunya dibuka lagi supaya pesannya terlihat -->
+        <details class="akun" id="menuAkun" th:unless="${roleLogin == 'PELANGGAN'}" th:open="${pesanFoto != null}">
+            <summary title="Info akun" aria-label="Info akun"><span th:replace="~{:: avatar}"></span><i class="ph-fill ph-caret-down"></i></summary>
+            <div class="akun-menu">
+                <p><i class="ph-fill ph-user"></i><strong th:text="${namaLogin}">Agus Headlamp</strong></p>
+                <p><i class="ph-fill ph-briefcase"></i><span th:text="${roleLabel}">Pemilik</span></p>
+                <form th:replace="~{:: uploadFoto}"></form>
+                <p class="akun-pesan" role="status" th:if="${pesanFoto != null}" th:classappend="${fotoGagal} ? 'salah'" th:text="${pesanFoto}">Foto profil tersimpan</p>
             </div>
-        </div>
+        </details>
     </div>
 </header>
+
+<!-- logo akun: foto profil, atau inisial nama kalau belum ada foto -->
+<span th:fragment="avatar" class="avatar">
+    <img th:if="${fotoLogin != null}" th:src="@{/uploads/{f}(f=${fotoLogin})}" alt="">
+    <th:block th:if="${fotoLogin == null}" th:text="${inisialLogin}">AH</th:block>
+</span>
+
+<!-- label berfungsi sebagai tombol pilih file; foto-profil.js mengirim form begitu foto dipilih -->
+<form th:fragment="uploadFoto" class="upload-foto" th:action="@{/akun/foto}" method="post" enctype="multipart/form-data">
+    <input class="sr-only" id="fotoProfil" name="fotoProfil" type="file" accept="image/jpeg,image/png,image/webp">
+    <label for="fotoProfil"><i class="ph-fill ph-camera"></i><span th:text="${fotoLogin == null} ? 'Upload foto profil' : 'Ganti foto profil'">Upload foto profil</span></label>
+    <script th:src="@{/js/foto-profil.js}" defer></script>
+</form>
 </body>
 </html>

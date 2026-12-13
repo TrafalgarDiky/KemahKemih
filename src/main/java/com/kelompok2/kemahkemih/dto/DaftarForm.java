@@ -20,9 +20,11 @@ public class DaftarForm {
     private String noHp;
 
     @Email(message = "Format email tidak valid")
+    @Size(max = 100, message = "Email maksimal 100 karakter")
     private String email;
 
     @NotBlank(message = "Alamat wajib diisi")
+    @Size(max = 255, message = "Alamat maksimal 255 karakter")
     private String alamat;
 
     @NotBlank(message = "Username wajib diisi")
@@ -31,7 +33,7 @@ public class DaftarForm {
     private String username;
 
     @NotBlank(message = "Password wajib diisi")
-    @Size(min = 6, message = "Password minimal 6 karakter")
+    @Pattern(regexp = "|[\\x21-\\x7E]{6,50}", message = "Password 6-50 karakter tanpa spasi")
     private String password;
 
     @NotBlank(message = "Konfirmasi password wajib diisi")

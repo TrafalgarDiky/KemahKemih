@@ -30,6 +30,9 @@ public class Akun {
     @Column(length = 20, nullable = false)
     private String statusAkun = "Aktif";
 
+    @Column(length = 255)
+    private String fotoProfil;       // nama file gambar, kosong = tampilkan inisial nama
+
     public Integer getIdAkun() {
         return idAkun;
     }
@@ -58,6 +61,10 @@ public class Akun {
         return statusAkun;
     }
 
+    public String getFotoProfil() {
+        return fotoProfil;
+    }
+
     public void setIdAkun(Integer idAkun) {
         this.idAkun = idAkun;
     }
@@ -84,6 +91,10 @@ public class Akun {
 
     public void setStatusAkun(String statusAkun) {
         this.statusAkun = statusAkun;
+    }
+
+    public void setFotoProfil(String fotoProfil) {
+        this.fotoProfil = fotoProfil;
     }
     
 }

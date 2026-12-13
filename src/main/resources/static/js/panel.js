@@ -43,6 +43,18 @@ if (sidebar) {
   });
 }
 
+// ================= INFO AKUN DI KANAN ATAS =================
+// buka-tutupnya bawaan <details>; di sini hanya menutup saat klik di luar atau tombol Esc
+const menuAkun = document.getElementById("menuAkun");
+if (menuAkun) {
+  document.addEventListener("click", (e) => {
+    if (!menuAkun.contains(e.target)) menuAkun.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") menuAkun.open = false;
+  });
+}
+
 // ================= KONFIRMASI HAPUS =================
 // berlaku untuk semua <form data-konfirmasi="pertanyaan">
 document.querySelectorAll("form[data-konfirmasi]").forEach((form) => {

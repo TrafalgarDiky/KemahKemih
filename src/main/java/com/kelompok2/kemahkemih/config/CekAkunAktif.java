@@ -22,7 +22,7 @@ public class CekAkunAktif implements HandlerInterceptor, WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this).addPathPatterns("/staff/**", "/pemilik/**", "/pelanggan/**");
+        registry.addInterceptor(this).addPathPatterns("/staff/**", "/pemilik/**", "/pelanggan/**", "/akun/**");
     }
 
     // dijalankan sebelum controller. hasil false = permintaan dihentikan di sini

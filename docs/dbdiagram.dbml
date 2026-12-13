@@ -29,6 +29,7 @@ Table akun {
   id_staff varchar(10) [unique, note: 'terisi kalau pemilik atau karyawan']
   no_ktp varchar(16) [unique, note: 'terisi kalau pelanggan']
   status_akun varchar(20) [not null]
+  foto_profil varchar(255) [note: 'BARU. nama file foto, kosong = tampilkan inisial nama']
 }
 
 Table barang {

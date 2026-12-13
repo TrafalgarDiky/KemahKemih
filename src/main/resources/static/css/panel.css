@@ -58,14 +58,40 @@ h1,h2,p{margin:0}
 .sidebar .sub-menu .current a::before{background:var(--aksen)}
 
 /* ===== BARIS ATAS ===== */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 24px}
+.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 24px}
 .topbar h1{margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.3px}
 .topbar-kanan{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.85)}
 .pil i{font-size:18px}
-.akun{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
-.akun > div{display:flex;flex-direction:column;gap:3px}
-.akun strong{font-size:14px;font-weight:600}
+.akun{position:relative;margin-left:auto;border-radius:999px}
+.akun summary{display:flex;align-items:center;gap:8px;padding-right:4px;list-style:none;border-radius:999px;color:rgba(255,255,255,.85);cursor:pointer}
+.akun summary::-webkit-details-marker{display:none}
+.akun summary i{font-size:13px;transition:rotate .2s}
+.akun[open] summary i{rotate:180deg}
+.akun .avatar{width:46px;height:46px;border:2px solid rgba(255,255,255,.25)}
+.akun:hover .avatar,.akun[open] .avatar{border-color:var(--aksen)}
+.akun-menu{position:absolute;top:calc(100% + 14px);right:0;width:240px;border-radius:14px;background:#38406B;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+/* panah kecil yang menunjuk ke logo akun */
+.akun-menu::before{content:"";position:absolute;top:-7px;right:34px;width:16px;height:16px;rotate:45deg;border-radius:3px;background:#38406B}
+.akun-menu > p,.akun-menu label{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 18px;font-size:15px;line-height:1.35}
+.akun-menu > * + *{border-top:1px solid rgba(255,255,255,.12)}
+.akun-menu i{font-size:19px;flex-shrink:0;color:rgba(255,255,255,.75)}
+.akun-menu strong{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.akun-menu form{margin:0}
+.akun-menu label{cursor:pointer;border-radius:0 0 14px 14px}
+.akun-menu label:hover{background:rgba(255,255,255,.12)}
+.akun-menu .akun-pesan{font-size:13px;color:#C9F2D6}
+.akun-menu .akun-pesan.salah{color:#FFD2CD}
+.upload-foto input:focus-visible + label{outline:2px solid var(--aksen);outline-offset:-2px}
+.avatar{overflow:hidden}
+.avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.foto-akun{display:flex;align-items:center;gap:18px;padding-bottom:20px}
+.foto-akun > div{min-width:0}
+.foto-akun h2{overflow-wrap:anywhere}
+.foto-akun .avatar{width:84px;height:84px;font-size:28px}
+.foto-akun form{margin:10px 0 8px}
+.foto-akun label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);font-size:14px;font-weight:600;cursor:pointer}
+.foto-akun label:hover{background:rgba(255,255,255,.14)}
 .avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(242,166,90,.25);color:#FFE2C4;font-size:14px;font-weight:600}
 
 /* ===== KARTU RINGKASAN ===== */
@@ -186,6 +212,7 @@ td .baris + .baris,dd .baris + .baris{margin-top:3px}
 .formulir label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
 .formulir label .redup{font-weight:400}
 .formulir input,.formulir select,.formulir textarea{width:100%;min-height:46px;padding:11px 16px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;color-scheme:dark;font-family:inherit;font-size:14px}
+.judul-form{margin:0;font-size:18px;font-weight:600}
 .formulir textarea{resize:vertical;line-height:1.5}
 .formulir ::placeholder{color:rgba(255,255,255,.5)}
 .formulir option{background:#1B1E45;color:#fff}

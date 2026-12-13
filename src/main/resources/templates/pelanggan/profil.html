@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Profil')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('profil')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Profil')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+        <p class="pesan" role="status" th:if="${pesanFoto != null}" th:classappend="${fotoGagal} ? 'gagal' : 'sukses'">
+            <i class="ph" th:classappend="${fotoGagal} ? 'ph-warning-circle' : 'ph-check-circle'"></i><span th:text="${pesanFoto}">Foto profil tersimpan</span></p>
+
+        <div class="dua-sisi">
+            <!-- ===== DATA DIRI ===== -->
+            <form class="kaca formulir panel-lebar" th:action="@{/pelanggan/profil}" th:object="${form}" method="post" novalidate>
+                <div class="formulir-isi">
+                    <h2 class="judul-form">Data diri</h2>
+                    <div class="formulir-dua">
+                        <div>
+                            <label for="username">Username</label>
+                            <input id="username" th:value="${akun.username}" readonly>
+                        </div>
+                        <div>
+                            <label for="noKtp">No. KTP</label>
+                            <!-- hanya untuk dilihat: server memakai No. KTP milik akun yang login, bukan isian ini -->
+                            <input id="noKtp" name="noKtp" th:value="${akun.pelanggan.noKtp}" readonly>
+                        </div>
+                    </div>
+                    <p class="redup mini">Username dan No. KTP tidak bisa diubah.</p>
+
+                    <div>
+                        <label for="namaPelanggan">Nama lengkap</label>
+                        <input id="namaPelanggan" th:field="*{namaPelanggan}" th:errorclass="tidak-valid" maxlength="100" autocomplete="name">
+                        <p class="salah" th:if="${#fields.hasErrors('namaPelanggan')}" th:errors="*{namaPelanggan}"></p>
+                    </div>
+                    <div class="formulir-dua">
+                        <div>
+                            <label for="noHp">No. HP</label>
+                            <input id="noHp" type="tel" th:field="*{noHp}" th:errorclass="tidak-valid" maxlength="13" autocomplete="tel" placeholder="08xxxxxxxxxx">
+                            <p class="salah" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
+                        </div>
+                        <div>
+                            <label for="email">Email <span class="redup">(opsional)</span></label>
+                            <input id="email" type="email" th:field="*{email}" th:errorclass="tidak-valid" maxlength="100" autocomplete="email">
+                            <p class="salah" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="alamat">Alamat</label>
+                        <textarea id="alamat" rows="3" th:field="*{alamat}" th:errorclass="tidak-valid" maxlength="255"></textarea>
+                        <p class="salah" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></p>
+                    </div>
+                    <div class="aksi-cepat">
+                        <button class="btn btn-utama" type="submit">Simpan perubahan</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- ===== PASSWORD ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel foto-akun">
+                    <span th:replace="~{fragments/topbar :: avatar}"></span>
+                    <div>
+                        <h2 th:text="${namaLogin}">Andi Bersari</h2>
+                        <form th:replace="~{fragments/topbar :: uploadFoto}"></form>
+                        <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+                    </div>
+                </section>
+
+                <!-- password sengaja memakai name biasa, bukan th:field, supaya isinya tidak pernah ditulis ulang ke halaman -->
+                <form class="kaca formulir formulir-sempit" th:action="@{/pelanggan/profil/password}" th:object="${sandi}" method="post" novalidate>
+                    <h2 class="judul-form">Ganti password</h2>
+                    <div>
+                        <label for="passwordLama">Password lama</label>
+                        <input id="passwordLama" name="passwordLama" type="password" th:classappend="${#fields.hasErrors('passwordLama')} ? 'tidak-valid'" autocomplete="current-password">
+                        <p class="salah" th:if="${#fields.hasErrors('passwordLama')}" th:errors="*{passwordLama}"></p>
+                    </div>
+                    <div>
+                        <label for="passwordBaru">Password baru</label>
+                        <input id="passwordBaru" name="passwordBaru" type="password" th:classappend="${#fields.hasErrors('passwordBaru')} ? 'tidak-valid'" maxlength="50" autocomplete="new-password">
+                        <p class="salah" th:if="${#fields.hasErrors('passwordBaru')}" th:errors="*{passwordBaru}"></p>
+                        <label class="centang"><input type="checkbox" data-lihat-password="passwordBaru">Tampilkan password baru</label>
+                    </div>
+                    <div>
+                        <label for="konfirmasi">Ulangi password baru</label>
+                        <input id="konfirmasi" name="konfirmasi" type="password" th:classappend="${#fields.hasErrors('konfirmasi')} ? 'tidak-valid'" maxlength="50" autocomplete="new-password">
+                        <p class="salah" th:if="${#fields.hasErrors('konfirmasi')}" th:errors="*{konfirmasi}"></p>
+                    </div>
+                    <button class="btn btn-utama" type="submit">Ganti password</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -38,6 +38,7 @@ public class InfoLoginAdvice {
             model.addAttribute("namaLogin", nama);
             model.addAttribute("roleLogin", akun.getRole());
             model.addAttribute("roleLabel", label);
+            model.addAttribute("fotoLogin", akun.getFotoProfil()); // null kalau belum upload
 
             // untuk baris atas (fragments/topbar.html)
             String[] kata = nama.trim().split("\\s+");
