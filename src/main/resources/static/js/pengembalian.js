@@ -9,7 +9,7 @@ function hitungDenda() {
 
   // denda telat = hari telat x harga sewa per hari semua barang
   const telat = hariTelat * Number(formPengembalian.dataset.sewaPerHari);
-  const rusak = Math.max(0, Number(document.getElementById("dendaKerusakan").value) || 0);
+  const rusak = Number(document.getElementById("dendaKerusakan").value.replace(/\D/g, "")); // titik ribuan dibuang dulu
 
   document.getElementById("rincianDenda").textContent =
     (hariTelat ? `Telat ${hariTelat} hari ${rupiah(telat)}` : "Tepat waktu") + (rusak ? ` + rusak ${rupiah(rusak)}` : "");

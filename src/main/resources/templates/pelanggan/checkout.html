@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Checkout')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('katalog')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Checkout')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <form class="dua-sisi formulir-pesanan" id="formCheckout" th:action="@{/pelanggan/checkout}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" name="total" th:value="${total}">
+
+            <!-- ===== PENGIRIMAN DAN PEMBAYARAN ===== -->
+            <section class="kaca panel panel-lebar formulir formulir-sempit">
+                <h2>Pengiriman dan pembayaran</h2>
+                <div>
+                    <label for="caraTerima">Cara terima</label>
+                    <select id="caraTerima" th:field="*{caraTerima}" th:errorclass="tidak-valid">
+                        <option value="Ambil di Toko">Ambil di toko · gratis</option>
+                        <option value="Diantar" th:disabled="${!bolehDiantar}"
+                                th:text="${bolehDiantar} ? 'Diantar · gratis sampai ' + ${@penyewaanService.gratisKm()} + ' km' : 'Diantar · minimal ' + ${@penyewaanService.minimalAntar()} + ' barang'">Diantar</option>
+                    </select>
+                    <p class="salah" th:if="${#fields.hasErrors('caraTerima')}" th:errors="*{caraTerima}"></p>
+                    <p class="redup kecil bantuan" th:unless="${bolehDiantar}">
+                        <span th:text="'Minimal ' + ${@penyewaanService.minimalAntar()} + ' barang untuk diantar, keranjangmu baru ' + ${form.totalUnit()} + '.'">Minimal 10 barang untuk diantar.</span>
+                        <a th:href="@{/pelanggan/katalog}">Tambah barang</a></p>
+                </div>
+
+                <!-- disembunyikan checkout.js kalau barang diambil di toko -->
+                <div data-khusus-antar>
+                    <label for="alamatAntar">Alamat antar</label>
+                    <textarea id="alamatAntar" rows="2" th:field="*{alamatAntar}" th:errorclass="tidak-valid" maxlength="255" placeholder="Basecamp Cibodas"></textarea>
+                    <p class="salah" th:if="${#fields.hasErrors('alamatAntar')}" th:errors="*{alamatAntar}"></p>
+                </div>
+                <p class="pesan perlu" data-khusus-antar><i class="ph ph-truck"></i>
+                    <span th:text="'Ongkir gratis untuk jarak sampai ' + ${@penyewaanService.gratisKm()} + ' km. Selebihnya ' + ${@formatRupiah.tulis(@penyewaanService.tarifPerKm())} + ' per km. Staff mengukur jaraknya setelah pesanan masuk, lalu kamu bisa membayar totalnya. Saat barang tiba, cek kondisinya bersama pengantar.'">Ongkir dihitung per kilometer</span></p>
+
+                <div>
+                    <label for="metodeBayar">Metode bayar</label>
+                    <select id="metodeBayar" th:field="*{metodeBayar}" th:errorclass="tidak-valid">
+                        <option value="Transfer">Transfer</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="Cash">Cash saat ambil di toko</option>
+                    </select>
+                    <p class="salah" th:if="${#fields.hasErrors('metodeBayar')}" th:errors="*{metodeBayar}"></p>
+                </div>
+            </section>
+
+            <!-- ===== RINGKASAN ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel formulir formulir-sempit">
+                    <div>
+                        <h2>Ringkasan</h2>
+                        <p class="redup kecil" th:text="${@formatTanggal.rentang(form.tglSewa, form.tglKembali)} + ' · ' + ${lamaSewa} + ' hari'">18–20 Des 2026 · 3 hari</p>
+                        <ul class="daftar">
+                            <li th:each="i : ${isiKeranjang}">
+                                <div>
+                                    <p class="tebal" th:text="${i.barang.namaBarang}">Tenda Dome 4 Orang</p>
+                                    <p class="redup kecil" th:text="${i.jumlah} + ' × ' + ${@formatRupiah.tulis(i.barang.hargaSewaPerHari)} + ' × ' + ${lamaSewa} + ' hari'">1 × Rp 35.000 × 3 hari</p>
+                                </div>
+                                <span th:text="${@formatRupiah.tulis(i.subtotalPerHari * lamaSewa)}">Rp 105.000</span>
+                            </li>
+                            <li data-khusus-antar><span>Ongkir</span><span class="redup">Dihitung staff</span></li>
+                        </ul>
+                    </div>
+                    <div class="total-pesanan">
+                        <p class="redup kecil">Total<span data-khusus-antar> sebelum ongkir</span></p>
+                        <strong th:text="${@formatRupiah.tulis(total)}">Rp 105.000</strong>
+                    </div>
+                    <div class="aksi-cepat">
+                        <button class="btn btn-utama" type="submit">Buat pesanan</button>
+                        <a class="btn" th:href="@{/pelanggan/keranjang}">Ubah keranjang</a>
+                    </div>
+                </section>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/checkout.js}"></script>
+</body>
+</html>

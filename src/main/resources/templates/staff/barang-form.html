@@ -44,7 +44,7 @@
                 <div class="formulir-dua">
                     <div>
                         <label for="hargaSewaPerHari">Harga sewa per hari (Rp)</label>
-                        <input id="hargaSewaPerHari" type="number" min="1000" step="500" th:field="*{hargaSewaPerHari}" th:errorclass="tidak-valid" placeholder="35000">
+                        <input id="hargaSewaPerHari" type="text" inputmode="numeric" data-rupiah th:field="*{hargaSewaPerHari}" th:errorclass="tidak-valid" placeholder="35.000">
                         <p class="salah" th:if="${#fields.hasErrors('hargaSewaPerHari')}" th:errors="*{hargaSewaPerHari}"></p>
                     </div>
                     <div>

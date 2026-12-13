@@ -147,7 +147,14 @@ td .baris + .baris{margin-top:3px}
 .barang{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .barang h3{margin:2px 0 0;font-size:15px;font-weight:600}
 .barang h3 + p{margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
-.barang > div:not(.gambar-barang){padding:0 4px}
+.barang{scroll-margin-top:24px}
+.barang form{margin:0}
+.barang form .btn{width:100%}
+.barang-harga{padding:0 4px}
+.barang-tautan{display:block;color:#fff}
+.barang-tautan:hover{color:var(--aksen-hover)}
+.barang-tautan .gambar-barang{margin-bottom:10px}
+.barang-tautan > :not(.gambar-barang){margin-left:4px;margin-right:4px}
 .barang .barang-harga{margin-top:auto} /* harga dan tombol sejajar walau panjang deskripsi berbeda */
 .barang-harga{display:flex;align-items:center;justify-content:space-between}
 .barang-harga strong{font-size:15px}
@@ -160,6 +167,7 @@ td .baris + .baris{margin-top:3px}
 .pesan{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.5}
 .pesan i{font-size:20px;flex-shrink:0}
 .pesan.sukses{background:rgba(120,210,150,.20);color:#C9F2D6}
+.pesan.perlu{background:rgba(242,166,90,.20);color:#FFD9B0}
 .pesan.gagal{background:rgba(255,120,110,.22);color:#FFD2CD}
 .saring{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .saring .terpilih{background:rgba(242,166,90,.20);border-color:var(--aksen);color:#FFD9B0}
@@ -220,11 +228,46 @@ th.kanan{text-align:right}
 .proses .bukti img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.05)}
 .form-ongkir label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
 .form-ongkir div{display:flex;gap:8px}
+.proses .form-ongkir .mini{margin-top:6px}
 .form-ongkir input{flex:1;min-width:0}
 .form-ongkir .btn{width:auto}
 .rincian{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:10px 0 12px;font-size:14px}
 .rincian dt{color:var(--redup)}
 .rincian dd{margin:0;overflow-wrap:anywhere}
+
+/* ===== DETAIL BARANG, KERANJANG, CHECKOUT ===== */
+.ikon-keranjang:hover{background:rgba(255,255,255,.14);color:#fff}
+.ikon-keranjang strong{min-width:22px;padding:2px 7px;border-radius:999px;background:var(--aksen);color:var(--teks-aksen);font-size:12px;font-weight:600;text-align:center}
+.pesan.melayang{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:20;width:max-content;max-width:calc(100vw - 32px);border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.4);animation:hilang .4s 6s forwards}
+.pesan.melayang.sukses{background:#25543F}
+.pesan.melayang.gagal{background:#6B2F35}
+.pesan.melayang a{white-space:nowrap;font-weight:600}
+.pesan.melayang:hover,.pesan.melayang:focus-within{animation:none}
+@keyframes hilang{to{opacity:0;visibility:hidden}}
+.detail-barang{display:flex;flex-wrap:wrap;gap:28px;padding:24px}
+.detail-barang > .gambar-barang{flex:1 1 300px;width:auto;max-width:520px;align-self:flex-start;font-size:110px}
+.detail-isi{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.detail-isi h2{margin-top:4px;font-size:24px;font-weight:600;overflow-wrap:anywhere}
+.detail-harga strong{font-size:28px;font-weight:600}
+.formulir-beli label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
+.formulir-beli .aksi-cepat{margin-top:16px}
+.baris-keranjang{flex-wrap:wrap}
+.baris-keranjang .sel-barang{flex:1 1 240px;min-width:0;color:#fff}
+.atur-jumlah{display:flex;align-items:center;gap:6px}
+.atur-jumlah .btn{width:44px;padding:0;flex-shrink:0}
+.atur-jumlah .kotak-jumlah{width:64px}
+.atur-jumlah .btn-bahaya{margin-left:8px}
+.tambah-lagi{margin:8px 0 14px}
+
+/* ===== PEMBAYARAN PELANGGAN ===== */
+.pilih-bukti{display:flex;flex-direction:column;gap:12px}
+.pilih-bukti .gambar-barang{aspect-ratio:auto;min-height:180px}
+.pilih-bukti .gambar-barang img{height:auto;max-height:360px;object-fit:contain}
+.proses .pilih-bukti p{margin:0}
+.pilih-bukti input[type=file]{width:100%;min-height:44px;padding:9px 12px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:13px}
+.pilih-bukti input[type=file]::file-selector-button{margin-right:10px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}
+.pilih-bukti .salah{font-size:13px;color:#FFD2CD}
+.pilih-bukti .salah:empty{display:none}
 
 /* ===== TRANSAKSI PENGEMBALIAN ===== */
 .proses select{width:100%;min-height:44px;margin:8px 0 14px;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;color-scheme:dark;font-family:inherit;font-size:15px}

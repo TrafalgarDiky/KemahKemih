@@ -6,6 +6,10 @@
 <th:block th:fragment="pesan">
     <p class="pesan sukses" role="status" th:if="${pesanSukses}"><i class="ph ph-check-circle"></i><span th:text="${pesanSukses}">Tersimpan</span></p>
     <p class="pesan gagal" role="alert" th:if="${pesanError}"><i class="ph ph-warning-circle"></i><span th:text="${pesanError}">Gagal</span></p>
+    <!-- muncul sebentar di bawah layar setelah tombol Keranjang diklik -->
+    <p class="pesan melayang" role="status" th:if="${pesanKeranjang}" th:classappend="${gagal} ? 'gagal' : 'sukses'">
+        <i class="ph" th:classappend="${gagal} ? 'ph-warning-circle' : 'ph-check-circle'"></i><span th:text="${pesanKeranjang}">Tenda masuk keranjang</span>
+        <a th:href="@{/pelanggan/keranjang}">Lihat keranjang</a></p>
 </th:block>
 </body>
 </html>

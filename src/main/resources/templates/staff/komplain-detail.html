@@ -64,6 +64,12 @@
                     <a class="btn" th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
                 </section>
 
+                <section class="kaca panel proses" th:unless="${k.status == 'Selesai'}">
+                    <h2>Kalau barangnya rusak</h2>
+                    <p class="redup kecil"><strong>Rusak sejak diterima atau salah kirim:</strong> antar penggantinya gratis, tanpa denda.</p>
+                    <p class="redup kecil"><strong>Rusak karena pelanggan:</strong> ongkir pengganti ditanggung pelanggan. Catat dendanya saat barang dikembalikan.</p>
+                </section>
+
                 <a th:href="@{/staff/komplain}">← Kembali ke daftar</a>
             </div>
         </div>

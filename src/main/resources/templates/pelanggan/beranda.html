@@ -7,6 +7,7 @@
 
     <main class="isi">
         <header th:replace="~{fragments/topbar :: topbar('Siap naik gunung lagi?')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
 
         <div class="dua-sisi">
             <!-- ===== BELUM ADA PESANAN AKTIF ===== -->
@@ -64,8 +65,9 @@
                     </div>
                 </div>
 
-                <div class="aksi-cepat">
-                    <a class="btn btn-utama" th:href="@{/pelanggan/pesanan/{id}(id=${aktif.idPenyewaan})}">Lihat detail pesanan <i class="ph ph-arrow-up-right"></i></a>
+                <div class="aksi-cepat" th:with="perluBayar=${aktif.status == 'Menunggu Pembayaran' and aktif.statusBayar == 'Belum Bayar'}">
+                    <a class="btn btn-utama" th:if="${perluBayar}" th:href="@{/pelanggan/pesanan/{id}/bayar(id=${aktif.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar pesanan</a>
+                    <a class="btn" th:classappend="${perluBayar} ? '' : 'btn-utama'" th:href="@{/pelanggan/pesanan/{id}(id=${aktif.idPenyewaan})}">Lihat detail pesanan <i class="ph ph-arrow-up-right"></i></a>
                     <a class="btn" th:href="@{/pelanggan/komplain/tambah(idPenyewaan=${aktif.idPenyewaan})}"><i class="ph ph-chat-circle-text"></i>Ajukan komplain</a>
                     <a class="btn" th:if="${jumlahAktif > 1}" th:href="@{/pelanggan/pesanan}" th:text="'+' + ${jumlahAktif - 1} + ' pesanan aktif lain'">+1 pesanan aktif lain</a>
                 </div>

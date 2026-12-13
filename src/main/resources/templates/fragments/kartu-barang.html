@@ -4,19 +4,22 @@
 <!-- Kartu barang untuk pelanggan, dipakai di beranda dan katalog.
      b = barang, lengkap = true kalau deskripsinya ikut ditampilkan.
      Cara pakai: <article th:replace="~{fragments/kartu-barang :: kartu(${b}, true)}"></article> -->
-<article th:fragment="kartu(b, lengkap)" class="barang">
-    <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
-    <div>
+<article th:fragment="kartu(b, lengkap)" class="barang" th:id="${b.idBarang}">
+    <!-- foto dan nama membuka halaman detail barang -->
+    <a class="barang-tautan" th:href="@{/pelanggan/katalog/{id}(id=${b.idBarang})}">
+        <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
         <span class="redup mini" th:text="${b.kategori}">Tenda</span>
         <h3 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h3>
         <p class="redup kecil" th:if="${lengkap and !#strings.isEmpty(b.deskripsi)}" th:text="${b.deskripsi}">Tenda double layer</p>
-    </div>
+    </a>
     <div class="barang-harga">
         <strong>Rp <span th:text="${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')}">35.000</span><small>/hari</small></strong>
         <span class="redup mini" th:text="${b.stok > 0} ? 'Stok ' + ${b.stok} : 'Habis'">Stok 8</span>
     </div>
-    <a class="btn btn-utama" th:if="${b.stok > 0}" th:href="@{/pelanggan/pesan/{id}(id=${b.idBarang})}"
-       th:attr="aria-label=${'Sewa ' + b.namaBarang}"><i class="ph ph-plus"></i>Sewa</a>
+    <form th:if="${b.stok > 0}" th:action="@{/pelanggan/keranjang/tambah}" method="post">
+        <input type="hidden" name="idBarang" th:value="${b.idBarang}">
+        <button class="btn btn-utama" type="submit" th:attr="aria-label=${'Masukkan ' + b.namaBarang + ' ke keranjang'}"><i class="ph ph-plus"></i>Keranjang</button>
+    </form>
     <span class="btn btn-mati" th:unless="${b.stok > 0}">Stok habis</span>
 </article>
 </body>

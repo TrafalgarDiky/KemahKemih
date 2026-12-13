@@ -7,6 +7,7 @@ import com.kelompok2.kemahkemih.service.MasterPelangganService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -25,8 +26,6 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/staff/penyewaan")
 public class PenyewaanController {
-
-    private static final int MAKS_HARI = 30;
 
     private final PenyewaanService penyewaanService;
     private final BarangService barangService;
@@ -63,11 +62,7 @@ public class PenyewaanController {
     @PostMapping("/tambah")
     public String prosesTambah(@Valid @ModelAttribute("form") PenyewaanForm form, BindingResult result,
                                Model model, Principal principal, RedirectAttributes pesan) {
-        cekTanggal(form, result);
-        if ("Diantar".equals(form.getCaraTerima())
-                && (form.getAlamatAntar() == null || form.getAlamatAntar().isBlank())) {
-            result.rejectValue("alamatAntar", "kosong", "Alamat antar wajib diisi");
-        }
+        form.cekTanggalDanAlamat(result);
         if (result.hasErrors()) return tampilkanForm(model);
 
         try {
@@ -76,22 +71,10 @@ public class PenyewaanController {
             return "redirect:/staff/penyewaan/" + id;
         } catch (PesananException e) {
             model.addAttribute("pesanError", e.getMessage()); // misalnya stok tidak cukup
-            return tampilkanForm(model);
+        } catch (DataIntegrityViolationException e) { // nomor SW yang sama dipakai orang lain di saat bersamaan
+            model.addAttribute("pesanError", "Pesanan belum tersimpan, coba simpan sekali lagi");
         }
-    }
-
-    private void cekTanggal(PenyewaanForm form, BindingResult result) {
-        LocalDate sewa = form.getTglSewa();
-        LocalDate kembali = form.getTglKembali();
-        if (sewa != null && sewa.isBefore(LocalDate.now())) {
-            result.rejectValue("tglSewa", "lewat", "Tanggal sewa tidak boleh sudah lewat");
-        }
-        if (sewa == null || kembali == null) return;
-        if (kembali.isBefore(sewa)) {
-            result.rejectValue("tglKembali", "terbalik", "Tanggal kembali tidak boleh sebelum tanggal sewa");
-        } else if (kembali.isAfter(sewa.plusDays(MAKS_HARI - 1))) {
-            result.rejectValue("tglKembali", "kelamaan", "Maksimal sewa " + MAKS_HARI + " hari");
-        }
+        return tampilkanForm(model);
     }
 
     private String tampilkanForm(Model model) {
@@ -112,6 +95,7 @@ public class PenyewaanController {
         }
         model.addAttribute("p", penyewaan.get());
         model.addAttribute("belumKeluar", penyewaanService.belumKeluar(penyewaan.get()));
+        model.addAttribute("menungguOngkir", penyewaanService.menungguOngkir(penyewaan.get()));
         return "staff/penyewaan-detail";
     }
 

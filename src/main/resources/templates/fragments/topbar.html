@@ -11,6 +11,9 @@
     </div>
     <div class="topbar-kanan">
         <span class="pil"><i class="ph ph-calendar-blank"></i><span th:text="${tanggalHariIni}">Minggu, 13 Desember 2026</span></span>
+        <!-- ikon keranjang, khusus pelanggan. @keranjang = bean Keranjang milik session yang sedang login -->
+        <a class="pil ikon-keranjang" th:if="${roleLogin == 'PELANGGAN'}" th:href="@{/pelanggan/keranjang}">
+            <i class="ph ph-shopping-cart-simple"></i><span>Keranjang</span><strong id="angkaKeranjang" th:text="${@keranjang.totalUnit()}">2</strong></a>
         <div class="akun">
             <span class="avatar" aria-hidden="true" th:text="${inisialLogin}">AH</span>
             <div>

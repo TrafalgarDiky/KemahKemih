@@ -77,7 +77,7 @@
                         </div>
                         <div>
                             <label for="ongkir">Ongkir (Rp)</label>
-                            <input id="ongkir" type="number" min="0" step="1000" th:field="*{ongkir}" th:errorclass="tidak-valid" placeholder="0">
+                            <input id="ongkir" type="text" inputmode="numeric" data-rupiah th:field="*{ongkir}" th:errorclass="tidak-valid" placeholder="0">
                             <p class="salah" th:if="${#fields.hasErrors('ongkir')}" th:errors="*{ongkir}"></p>
                         </div>
                     </div>

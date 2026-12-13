@@ -48,8 +48,9 @@
                     </div>
                     <div>
                         <label for="dendaKerusakan">Denda kerusakan (Rp) <span class="redup">opsional</span></label>
-                        <input id="dendaKerusakan" type="number" min="0" step="1000" th:field="*{dendaKerusakan}" th:errorclass="tidak-valid" placeholder="0">
+                        <input id="dendaKerusakan" type="text" inputmode="numeric" data-rupiah th:field="*{dendaKerusakan}" th:errorclass="tidak-valid" placeholder="0">
                         <p class="salah" th:if="${#fields.hasErrors('dendaKerusakan')}" th:errors="*{dendaKerusakan}"></p>
+                        <p class="redup kecil bantuan">Hanya untuk kerusakan karena pelanggan. Ongkir barang pengganti bisa ikut dimasukkan di sini.</p>
                     </div>
                     <div>
                         <label for="keteranganKerusakan">Keterangan kerusakan <span class="redup">opsional</span></label>

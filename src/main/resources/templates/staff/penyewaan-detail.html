@@ -68,12 +68,13 @@
                     <th:block th:if="${belumKeluar and !lunas}">
                         <th:block th:if="${cekBukti}">
                             <p class="redup kecil">Cocokkan bukti dengan uang yang masuk, lalu terima atau tolak.</p>
-                            <a class="bukti" th:if="${p.buktiBayar != null}" th:href="@{/uploads/{f}(f=${p.buktiBayar})}" target="_blank">
-                                <img th:src="@{/uploads/{f}(f=${p.buktiBayar})}" alt="Bukti pembayaran, klik untuk memperbesar"></a>
+                            <a class="bukti" th:if="${p.buktiBayar != null}" th:href="@{/staff/penyewaan/{id}/bukti(id=${p.idPenyewaan})}" target="_blank">
+                                <img th:src="@{/staff/penyewaan/{id}/bukti(id=${p.idPenyewaan})}" alt="Bukti pembayaran, klik untuk memperbesar"></a>
                         </th:block>
-                        <p class="redup kecil" th:unless="${cekBukti}">Tandai lunas setelah uang diterima.</p>
+                        <p class="pesan perlu" th:if="${menungguOngkir}"><i class="ph ph-truck"></i><span>Isi dan simpan ongkirnya dulu. Pelanggan baru bisa membayar setelah itu.</span></p>
+                        <p class="redup kecil" th:unless="${cekBukti or menungguOngkir}">Tandai lunas setelah uang diterima.</p>
 
-                        <form th:action="@{/staff/penyewaan/{id}/terima-bayar(id=${p.idPenyewaan})}" method="post"
+                        <form th:unless="${menungguOngkir}" th:action="@{/staff/penyewaan/{id}/terima-bayar(id=${p.idPenyewaan})}" method="post"
                               th:attr="data-konfirmasi=${'Pembayaran ' + p.idPenyewaan + ' sudah diterima?'}">
                             <button class="btn btn-utama" type="submit"><i class="ph ph-check"></i><span th:text="${cekBukti} ? 'Terima pembayaran' : 'Tandai lunas'">Tandai lunas</span></button>
                         </form>
@@ -83,8 +84,12 @@
                         </form>
 
                         <form class="form-ongkir" th:if="${p.caraTerima == 'Diantar' and !cekBukti}" th:action="@{/staff/penyewaan/{id}/ongkir(id=${p.idPenyewaan})}" method="post">
+                            <!-- jarak hanya alat bantu hitung di panel.js, yang dikirim ke server adalah ongkirnya -->
+                            <label for="jarak">Jarak dari toko (km)</label>
+                            <div th:with="tarif=${@penyewaanService.tarifPerKm()}, gratis=${@penyewaanService.gratisKm()}"><input id="jarak" type="number" min="0" step="any" placeholder="Misalnya 12" th:attr="data-tarif=${tarif},data-gratis=${gratis}"></div>
+                            <p class="redup mini" th:text="'Gratis sampai ' + ${@penyewaanService.gratisKm()} + ' km, selebihnya ' + ${@formatRupiah.tulis(@penyewaanService.tarifPerKm())} + ' per km'">Gratis sampai 2 km</p>
                             <label for="ongkir">Ongkir (Rp)</label>
-                            <div><input id="ongkir" name="ongkir" type="number" min="0" step="1000" th:value="${p.ongkir}"><button class="btn" type="submit">Simpan</button></div>
+                            <div><input id="ongkir" name="ongkir" type="text" inputmode="numeric" data-rupiah th:value="${p.ongkir}"><button class="btn" type="submit">Simpan</button></div>
                         </form>
                     </th:block>
 

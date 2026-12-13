@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Keranjang')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('katalog')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Keranjang')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <!-- ===== KERANJANG KOSONG ===== -->
+        <section class="kaca panel-lebar pesanan-aktif" th:if="${#lists.isEmpty(isiKeranjang)}">
+            <div>
+                <h2>Keranjangmu masih kosong</h2>
+                <p class="redup">Pilih alat di katalog, lalu klik Keranjang.</p>
+            </div>
+            <div class="aksi-cepat"><a class="btn btn-utama" th:href="@{/pelanggan/katalog}"><i class="ph ph-tent"></i>Lihat katalog</a></div>
+        </section>
+
+        <form class="dua-sisi formulir-pesanan" id="formKeranjang" th:unless="${#lists.isEmpty(isiKeranjang)}" th:object="${form}"
+              th:action="@{/pelanggan/keranjang}" th:attr="data-simpan=@{/pelanggan/keranjang/simpan}" method="post" novalidate>
+            <!-- ===== ISI KERANJANG ===== -->
+            <section class="kaca panel panel-lebar">
+                <h2>Barang yang akan disewa</h2>
+                <ul class="daftar pilih-barang">
+                    <!-- nama input jumlah[B001] otomatis masuk ke Map jumlah di PesanForm -->
+                    <li class="baris-keranjang" th:each="i : ${isiKeranjang}" th:with="b=${i.barang}, kolom=${'jumlah[' + i.barang.idBarang + ']'}">
+                        <a class="sel-barang" th:href="@{/pelanggan/katalog/{id}(id=${b.idBarang})}">
+                            <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
+                            <div>
+                                <p class="tebal" th:text="${b.namaBarang}">Tenda Dome 4 Orang</p>
+                                <p class="redup kecil" th:text="${@formatRupiah.tulis(b.hargaSewaPerHari)} + '/hari · stok ' + ${b.stok}">Rp 35.000/hari · stok 8</p>
+                                <p class="salah" th:if="${b.stok == 0}">Stok habis, hapus barang ini dulu</p>
+                                <p class="salah" th:if="${b.stok > 0 and (i.jumlah > b.stok or #fields.hasErrors(kolom))}" th:text="'Isi antara 1 dan ' + ${b.stok}">Isi antara 1 dan 8</p>
+                            </div>
+                        </a>
+                        <div class="atur-jumlah">
+                            <button class="btn" type="button" data-ubah="-1" th:attr="aria-label=${'Kurangi ' + b.namaBarang}"><i class="ph ph-minus"></i></button>
+                            <input class="kotak-jumlah" type="number" min="1" inputmode="numeric" th:name="${kolom}" th:value="${i.jumlah}" th:max="${b.stok}"
+                                   th:attr="data-harga=${b.hargaSewaPerHari},aria-label=${'Jumlah ' + b.namaBarang}">
+                            <button class="btn" type="button" data-ubah="1" th:attr="aria-label=${'Tambah ' + b.namaBarang}"><i class="ph ph-plus"></i></button>
+                            <!-- atribut form: tombol ini mengirim form hapus di bawah, bukan form keranjang -->
+                            <button class="btn btn-bahaya" type="submit" th:attr="form=${'hapus-' + b.idBarang},aria-label=${'Hapus ' + b.namaBarang}"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </li>
+                </ul>
+                <div class="aksi-cepat tambah-lagi"><a class="btn" th:href="@{/pelanggan/katalog}"><i class="ph ph-plus"></i>Tambah barang lain</a></div>
+            </section>
+
+            <!-- ===== TANGGAL DAN TOTAL ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel formulir formulir-sempit">
+                    <div class="formulir-dua">
+                        <div>
+                            <label for="tglSewa">Tanggal sewa</label>
+                            <input id="tglSewa" type="date" th:field="*{tglSewa}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <p class="salah" th:if="${#fields.hasErrors('tglSewa')}" th:errors="*{tglSewa}"></p>
+                        </div>
+                        <div>
+                            <label for="tglKembali">Tanggal kembali</label>
+                            <input id="tglKembali" type="date" th:field="*{tglKembali}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <p class="salah" th:if="${#fields.hasErrors('tglKembali')}" th:errors="*{tglKembali}"></p>
+                        </div>
+                    </div>
+                    <p class="redup kecil">Mau dipakai nanti? Pilih tanggal sewanya dari sekarang, barangnya langsung kami simpan untukmu setelah pesanan dibuat.</p>
+                    <p class="redup kecil" th:text="'Mau diantar? Minimal ' + ${@penyewaanService.minimalAntar()} + ' barang dalam satu pesanan.'">Mau diantar? Minimal 10 barang.</p>
+
+                    <!-- dihitung keranjang.js; angka resminya dihitung ulang di server saat checkout -->
+                    <div class="total-pesanan" aria-live="polite">
+                        <p class="redup kecil" id="rincianTotal">1 unit × 2 hari</p>
+                        <strong id="totalKeranjang">Rp 0</strong>
+                    </div>
+                    <button class="btn btn-utama" type="submit">Checkout <i class="ph ph-arrow-right"></i></button>
+                </section>
+            </div>
+        </form>
+
+        <!-- form tidak boleh ditaruh di dalam form lain, jadi form hapus dipisah di sini -->
+        <form th:each="i : ${isiKeranjang}" th:id="${'hapus-' + i.barang.idBarang}" hidden
+              th:action="@{/pelanggan/keranjang/{id}/hapus(id=${i.barang.idBarang})}" method="post"></form>
+    </main>
+</div>
+<script th:src="@{/js/keranjang.js}"></script>
+</body>
+</html>

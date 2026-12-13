@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Bayar ' + p.idPenyewaan})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('pesanan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Pembayaran ' + p.idPenyewaan})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi" th:with="tungguOngkir=${tahap == 'tunggu-ongkir'}">
+            <!-- ===== RINGKASAN PESANAN ===== -->
+            <section class="kaca panel-lebar pesanan-aktif">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="${tungguOngkir} ? 'Total sementara' : 'Total biaya'">Total biaya</p>
+                        <h2 th:text="'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 130.000</h2>
+                        <p class="redup" th:text="'Sewa ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari'">Sewa 18–20 Des 2026 · 3 hari</p>
+                    </div>
+                    <span class="chip amber" th:if="${tahap == 'dicek'}">Sedang dicek</span>
+                    <!-- th:unless ditaruh di pembungkus, karena th:replace selalu diproses lebih dulu -->
+                    <th:block th:unless="${tahap == 'dicek'}">
+                        <span th:replace="~{fragments/chip :: status(${p.status == 'Dibatalkan' ? p.status : p.statusBayar})}"></span>
+                    </th:block>
+                </div>
+
+                <div class="tabel-bungkus">
+                    <table>
+                        <thead><tr><th>Barang</th><th>Harga / hari</th><th>Jumlah</th><th class="kanan">Subtotal</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${p.details}">
+                            <td class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</td>
+                            <td th:text="'Rp ' + ${#numbers.formatInteger(d.hargaPerHari, 1, 'POINT')}">Rp 35.000</td>
+                            <td th:text="${d.jumlah}">1</td>
+                            <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}">Rp 105.000</td>
+                        </tr>
+                        </tbody>
+                        <tfoot th:if="${p.caraTerima == 'Diantar'}">
+                        <tr><td colspan="3">Ongkir</td><td class="kanan" th:text="${tungguOngkir} ? 'Belum ditentukan' : 'Rp ' + ${#numbers.formatInteger(p.ongkir, 1, 'POINT')}">Rp 25.000</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="info-grid">
+                    <div>
+                        <p class="redup kecil">Cara terima</p>
+                        <p class="tebal" th:text="${p.caraTerima}">Diantar</p>
+                        <p class="kecil" th:if="${p.alamatAntar != null}" th:text="${p.alamatAntar}">Basecamp Cibodas</p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Metode bayar</p>
+                        <p class="tebal" th:text="${p.metodeBayar ?: 'Belum dipilih'}">Transfer</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ISI KARTU INI MENGIKUTI TAHAP PEMBAYARAN ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel proses" th:switch="${tahap}">
+                    <th:block th:case="'bayar'">
+                        <h2>Cara bayar</h2>
+                        <!-- GANTI dua tulisan dalam kurung di bawah dengan data toko yang asli -->
+                        <div class="total-pesanan" th:if="${p.metodeBayar == 'QRIS'}">
+                            <p class="redup kecil">Scan QRIS toko</p>
+                            <p class="tebal">(gambar QRIS toko belum diisi)</p>
+                        </div>
+                        <div class="total-pesanan" th:unless="${p.metodeBayar == 'QRIS'}">
+                            <p class="redup kecil">Transfer ke rekening toko</p>
+                            <p class="tebal">(nomor rekening toko belum diisi)</p>
+                        </div>
+                        <p class="redup kecil">Bayar sesuai total, lalu kirim foto atau tangkapan layar buktinya. Kalau bukti sebelumnya ditolak, kirim ulang di sini.</p>
+
+                        <!-- multipart/form-data wajib dipakai kalau form mengirim file -->
+                        <form class="pilih-bukti" th:action="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="total" th:value="${p.totalBiaya}">
+                            <label for="fileBukti">Bukti pembayaran</label>
+                            <div class="gambar-barang" id="pratinjauBukti"><i class="ph ph-receipt"></i></div>
+                            <input id="fileBukti" name="fileBukti" type="file" required accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauBukti">
+                            <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+                            <p class="salah" id="salahFoto" role="alert"></p>
+                            <button class="btn btn-utama" type="submit"><i class="ph ph-paper-plane-tilt"></i>Kirim bukti</button>
+                        </form>
+                    </th:block>
+
+                    <th:block th:case="'tunggu-ongkir'">
+                        <h2>Menunggu ongkir</h2>
+                        <p class="redup kecil" th:text="'Staff sedang mengukur jarak ke alamatmu. Ongkir gratis sampai ' + ${@penyewaanService.gratisKm()} + ' km, selebihnya ' + ${@formatRupiah.tulis(@penyewaanService.tarifPerKm())} + ' per km. Jangan bayar dulu, buka lagi halaman ini nanti untuk melihat totalnya.'">Menunggu ongkir</p>
+                        <a class="btn btn-utama" th:href="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}"><i class="ph ph-arrow-clockwise"></i>Cek lagi</a>
+                    </th:block>
+
+                    <th:block th:case="'dicek'">
+                        <h2>Bukti sedang dicek</h2>
+                        <p class="redup kecil">Staff akan mencocokkan buktimu dengan uang yang masuk.</p>
+                        <a class="bukti" th:if="${p.buktiBayar != null}" th:href="@{/pelanggan/pesanan/{id}/bukti(id=${p.idPenyewaan})}" target="_blank">
+                            <img th:src="@{/pelanggan/pesanan/{id}/bukti(id=${p.idPenyewaan})}" alt="Bukti pembayaranmu, klik untuk memperbesar"></a>
+                    </th:block>
+
+                    <th:block th:case="'cash'">
+                        <h2>Bayar di toko</h2>
+                        <p class="redup kecil">Pesananmu sudah masuk. Bayar tunai saat mengambil barang di toko.</p>
+                    </th:block>
+
+                    <th:block th:case="'lunas'">
+                        <h2>Sudah lunas</h2>
+                        <p class="redup kecil">Pembayaranmu sudah diterima. Terima kasih.</p>
+                    </th:block>
+
+                    <th:block th:case="*">
+                        <h2>Pesanan dibatalkan</h2>
+                        <p class="redup kecil">Pesanan ini tidak perlu dibayar.</p>
+                    </th:block>
+
+                    <a class="btn" th:href="@{/pelanggan/beranda}">Ke beranda</a>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${b.namaBarang})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('katalog')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Detail barang')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca detail-barang">
+            <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
+            <div class="detail-isi">
+                <div>
+                    <p class="redup kecil" th:text="${b.kategori}">Tenda</p>
+                    <h2 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h2>
+                </div>
+                <p class="detail-harga"><strong th:text="${@formatRupiah.tulis(b.hargaSewaPerHari)}">Rp 35.000</strong><span class="redup">/hari</span></p>
+                <p class="keterangan redup" th:unless="${#strings.isEmpty(b.deskripsi)}" th:text="${b.deskripsi}">Tenda double layer</p>
+                <p><span class="chip" th:classappend="${b.stok > 0} ? 'hijau' : 'merah'" th:text="${b.stok > 0} ? 'Stok ' + ${b.stok} : 'Stok habis'">Stok 8</span></p>
+
+                <form class="formulir-beli" th:if="${b.stok > 0}" th:action="@{/pelanggan/keranjang/tambah}" method="post">
+                    <input type="hidden" name="idBarang" th:value="${b.idBarang}">
+                    <label for="jumlah">Jumlah</label>
+                    <input class="kotak-jumlah" id="jumlah" name="jumlah" type="number" min="1" th:max="${b.stok}" value="1" required inputmode="numeric">
+                    <div class="aksi-cepat">
+                        <button class="btn" type="submit"><i class="ph ph-shopping-cart-simple"></i>Masukkan keranjang</button>
+                        <!-- name dan value tombol ikut terkirim hanya kalau tombol ini yang diklik -->
+                        <button class="btn btn-utama" type="submit" name="langsung" value="true">Sewa sekarang</button>
+                    </div>
+                </form>
+                <a th:href="@{/pelanggan/katalog}">← Kembali ke katalog</a>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

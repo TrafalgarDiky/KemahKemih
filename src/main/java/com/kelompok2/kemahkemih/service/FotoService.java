@@ -1,5 +1,7 @@
 package com.kelompok2.kemahkemih.service;
 
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -8,12 +10,16 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 
-// menyimpan dan menghapus file foto di folder uploads/ (di luar src, jadi tidak hilang saat build)
+// menyimpan dan menghapus file foto. foldernya di luar src, jadi tidak hilang saat build
 @Service
 public class FotoService {
 
+    // foto barang: boleh dilihat siapa saja lewat alamat /uploads/...
     public static final Path FOLDER = Path.of("uploads").toAbsolutePath();
+    // bukti bayar: data pribadi, hanya bisa dibuka lewat PembayaranController
+    private static final Path FOLDER_BUKTI = Path.of("bukti-bayar").toAbsolutePath();
 
     private static final long UKURAN_MAKS = 2 * 1024 * 1024; // 2 MB
     private static final Map<String, String> EKSTENSI = Map.of(
@@ -39,11 +45,24 @@ public class FotoService {
 
     // hasilnya nama file yang disimpan ke database, contoh: B001-1765600000000.jpg
     public String simpan(MultipartFile file, String awalan) {
+        return simpanKe(FOLDER, file, awalan);
+    }
+
+    public String simpanBukti(MultipartFile file, String idPenyewaan) {
+        return simpanKe(FOLDER_BUKTI, file, idPenyewaan);
+    }
+
+    public Optional<Resource> ambilBukti(String namaFile) {
+        Resource file = new FileSystemResource(FOLDER_BUKTI.resolve(namaFile));
+        return file.exists() ? Optional.of(file) : Optional.empty();
+    }
+
+    private String simpanKe(Path folder, MultipartFile file, String awalan) {
         // nama asli dari pengguna sengaja tidak dipakai, supaya aman dan tidak bentrok
         String namaFile = awalan + "-" + System.currentTimeMillis() + EKSTENSI.get(file.getContentType());
         try (InputStream isi = file.getInputStream()) {
-            Files.createDirectories(FOLDER);
-            Files.copy(isi, FOLDER.resolve(namaFile));
+            Files.createDirectories(folder);
+            Files.copy(isi, folder.resolve(namaFile));
             return namaFile;
         } catch (IOException e) {
             throw new UncheckedIOException("Foto gagal disimpan", e);
@@ -51,11 +70,19 @@ public class FotoService {
     }
 
     public void hapus(String namaFile) {
+        hapusDari(FOLDER, namaFile);
+    }
+
+    public void hapusBukti(String namaFile) {
+        hapusDari(FOLDER_BUKTI, namaFile);
+    }
+
+    private void hapusDari(Path folder, String namaFile) {
         if (namaFile == null) return;
         try {
-            Files.deleteIfExists(FOLDER.resolve(namaFile));
+            Files.deleteIfExists(folder.resolve(namaFile));
         } catch (IOException e) {
-            // data barang sudah tersimpan, jadi file lama yang tertinggal cukup dicatat
+            // datanya sudah tersimpan, jadi file lama yang tertinggal cukup dicatat
             System.out.println(">> Foto lama gagal dihapus: " + namaFile);
         }
     }

@@ -59,6 +59,37 @@ document.querySelectorAll("[data-lihat-password]").forEach((centang) => {
   });
 });
 
+// ================= TITIK OTOMATIS PADA ISIAN RUPIAH =================
+// berlaku untuk semua <input data-rupiah>: diketik 3000, terlihat 3.000
+const hanyaAngka = (teks) => String(teks).replace(/\D/g, "");
+const beriTitik = (teks) => hanyaAngka(teks).replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+$)/g, ".");
+
+document.querySelectorAll("input[data-rupiah]").forEach((input) => {
+  input.value = beriTitik(input.value);
+
+  input.addEventListener("input", () => {
+    // kursor dijaga di angka yang sama walaupun titiknya bertambah atau berkurang
+    const angkaDiKanan = hanyaAngka(input.value.slice(input.selectionStart)).length;
+    input.value = beriTitik(input.value);
+    let posisi = input.value.length;
+    while (posisi > 0 && hanyaAngka(input.value.slice(posisi)).length < angkaDiKanan) posisi--;
+    input.setSelectionRange(posisi, posisi);
+  });
+
+  // titiknya hanya untuk dilihat, yang dikirim ke server tetap angka biasa: 3000
+  input.form.addEventListener("formdata", (e) => e.formData.set(input.name, hanyaAngka(input.value)));
+});
+
+// ================= HITUNG ONGKIR DARI JARAK =================
+const jarak = document.getElementById("jarak");
+if (jarak) {
+  jarak.addEventListener("input", () => {
+    // yang dibayar hanya kelebihan dari jarak gratis
+    const kmBayar = Math.max(0, (Number(jarak.value) || 0) - Number(jarak.dataset.gratis));
+    document.getElementById("ongkir").value = beriTitik(Math.round(kmBayar * Number(jarak.dataset.tarif)));
+  });
+}
+
 // ================= CETAK LAPORAN =================
 document.querySelectorAll("[data-cetak]").forEach((tombol) => {
   tombol.addEventListener("click", () => window.print());

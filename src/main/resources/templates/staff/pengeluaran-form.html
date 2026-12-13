@@ -21,7 +21,7 @@
                     </div>
                     <div>
                         <label for="jumlah">Jumlah (Rp)</label>
-                        <input id="jumlah" type="number" min="1" inputmode="numeric" th:field="*{jumlah}" th:errorclass="tidak-valid" placeholder="50000">
+                        <input id="jumlah" type="text" inputmode="numeric" data-rupiah th:field="*{jumlah}" th:errorclass="tidak-valid" placeholder="50.000">
                         <p class="salah" th:if="${#fields.hasErrors('jumlah')}" th:errors="*{jumlah}"></p>
                     </div>
                 </div>

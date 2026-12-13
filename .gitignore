@@ -34,3 +34,6 @@ build/
 
 ### Foto barang yang di-upload ###
 /uploads/
+
+### Bukti bayar pelanggan (data pribadi) ###
+/bukti-bayar/

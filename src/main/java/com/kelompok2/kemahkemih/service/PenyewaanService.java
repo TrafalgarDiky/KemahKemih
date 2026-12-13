@@ -1,6 +1,7 @@
 package com.kelompok2.kemahkemih.service;
 
 import com.kelompok2.kemahkemih.dto.PenyewaanForm;
+import com.kelompok2.kemahkemih.dto.PesanForm;
 import com.kelompok2.kemahkemih.model.Akun;
 import com.kelompok2.kemahkemih.model.Barang;
 import com.kelompok2.kemahkemih.model.DetailPenyewaan;
@@ -15,6 +16,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -31,6 +33,11 @@ public class PenyewaanService {
 
     public static final List<String> STATUS = List.of(
             "Menunggu Pembayaran", "Dipesan", "Diantar", "Disewa", "Selesai", "Dibatalkan");
+
+    // aturan layanan antar, cukup diubah di sini. ongkir = (jarak - GRATIS_KM) x TARIF_PER_KM
+    private static final int TARIF_PER_KM = 5000;
+    private static final int GRATIS_KM = 2;
+    private static final int MINIMAL_ANTAR = 10; // unit barang
 
     private final PenyewaanRepository penyewaanRepository;
     private final PelangganRepository pelangganRepository;
@@ -70,33 +77,48 @@ public class PenyewaanService {
     public String buatDiToko(PenyewaanForm form, String usernameStaff) {
         Pelanggan pelanggan = pelangganRepository.findById(form.getNoKtp())
                 .orElseThrow(() -> new PesananException("Pelanggan tidak ditemukan"));
-        // tanggal awal dan akhir sama-sama dihitung: 18-20 Des = 3 hari
-        int lamaSewa = (int) ChronoUnit.DAYS.between(form.getTglSewa(), form.getTglKembali()) + 1;
-        boolean diantar = "Diantar".equals(form.getCaraTerima());
-
-        Penyewaan p = new Penyewaan();
-        p.setPelanggan(pelanggan);
+        Penyewaan p = siapkan(form, pelanggan, "Toko");
         p.setStaff(cariStaff(usernameStaff));
-        p.setTglPesan(LocalDateTime.now());
-        p.setSumberPesanan("Toko");
-        p.setCaraTerima(form.getCaraTerima());
-        p.setAlamatAntar(diantar ? form.getAlamatAntar().trim() : null);
-        p.setTglSewa(form.getTglSewa());
-        p.setTglRencanaKembali(form.getTglKembali());
-        p.setLamaSewa(lamaSewa);
-        p.setOngkir(diantar && form.getOngkir() != null ? form.getOngkir() : 0);
-        p.setMetodeBayar(form.getMetodeBayar());
-
+        p.setOngkir(form.diantar() && form.getOngkir() != null ? form.getOngkir() : 0);
         if (form.isSudahBayar()) {
             p.setStatusBayar("Lunas");
             p.setTglBayar(LocalDateTime.now());
             p.setStatus("Dipesan");
-        } else {
-            p.setStatusBayar("Belum Bayar");
-            // cash boleh dibayar saat barang diserahkan, transfer / QRIS ditunggu dulu
-            p.setStatus("Cash".equals(form.getMetodeBayar()) ? "Dipesan" : "Menunggu Pembayaran");
         }
+        return simpan(p, form);
+    }
 
+    // ================= MEMBUAT PESANAN ONLINE =================
+
+    // ongkir masih 0 dan staff masih kosong, keduanya diisi saat staff memproses pesanan
+    @Transactional
+    public String buatOnline(PesanForm form, String usernamePelanggan) {
+        pastikan(!form.diantar() || form.totalUnit() >= MINIMAL_ANTAR,
+                "Minimal " + MINIMAL_ANTAR + " barang untuk diantar");
+        return simpan(siapkan(form, pelangganLogin(usernamePelanggan), "Online"), form);
+    }
+
+    // ================= DIPAKAI PESANAN TOKO DAN ONLINE =================
+
+    private Penyewaan siapkan(PesanForm form, Pelanggan pelanggan, String sumber) {
+        Penyewaan p = new Penyewaan();
+        p.setPelanggan(pelanggan);
+        p.setTglPesan(LocalDateTime.now());
+        p.setSumberPesanan(sumber);
+        p.setCaraTerima(form.getCaraTerima());
+        p.setAlamatAntar(form.diantar() ? form.getAlamatAntar().trim() : null);
+        p.setTglSewa(form.getTglSewa());
+        p.setTglRencanaKembali(form.getTglKembali());
+        // tanggal awal dan akhir sama-sama dihitung: 18-20 Des = 3 hari
+        p.setLamaSewa((int) ChronoUnit.DAYS.between(form.getTglSewa(), form.getTglKembali()) + 1);
+        p.setMetodeBayar(form.getMetodeBayar());
+        p.setStatusBayar("Belum Bayar");
+        // cash boleh dibayar saat barang diserahkan, transfer / QRIS ditunggu dulu
+        p.setStatus("Cash".equals(form.getMetodeBayar()) ? "Dipesan" : "Menunggu Pembayaran");
+        return p;
+    }
+
+    private String simpan(Penyewaan p, PesanForm form) {
         long subtotalSewa = tambahBarang(p, form.getJumlah());
         long total = subtotalSewa + p.getOngkir();
         if (total > Integer.MAX_VALUE) throw new PesananException("Total biaya terlalu besar");
@@ -144,6 +166,67 @@ public class PenyewaanService {
         return subtotalSewa;
     }
 
+    // ================= PEMBAYARAN OLEH PELANGGAN =================
+
+    public Pelanggan pelangganLogin(String username) {
+        return akunRepository.findByUsername(username).map(Akun::getPelanggan)
+                .orElseThrow(() -> new PesananException("Data pelanggan tidak ditemukan"));
+    }
+
+    // pesanan orang lain dianggap tidak ada, walaupun ID-nya ditebak lewat URL
+    public Optional<Penyewaan> ambilMilik(String id, String username) {
+        String noKtp = pelangganLogin(username).getNoKtp();
+        return ambil(id).filter(p -> p.getPelanggan().getNoKtp().equals(noKtp));
+    }
+
+    // menentukan isi halaman bayar: batal / lunas / dicek / cash / tunggu-ongkir / bayar
+    public String tahapBayar(Penyewaan p) {
+        if ("Dibatalkan".equals(p.getStatus())) return "batal";
+        if ("Lunas".equals(p.getStatusBayar())) return "lunas";
+        if ("Menunggu Verifikasi".equals(p.getStatusBayar())) return "dicek";
+        if ("Cash".equals(p.getMetodeBayar())) return "cash";
+        if (menungguOngkir(p)) return "tunggu-ongkir";
+        return "bayar";
+    }
+
+    // tiga method ini dipanggil dari template, contoh: ${@penyewaanService.tarifPerKm()}
+    public int tarifPerKm() {
+        return TARIF_PER_KM;
+    }
+
+    public int gratisKm() {
+        return GRATIS_KM;
+    }
+
+    public int minimalAntar() {
+        return MINIMAL_ANTAR;
+    }
+
+    // staff masih kosong = belum ada yang memproses, jadi ongkirnya belum ditentukan
+    public boolean menungguOngkir(Penyewaan p) {
+        return "Diantar".equals(p.getCaraTerima()) && p.getStaff() == null
+                && "Belum Bayar".equals(p.getStatusBayar()) && belumKeluar(p);
+    }
+
+    @Transactional
+    public void kirimBukti(String id, MultipartFile file, String totalDilihat, String username) {
+        pastikan(ambilMilik(id, username).isPresent(), "Pesanan tidak ditemukan");
+        Penyewaan p = kunci(id);
+        pastikan("bayar".equals(tahapBayar(p)), "Pesanan ini tidak menunggu bukti pembayaran");
+        pastikan(String.valueOf(p.getTotalBiaya()).equals(totalDilihat),
+                "Total biaya baru saja berubah. Periksa lagi totalnya sebelum mengirim bukti");
+
+        String namaFile = fotoService.simpanBukti(file, p.getIdPenyewaan());
+        try {
+            p.setBuktiBayar(namaFile);
+            p.setStatusBayar("Menunggu Verifikasi");
+            entityManager.flush();
+        } catch (RuntimeException e) {
+            fotoService.hapusBukti(namaFile); // data gagal tersimpan, jadi filenya tidak ditinggalkan
+            throw e;
+        }
+    }
+
     // ================= MENGUBAH STATUS =================
 
     // dipakai untuk bukti transfer yang benar maupun pembayaran langsung di toko
@@ -164,7 +247,7 @@ public class PenyewaanService {
         p.setStatusBayar("Belum Bayar");
         p.setBuktiBayar(null);
         entityManager.flush(); // pastikan database menerima perubahan sebelum file dihapus
-        fotoService.hapus(buktiLama);
+        fotoService.hapusBukti(buktiLama);
     }
 
     @Transactional
@@ -238,10 +321,15 @@ public class PenyewaanService {
     }
 
     // ambil data terbaru dan kunci barisnya, supaya klik dua kali tidak diproses dua kali
-    private Penyewaan kunci(String id, String usernameStaff) {
+    private Penyewaan kunci(String id) {
         Penyewaan p = entityManager.find(Penyewaan.class, id);
         if (p == null) throw new PesananException("Pesanan tidak ditemukan");
         entityManager.refresh(p, LockModeType.PESSIMISTIC_WRITE);
+        return p;
+    }
+
+    private Penyewaan kunci(String id, String usernameStaff) {
+        Penyewaan p = kunci(id);
         if (p.getStaff() == null) p.setStaff(cariStaff(usernameStaff)); // staff pertama yang memproses
         return p;
     }

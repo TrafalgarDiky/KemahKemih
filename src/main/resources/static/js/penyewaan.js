@@ -29,10 +29,15 @@ function hitungTotal() {
     return;
   }
 
-  const ongkir = diantar ? Math.max(0, Number(document.getElementById("ongkir").value) || 0) : 0;
+  const ongkir = diantar ? Number(document.getElementById("ongkir").value.replace(/\D/g, "")) : 0;
   rincian.textContent = `${unit} unit × ${hari} hari` + (ongkir ? ` + ongkir ${rupiah(ongkir)}` : "");
   total.textContent = rupiah(perHari * hari + ongkir);
 }
 
 formPesanan.addEventListener("input", hitungTotal);
 hitungTotal();
+
+// tombol dimatikan setelah diklik, supaya klik dua kali tidak membuat dua pesanan
+const tombolKirim = formPesanan.querySelector("button[type=submit]");
+formPesanan.addEventListener("submit", () => { tombolKirim.disabled = true; });
+window.addEventListener("pageshow", () => { tombolKirim.disabled = false; });
