@@ -92,6 +92,7 @@ public class DashboardService {
     public List<Komplain> komplainAktif() {
         List<Komplain> aktif = new ArrayList<>(komplainRepository.findByStatus("Baru"));
         aktif.addAll(komplainRepository.findByStatus("Diproses"));
+        aktif.addAll(komplainRepository.findByStatus("Pengganti Diantar"));
         return aktif.stream()
                 .sorted(Comparator.comparing(Komplain::getTglKomplain).reversed())
                 .limit(3)

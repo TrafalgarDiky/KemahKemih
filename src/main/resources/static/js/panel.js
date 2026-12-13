@@ -50,6 +50,12 @@ document.querySelectorAll("form[data-konfirmasi]").forEach((form) => {
     if (!confirm(form.dataset.konfirmasi)) e.preventDefault();
   });
 });
+// <button data-konfirmasi="pertanyaan"> untuk form yang tombolnya lebih dari satu
+document.querySelectorAll("button[data-konfirmasi]").forEach((tombol) => {
+  tombol.addEventListener("click", (e) => {
+    if (!confirm(tombol.dataset.konfirmasi)) e.preventDefault();
+  });
+});
 
 // ================= TAMPILKAN PASSWORD =================
 document.querySelectorAll("[data-lihat-password]").forEach((centang) => {

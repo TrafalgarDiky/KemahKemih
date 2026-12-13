@@ -2,6 +2,9 @@ package com.kelompok2.kemahkemih.service;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -10,7 +13,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-import java.util.Optional;
 
 // menyimpan dan menghapus file foto. foldernya di luar src, jadi tidak hilang saat build
 @Service
@@ -18,7 +20,7 @@ public class FotoService {
 
     // foto barang: boleh dilihat siapa saja lewat alamat /uploads/...
     public static final Path FOLDER = Path.of("uploads").toAbsolutePath();
-    // bukti bayar: data pribadi, hanya bisa dibuka lewat PembayaranController
+    // bukti bayar dan foto komplain: data pribadi, hanya keluar lewat controller yang mengecek pemiliknya
     private static final Path FOLDER_BUKTI = Path.of("bukti-bayar").toAbsolutePath();
 
     private static final long UKURAN_MAKS = 2 * 1024 * 1024; // 2 MB
@@ -48,13 +50,19 @@ public class FotoService {
         return simpanKe(FOLDER, file, awalan);
     }
 
-    public String simpanBukti(MultipartFile file, String idPenyewaan) {
-        return simpanKe(FOLDER_BUKTI, file, idPenyewaan);
+    public String simpanBukti(MultipartFile file, String awalan) {
+        return simpanKe(FOLDER_BUKTI, file, awalan);
     }
 
-    public Optional<Resource> ambilBukti(String namaFile) {
+    // jawaban untuk browser: gambarnya, atau 404 kalau tidak ada
+    public ResponseEntity<Resource> tampilkanBukti(String namaFile) {
+        if (namaFile == null) return ResponseEntity.notFound().build();
         Resource file = new FileSystemResource(FOLDER_BUKTI.resolve(namaFile));
-        return file.exists() ? Optional.of(file) : Optional.empty();
+        if (!file.exists()) return ResponseEntity.notFound().build();
+
+        // jenis gambar (jpg / png / webp) ditentukan dari akhiran nama filenya
+        MediaType jenis = MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM);
+        return ResponseEntity.ok().contentType(jenis).body(file);
     }
 
     private String simpanKe(Path folder, MultipartFile file, String awalan) {

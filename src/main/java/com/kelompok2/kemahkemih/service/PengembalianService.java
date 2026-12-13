@@ -31,17 +31,20 @@ public class PengembalianService {
     private final PengembalianRepository pengembalianRepository;
     private final PenyewaanRepository penyewaanRepository;
     private final PenyewaanService penyewaanService;
+    private final KomplainService komplainService;
     private final AkunRepository akunRepository;
     private final EntityManager entityManager;
 
     public PengembalianService(PengembalianRepository pengembalianRepository,
                                PenyewaanRepository penyewaanRepository,
                                PenyewaanService penyewaanService,
+                               KomplainService komplainService,
                                AkunRepository akunRepository,
                                EntityManager entityManager) {
         this.pengembalianRepository = pengembalianRepository;
         this.penyewaanRepository = penyewaanRepository;
         this.penyewaanService = penyewaanService;
+        this.komplainService = komplainService;
         this.akunRepository = akunRepository;
         this.entityManager = entityManager;
     }
@@ -84,6 +87,7 @@ public class PengembalianService {
     @Transactional
     public String catat(PengembalianForm form, String usernameStaff) {
         Penyewaan p = penyewaanService.selesaikan(form.getIdPenyewaan(), form.getHilang(), usernameStaff);
+        komplainService.pastikanTidakAdaPenggantiDiantar(p);
 
         int hariTerlambat = (int) Math.max(0,
                 ChronoUnit.DAYS.between(p.getTglRencanaKembali(), form.getTglKembali()));

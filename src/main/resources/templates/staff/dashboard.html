@@ -108,7 +108,7 @@
 
                 <!-- ===== KOMPLAIN ===== -->
                 <section class="kaca panel">
-                    <div class="panel-kecil"><i class="ph ph-chat-circle-text"></i><h2>Komplain baru</h2><a th:href="@{/staff/komplain}">Lihat semua</a></div>
+                    <div class="panel-kecil"><i class="ph ph-chat-circle-text"></i><h2>Komplain aktif</h2><a th:href="@{/staff/komplain}">Lihat semua</a></div>
                     <p class="kosong" th:if="${#lists.isEmpty(komplainAktif)}">Tidak ada komplain.</p>
                     <ul class="daftar">
                         <li th:each="k : ${komplainAktif}">

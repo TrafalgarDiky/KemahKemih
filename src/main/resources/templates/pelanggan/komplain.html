@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Komplain')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('komplain')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Komplain')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="aksi-cepat" th:if="${jumlahSemua > 0}">
+            <a class="btn btn-utama" th:href="@{/pelanggan/komplain/tambah}"><i class="ph ph-plus"></i>Ajukan komplain</a>
+        </div>
+
+        <nav class="saring" aria-label="Saring komplain" th:if="${jumlahSemua > 0}">
+            <a class="btn" th:classappend="${status == ''} ? 'terpilih'" th:href="@{/pelanggan/komplain}" th:text="'Semua (' + ${jumlahSemua} + ')'">Semua (2)</a>
+            <a class="btn" th:each="s : ${jumlahStatus}" th:classappend="${s.key == status} ? 'terpilih'"
+               th:href="@{/pelanggan/komplain(status=${s.key})}" th:text="${s.key} + ' (' + ${s.value} + ')'">Baru (1)</a>
+        </nav>
+
+        <section class="kaca pesanan-aktif" th:if="${#lists.isEmpty(daftarKomplain)}">
+            <div>
+                <h2 th:text="${jumlahSemua == 0} ? 'Belum ada komplain' : 'Tidak ada komplain dengan status ini'">Belum ada komplain</h2>
+                <p class="redup" th:if="${jumlahSemua == 0}">Ada barang yang rusak atau salah kirim? Ceritakan di sini supaya toko bisa membantu.</p>
+            </div>
+            <div class="aksi-cepat" th:if="${jumlahSemua == 0}">
+                <a class="btn btn-utama" th:href="@{/pelanggan/komplain/tambah}"><i class="ph ph-plus"></i>Ajukan komplain</a>
+            </div>
+        </section>
+
+        <article class="kaca kartu-pesanan" th:each="k : ${daftarKomplain}">
+            <div class="pesanan-judul">
+                <div>
+                    <h2><a th:href="@{/pelanggan/komplain/{id}(id=${k.idKomplain})}" th:text="${k.idKomplain}">KP001</a></h2>
+                    <p class="redup kecil" th:text="'Pesanan ' + ${k.penyewaan.idPenyewaan} + ' · ' + ${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">Pesanan SW014 · 20 Des 2026</p>
+                </div>
+                <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
+            </div>
+            <!-- abbreviate memotong teks panjang; isi lengkapnya ada di halaman detail -->
+            <p class="barang-komplain" th:if="${k.barang != null}" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome 4 Orang</p>
+            <p class="ringkasan" th:text="${#strings.abbreviate(k.isiKomplain, 160)}">Resleting tenda macet</p>
+            <div class="kartu-pesanan-bawah">
+                <p class="redup kecil" th:text="${k.tanggapan == null} ? 'Belum ada tanggapan' : 'Sudah ditanggapi toko'">Belum ada tanggapan</p>
+                <a class="btn" th:href="@{/pelanggan/komplain/{id}(id=${k.idKomplain})}">Lihat detail</a>
+            </div>
+        </article>
+    </main>
+</div>
+</body>
+</html>

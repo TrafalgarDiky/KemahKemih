@@ -19,6 +19,19 @@ public class Komplain {
     @JoinColumn(name = "id_staff")
     private Staff staff;             // boleh kosong (baru diajukan pelanggan)
 
+    @ManyToOne
+    @JoinColumn(name = "id_barang")
+    private Barang barang;           // barang yang bermasalah, kosong kalau masalahnya bukan soal barang
+
+    private Integer jumlah;          // unit yang bermasalah
+
+    @Column(length = 255)
+    private String fotoBukti;        // nama file foto
+
+    @Column(length = 30)
+    private String penyebab;         // Rusak sejak diterima / Salah kirim / Rusak karena pelanggan
+                                     // terisi saat barang pengganti dikirim
+
     @Column(nullable = false)
     private LocalDate tglKomplain;
 
@@ -29,7 +42,7 @@ public class Komplain {
     private String tanggapan;
 
     @Column(length = 20, nullable = false)
-    private String status = "Baru";  // Baru / Diproses / Selesai
+    private String status = "Baru";  // Baru / Diproses / Pengganti Diantar / Selesai
 
     public String getIdKomplain() {
         return idKomplain;
@@ -41,6 +54,22 @@ public class Komplain {
 
     public Staff getStaff() {
         return staff;
+    }
+
+    public Barang getBarang() {
+        return barang;
+    }
+
+    public Integer getJumlah() {
+        return jumlah;
+    }
+
+    public String getFotoBukti() {
+        return fotoBukti;
+    }
+
+    public String getPenyebab() {
+        return penyebab;
     }
 
     public LocalDate getTglKomplain() {
@@ -69,6 +98,22 @@ public class Komplain {
 
     public void setStaff(Staff staff) {
         this.staff = staff;
+    }
+
+    public void setBarang(Barang barang) {
+        this.barang = barang;
+    }
+
+    public void setJumlah(Integer jumlah) {
+        this.jumlah = jumlah;
+    }
+
+    public void setFotoBukti(String fotoBukti) {
+        this.fotoBukti = fotoBukti;
+    }
+
+    public void setPenyebab(String penyebab) {
+        this.penyebab = penyebab;
     }
 
     public void setTglKomplain(LocalDate tglKomplain) {

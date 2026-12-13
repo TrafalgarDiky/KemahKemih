@@ -2,10 +2,13 @@ package com.kelompok2.kemahkemih.controller;
 
 import com.kelompok2.kemahkemih.dto.KomplainForm;
 import com.kelompok2.kemahkemih.model.Komplain;
+import com.kelompok2.kemahkemih.service.FotoService;
 import com.kelompok2.kemahkemih.service.KomplainService;
 import com.kelompok2.kemahkemih.service.PesananException;
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,15 +22,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.Optional;
 
-// Transaksi Komplain sisi staff: daftar, catat komplain, dan tanggapi
+// Transaksi Komplain sisi staff: daftar, catat komplain, tanggapi, dan kirim pengganti
 @Controller
 @RequestMapping("/staff/komplain")
 public class KomplainController {
 
     private final KomplainService komplainService;
+    private final FotoService fotoService;
 
-    public KomplainController(KomplainService komplainService) {
+    public KomplainController(KomplainService komplainService, FotoService fotoService) {
         this.komplainService = komplainService;
+        this.fotoService = fotoService;
     }
 
     @GetMapping
@@ -54,6 +59,9 @@ public class KomplainController {
     @PostMapping("/tambah")
     public String prosesTambah(@Valid @ModelAttribute("form") KomplainForm form, BindingResult result,
                                Model model, RedirectAttributes pesan) {
+        // foto boleh kosong untuk staff, misalnya pelanggan membawa barangnya langsung ke toko
+        String errorFoto = fotoService.cekFoto(form.getFileFoto());
+        if (errorFoto != null) result.rejectValue("fileFoto", "salah", errorFoto);
         if (result.hasErrors()) return tampilkanForm(model);
         try {
             String id = komplainService.buat(form);
@@ -83,11 +91,19 @@ public class KomplainController {
         }
         model.addAttribute("k", komplain.get());
         model.addAttribute("p", komplain.get().getPenyewaan());
+        model.addAttribute("langkah", komplainService.langkah(komplain.get()));
+        model.addAttribute("daftarPenyebab", KomplainService.PENYEBAB);
+        model.addAttribute("bisaKirim", komplainService.bisaKirimPengganti(komplain.get()));
         // setelah gagal simpan, ketikan staff dikirim lewat flash attribute supaya tidak hilang
         if (!model.containsAttribute("tanggapan")) {
             model.addAttribute("tanggapan", komplain.get().getTanggapan());
         }
         return "staff/komplain-detail";
+    }
+
+    @GetMapping("/{id}/foto")
+    public ResponseEntity<Resource> foto(@PathVariable String id) {
+        return fotoService.tampilkanBukti(komplainService.ambil(id).map(Komplain::getFotoBukti).orElse(null));
     }
 
     // nilai status datang dari tombol yang diklik: Diproses atau Selesai
@@ -98,10 +114,28 @@ public class KomplainController {
         try {
             komplainService.tanggapi(id, tanggapan, status, principal.getName());
             pesan.addFlashAttribute("pesanSukses",
-                    "Selesai".equals(status) ? "Komplain selesai" : "Tanggapan tersimpan, komplain sedang diproses");
+                    "Selesai".equals(status) ? "Komplain selesai" : "Tanggapan tersimpan");
         } catch (PesananException e) {
             pesan.addFlashAttribute("pesanError", e.getMessage());
             pesan.addFlashAttribute("tanggapan", tanggapan);
+        }
+        pesan.addAttribute("id", id);
+        return "redirect:/staff/komplain/{id}";
+    }
+
+    @PostMapping("/{id}/kirim-pengganti")
+    public String kirimPengganti(@PathVariable String id, @RequestParam(defaultValue = "") String tanggapan,
+                                 @RequestParam(defaultValue = "") String penyebab,
+                                 @RequestParam(defaultValue = "") String jumlah,
+                                 Principal principal, RedirectAttributes pesan) {
+        try {
+            if (!jumlah.matches("[0-9]{1,6}")) throw new PesananException("Jumlah pengganti harus berupa angka");
+            komplainService.kirimPengganti(id, tanggapan, penyebab, Integer.parseInt(jumlah), principal.getName());
+            pesan.addFlashAttribute("pesanSukses", "Pengganti sedang diantar. Selesaikan komplain setelah barangnya diterima");
+        } catch (PesananException e) {
+            pesan.addFlashAttribute("pesanError", e.getMessage());
+            pesan.addFlashAttribute("tanggapan", tanggapan);
+            pesan.addFlashAttribute("penyebab", penyebab);
         }
         pesan.addAttribute("id", id);
         return "redirect:/staff/komplain/{id}";

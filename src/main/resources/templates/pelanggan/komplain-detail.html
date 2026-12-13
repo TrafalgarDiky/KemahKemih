@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Komplain ' + k.idKomplain})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('komplain')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Komplain ' + k.idKomplain})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi">
+            <section class="kaca panel-lebar pesanan-aktif">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="'Diajukan ' + ${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">Diajukan 20 Des 2026</p>
+                        <th:block th:switch="${k.status}">
+                            <h2 th:case="'Baru'">Menunggu tanggapan toko</h2>
+                            <h2 th:case="'Diproses'">Sedang ditangani</h2>
+                            <h2 th:case="'Pengganti Diantar'">Barang pengganti sedang diantar</h2>
+                            <h2 th:case="*">Komplain selesai</h2>
+                        </th:block>
+                        <p class="redup kecil" th:if="${k.status == 'Selesai' and k.barang != null and k.penyebab == null}">Diselesaikan tanpa penggantian barang.</p>
+                    </div>
+                    <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
+                </div>
+
+                <ol th:replace="~{fragments/langkah :: garis(${langkah})}"></ol>
+
+                <p class="pesan perlu" th:if="${k.status == 'Pengganti Diantar'}"><i class="ph ph-truck"></i>
+                    <span>Siapkan barang yang bermasalah. Kurir mengambilnya saat mengantar pengganti.</span></p>
+
+                <div class="info-grid" th:if="${k.barang != null}">
+                    <div>
+                        <p class="redup kecil">Barang bermasalah</p>
+                        <p class="tebal" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome 4 Orang</p>
+                    </div>
+                    <div th:if="${k.penyebab != null}">
+                        <p class="redup kecil">Penyebab</p>
+                        <p class="tebal" th:text="${k.penyebab}">Rusak sejak diterima</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="redup kecil">Komplain kamu</p>
+                    <p class="keterangan" th:text="${k.isiKomplain}">Resleting tenda macet</p>
+                </div>
+
+                <div th:if="${k.fotoBukti != null}">
+                    <p class="redup kecil">Foto bukti</p>
+                    <a class="foto-bukti" th:href="@{/pelanggan/komplain/{id}/foto(id=${k.idKomplain})}" target="_blank">
+                        <img th:src="@{/pelanggan/komplain/{id}/foto(id=${k.idKomplain})}" alt="Foto barang yang bermasalah, klik untuk memperbesar"></a>
+                </div>
+
+                <div>
+                    <p class="redup kecil" th:text="${k.staff == null} ? 'Tanggapan toko' : 'Tanggapan toko · ' + ${k.staff.namaStaff}">Tanggapan toko · Suep</p>
+                    <p class="keterangan" th:if="${k.tanggapan != null}" th:text="${k.tanggapan}">Tenda akan ditukar hari ini</p>
+                    <p class="redup" th:if="${k.tanggapan == null}">Belum ada tanggapan. Cek lagi halaman ini nanti.</p>
+                </div>
+            </section>
+
+            <div class="kolom-samping">
+                <section class="kaca panel proses">
+                    <h2 th:text="'Pesanan ' + ${p.idPenyewaan}">Pesanan SW014</h2>
+                    <dl class="rincian">
+                        <dt>Sewa</dt><dd th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">18–20 Des 2026</dd>
+                        <dt>Status</dt><dd th:text="${p.status}">Disewa</dd>
+                        <dt>Barang</dt><dd><span class="baris" th:each="d : ${p.details}" th:text="${d.jumlah} + ' ' + ${d.barang.namaBarang}">1 Tenda Dome</span></dd>
+                    </dl>
+                    <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
+                </section>
+
+                <section class="kaca panel proses" th:if="${k.penyebab != null}">
+                    <h2>Biaya pengganti</h2>
+                    <p class="redup kecil" th:text="${k.penyebab == 'Rusak karena pelanggan'} ? 'Ongkir pengganti dan denda kerusakannya ditagih saat kamu mengembalikan barang.' : 'Gratis. Tidak ada ongkir maupun denda untuk penggantian ini.'">Gratis.</p>
+                </section>
+
+                <section class="kaca panel proses" th:if="${k.status == 'Selesai' and p.status != 'Dibatalkan'}">
+                    <h2>Masalahnya belum beres?</h2>
+                    <p class="redup kecil">Ajukan komplain baru untuk pesanan yang sama.</p>
+                    <a class="btn" th:href="@{/pelanggan/komplain/tambah(idPenyewaan=${p.idPenyewaan})}">Ajukan lagi</a>
+                </section>
+
+                <a th:href="@{/pelanggan/komplain}">← Kembali ke daftar komplain</a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

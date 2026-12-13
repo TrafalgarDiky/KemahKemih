@@ -9,22 +9,9 @@
         <header th:replace="~{fragments/topbar :: topbar('Catat komplain')}"></header>
         <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
 
-        <form class="kaca formulir" th:action="@{/staff/komplain/tambah}" th:object="${form}" method="post" novalidate>
+        <form class="kaca formulir formulir-komplain" id="formKomplain" th:action="@{/staff/komplain/tambah}" th:object="${form}" method="post" enctype="multipart/form-data">
             <div class="formulir-isi">
-                <div>
-                    <label for="idPenyewaan">Pesanan</label>
-                    <select id="idPenyewaan" th:field="*{idPenyewaan}" th:errorclass="tidak-valid">
-                        <option value="">Pilih pesanan</option>
-                        <option th:each="p : ${daftarPesanan}" th:value="${p.idPenyewaan}"
-                                th:text="${p.idPenyewaan} + ' · ' + ${p.pelanggan.namaPelanggan} + ' · ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">SW014 · Andi Bersari</option>
-                    </select>
-                    <p class="salah" th:if="${#fields.hasErrors('idPenyewaan')}" th:errors="*{idPenyewaan}"></p>
-                </div>
-                <div>
-                    <label for="isiKomplain">Isi komplain</label>
-                    <textarea id="isiKomplain" rows="5" maxlength="1000" th:field="*{isiKomplain}" th:errorclass="tidak-valid" placeholder="Resleting tenda macet sejak hari pertama"></textarea>
-                    <p class="salah" th:if="${#fields.hasErrors('isiKomplain')}" th:errors="*{isiKomplain}"></p>
-                </div>
+                <th:block th:replace="~{fragments/isian-komplain :: isian(${daftarPesanan}, false)}"></th:block>
                 <div class="aksi-cepat">
                     <button class="btn btn-utama" type="submit">Simpan komplain</button>
                     <a class="btn" th:href="@{/staff/komplain}">Batal</a>
@@ -33,5 +20,6 @@
         </form>
     </main>
 </div>
+<script th:src="@{/js/komplain.js}"></script>
 </body>
 </html>

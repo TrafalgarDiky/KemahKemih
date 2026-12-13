@@ -1,7 +1,10 @@
 package com.kelompok2.kemahkemih.service;
 
 import com.kelompok2.kemahkemih.dto.KomplainForm;
+import com.kelompok2.kemahkemih.service.BerandaPelangganService.Langkah;
 import com.kelompok2.kemahkemih.model.Akun;
+import com.kelompok2.kemahkemih.model.Barang;
+import com.kelompok2.kemahkemih.model.DetailPenyewaan;
 import com.kelompok2.kemahkemih.model.Komplain;
 import com.kelompok2.kemahkemih.model.Penyewaan;
 import com.kelompok2.kemahkemih.repository.AkunRepository;
@@ -9,34 +12,51 @@ import com.kelompok2.kemahkemih.repository.KomplainRepository;
 import com.kelompok2.kemahkemih.repository.PenyewaanRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-// Alur status: Baru -> Diproses -> Selesai (bisa dibuka lagi kalau masalahnya belum beres)
+/*
+ * Alur status: Baru -> Diproses -> Pengganti Diantar -> Selesai
+ * Pengganti Diantar dilewati kalau barangnya tidak perlu diganti.
+ * Komplain yang selesai bisa dibuka lagi kalau masalahnya belum beres.
+ */
 @Service
 public class KomplainService {
 
-    public static final List<String> STATUS = List.of("Baru", "Diproses", "Selesai");
+    public static final List<String> STATUS = List.of("Baru", "Diproses", "Pengganti Diantar", "Selesai");
+
+    private static final String SALAH_KIRIM = "Salah kirim";
+    public static final List<String> PENYEBAB = List.of("Rusak sejak diterima", SALAH_KIRIM, "Rusak karena pelanggan");
 
     private static final int MAKS_TANGGAPAN = 1000;
 
     private final KomplainRepository komplainRepository;
     private final PenyewaanRepository penyewaanRepository;
     private final AkunRepository akunRepository;
+    private final PenyewaanService penyewaanService;
+    private final FotoService fotoService;
     private final EntityManager entityManager;
 
     public KomplainService(KomplainRepository komplainRepository,
                            PenyewaanRepository penyewaanRepository,
                            AkunRepository akunRepository,
+                           PenyewaanService penyewaanService,
+                           FotoService fotoService,
                            EntityManager entityManager) {
         this.komplainRepository = komplainRepository;
         this.penyewaanRepository = penyewaanRepository;
         this.akunRepository = akunRepository;
+        this.penyewaanService = penyewaanService;
+        this.fotoService = fotoService;
         this.entityManager = entityManager;
     }
 
@@ -48,9 +68,13 @@ public class KomplainService {
                 .filter(k -> k.getIdKomplain().toLowerCase().contains(kunci)
                         || k.getPenyewaan().getIdPenyewaan().toLowerCase().contains(kunci)
                         || k.getPenyewaan().getPelanggan().getNamaPelanggan().toLowerCase().contains(kunci))
-                .sorted(Comparator.comparing(Komplain::getTglKomplain)
-                        .thenComparing(k -> nomor(k.getIdKomplain())).reversed())
+                .sorted(terbaruDulu())
                 .toList();
+    }
+
+    private Comparator<Komplain> terbaruDulu() {
+        return Comparator.comparing(Komplain::getTglKomplain)
+                .thenComparing(k -> nomor(k.getIdKomplain())).reversed();
     }
 
     public Optional<Komplain> ambil(String id) {
@@ -75,24 +99,170 @@ public class KomplainService {
         k.setTglKomplain(LocalDate.now());
         k.setIsiKomplain(form.getIsiKomplain().trim());
         k.setStatus("Baru");
+        if (form.soalBarang()) {
+            DetailPenyewaan d = detail(p, form.getIdBarang());
+            pastikan(form.getJumlah() <= d.getJumlah(),
+                    d.getBarang().getNamaBarang() + " di pesanan ini hanya " + d.getJumlah() + " unit");
+            k.setBarang(d.getBarang());
+            k.setJumlah(form.getJumlah());
+        }
         k.setIdKomplain(buatIdBaru());
-        entityManager.persist(k);
-        return k.getIdKomplain();
+        return simpan(k, form.getFileFoto());
     }
+
+    private String simpan(Komplain k, MultipartFile foto) {
+        if (fotoService.adaFile(foto)) k.setFotoBukti(fotoService.simpanBukti(foto, k.getIdKomplain()));
+        try {
+            entityManager.persist(k);
+            entityManager.flush();
+            return k.getIdKomplain();
+        } catch (RuntimeException e) {
+            fotoService.hapusBukti(k.getFotoBukti()); // data gagal tersimpan, jadi fotonya tidak ditinggalkan
+            if (e instanceof ConstraintViolationException) {
+                // diubah ke jenis error Spring, yang ditangkap controller untuk meminta pengguna mencoba lagi
+                throw new DataIntegrityViolationException("Nomor komplain sudah dipakai", e);
+            }
+            throw e;
+        }
+    }
+
+    // barangnya harus benar-benar ada di pesanan itu
+    private DetailPenyewaan detail(Penyewaan p, String idBarang) {
+        return p.getDetails().stream()
+                .filter(d -> d.getBarang().getIdBarang().equals(idBarang))
+                .findFirst()
+                .orElseThrow(() -> new PesananException("Barang itu tidak ada di pesanan ini"));
+    }
+
+    // ================= KHUSUS PELANGGAN: HANYA DATA MILIKNYA SENDIRI =================
+
+    public List<Komplain> komplainMilik(String username) {
+        String noKtp = penyewaanService.pelangganLogin(username).getNoKtp();
+        return komplainRepository.findAll().stream()
+                .filter(k -> milik(k.getPenyewaan(), noKtp))
+                .sorted(terbaruDulu())
+                .toList();
+    }
+
+    // komplain orang lain dianggap tidak ada, walaupun ID-nya ditebak lewat URL
+    public Optional<Komplain> ambilMilik(String id, String username) {
+        String noKtp = penyewaanService.pelangganLogin(username).getNoKtp();
+        return ambil(id).filter(k -> milik(k.getPenyewaan(), noKtp));
+    }
+
+    public List<Penyewaan> pilihanPesananMilik(String username) {
+        String noKtp = penyewaanService.pelangganLogin(username).getNoKtp();
+        return pilihanPesanan().stream().filter(p -> milik(p, noKtp)).toList();
+    }
+
+    @Transactional
+    public String buatMilik(KomplainForm form, String username) {
+        pastikan(penyewaanService.ambilMilik(form.getIdPenyewaan(), username).isPresent(), "Pesanan tidak ditemukan");
+        return buat(form);
+    }
+
+    private boolean milik(Penyewaan p, String noKtp) {
+        return p.getPelanggan().getNoKtp().equals(noKtp);
+    }
+
+    // ================= TANGGAPAN STAFF =================
 
     // menyimpan tanggapan sekaligus memindahkan status ke Diproses atau Selesai
     @Transactional
     public void tanggapi(String id, String tanggapan, String statusBaru, String usernameStaff) {
-        String isi = tanggapan.replace("\r\n", "\n").trim();
+        String isi = rapikan(tanggapan);
         pastikan("Diproses".equals(statusBaru) || "Selesai".equals(statusBaru), "Status tidak dikenal");
-        pastikan(isi.length() <= MAKS_TANGGAPAN, "Tanggapan maksimal " + MAKS_TANGGAPAN + " karakter");
         pastikan(!"Selesai".equals(statusBaru) || !isi.isEmpty(), "Isi tanggapan dulu sebelum komplain diselesaikan");
 
         Komplain k = kunci(id);
         pastikan(!"Selesai".equals(k.getStatus()), "Komplain ini sudah selesai");
         k.setTanggapan(isi.isEmpty() ? null : isi);
-        k.setStatus(statusBaru);
+        // menyimpan tanggapan saat pengganti sedang diantar tidak memundurkan statusnya
+        boolean tetapDiantar = "Pengganti Diantar".equals(k.getStatus()) && "Diproses".equals(statusBaru);
+        if (!tetapDiantar) k.setStatus(statusBaru);
         catatStaff(k, usernameStaff);
+    }
+
+    private String rapikan(String tanggapan) {
+        String isi = tanggapan.replace("\r\n", "\n").trim();
+        pastikan(isi.length() <= MAKS_TANGGAPAN, "Tanggapan maksimal " + MAKS_TANGGAPAN + " karakter");
+        return isi;
+    }
+
+    // garis progres di halaman detail. langkah pengganti tidak ada kalau komplainnya selesai tanpa penggantian
+    public List<Langkah> langkah(Komplain k) {
+        boolean selesai = "Selesai".equals(k.getStatus());
+        boolean diantar = "Pengganti Diantar".equals(k.getStatus());
+        boolean sudahDikirim = k.getPenyebab() != null;
+
+        List<Langkah> langkah = new ArrayList<>();
+        langkah.add(new Langkah("Diajukan", "selesai"));
+        langkah.add(new Langkah("Diproses", selesai || diantar ? "selesai" : ("Diproses".equals(k.getStatus()) ? "aktif" : "belum")));
+        if (sudahDikirim || (k.getBarang() != null && !selesai)) {
+            langkah.add(new Langkah("Pengganti diantar", diantar ? "aktif" : (sudahDikirim ? "selesai" : "belum")));
+        }
+        langkah.add(new Langkah("Selesai", selesai ? "selesai" : "belum"));
+        return langkah;
+    }
+
+    // ================= BARANG PENGGANTI =================
+
+    // penyebab terisi = penggantinya sudah pernah dikirim, jadi tidak bisa dikirim dua kali
+    public boolean bisaKirimPengganti(Komplain k) {
+        return k.getBarang() != null && k.getPenyebab() == null
+                && ("Baru".equals(k.getStatus()) || "Diproses".equals(k.getStatus()))
+                && "Disewa".equals(k.getPenyewaan().getStatus());
+    }
+
+    /*
+     * Rusak       : stok berkurang, karena barang yang rusak belum bisa disewakan lagi
+     * Salah kirim : stok tetap, karena barangnya hanya ditukar
+     */
+    @Transactional
+    public void kirimPengganti(String id, String tanggapan, String penyebab, int jumlah, String usernameStaff) {
+        String isi = rapikan(tanggapan);
+        pastikan(PENYEBAB.contains(penyebab), "Pilih penyebab masalahnya dulu");
+
+        // pesanan dikunci lebih dulu, supaya tidak bersamaan dengan pencatatan pengembalian
+        Penyewaan p = ambil(id).orElseThrow(() -> new PesananException("Komplain tidak ditemukan")).getPenyewaan();
+        entityManager.refresh(p, LockModeType.PESSIMISTIC_WRITE);
+        Komplain k = kunci(id);
+        pastikan(bisaKirimPengganti(k), "Pengganti untuk komplain ini tidak bisa dikirim");
+
+        int disewa = detail(p, k.getBarang().getIdBarang()).getJumlah();
+        pastikan(jumlah >= 1 && jumlah <= disewa, "Jumlah pengganti harus antara 1 dan " + disewa);
+        if (!SALAH_KIRIM.equals(penyebab)) {
+            Barang barang = k.getBarang();
+            entityManager.refresh(barang, LockModeType.PESSIMISTIC_WRITE);
+            pastikan(barang.getStok() >= jumlah,
+                    "Stok " + barang.getNamaBarang() + " tinggal " + barang.getStok() + ". Tawarkan solusi lain lewat tanggapan");
+            barang.setStok(barang.getStok() - jumlah);
+        }
+
+        if (!isi.isEmpty()) k.setTanggapan(isi);
+        k.setPenyebab(penyebab);
+        k.setJumlah(jumlah);
+        k.setStatus("Pengganti Diantar");
+        catatStaff(k, usernameStaff);
+    }
+
+    // barang di pesanan ini yang sudah diganti, untuk diingatkan saat mencatat pengembalian
+    public List<Komplain> penggantian(Penyewaan p) {
+        return komplainRepository.findAll().stream()
+                .filter(k -> k.getPenyebab() != null)
+                .filter(k -> k.getPenyewaan().getIdPenyewaan().equals(p.getIdPenyewaan()))
+                .sorted(terbaruDulu())
+                .toList();
+    }
+
+    // barang belum boleh dicatat kembali selama penggantinya masih di jalan
+    public void pastikanTidakAdaPenggantiDiantar(Penyewaan p) {
+        List<Komplain> diantar = entityManager
+                .createQuery("select k from Komplain k where k.penyewaan = :p and k.status = 'Pengganti Diantar'", Komplain.class)
+                .setParameter("p", p)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE) // membaca data terbaru, bukan salinan lama
+                .getResultList();
+        pastikan(diantar.isEmpty(), "Pengganti untuk pesanan ini masih diantar. Selesaikan komplainnya dulu");
     }
 
     @Transactional

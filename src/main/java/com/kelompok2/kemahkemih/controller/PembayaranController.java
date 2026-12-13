@@ -5,8 +5,6 @@ import com.kelompok2.kemahkemih.service.FotoService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
 import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -76,11 +74,6 @@ public class PembayaranController {
     }
 
     private ResponseEntity<Resource> kirimFile(Optional<Penyewaan> penyewaan) {
-        Optional<Resource> file = penyewaan.map(p -> p.getBuktiBayar()).flatMap(fotoService::ambilBukti);
-        if (file.isEmpty()) return ResponseEntity.notFound().build();
-
-        // jenis gambar (jpg / png / webp) ditentukan dari akhiran nama filenya
-        MediaType jenis = MediaTypeFactory.getMediaType(file.get()).orElse(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok().contentType(jenis).body(file.get());
+        return fotoService.tampilkanBukti(penyewaan.map(p -> p.getBuktiBayar()).orElse(null));
     }
 }

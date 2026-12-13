@@ -20,6 +20,15 @@
                 <h2 th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</h2>
                 <p class="redup kecil">Isi jumlah unit yang hilang atau rusak berat. Unit itu tidak masuk stok lagi. Kosongkan kalau semua kembali.</p>
 
+                <!-- barang yang pernah diganti lewat komplain, supaya stoknya tidak terpotong dua kali -->
+                <div class="sudah-diganti" th:unless="${#lists.isEmpty(penggantian)}">
+                    <p class="tebal">Sudah diganti lewat komplain</p>
+                    <p class="kecil" th:each="k : ${penggantian}"><a th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}" th:text="${k.idKomplain}">KP003</a>
+                        <span th:text="'· ' + ${k.jumlah} + ' ' + ${k.barang.namaBarang} + ' · ' + ${k.penyebab}">· 1 Tenda Dome · Rusak karena pelanggan</span></p>
+                    <p class="kecil">Unit lama yang sudah diganti jangan diisi lagi di bawah, stoknya sudah diurus lewat komplain.</p>
+                    <p class="kecil">Kalau penyebabnya pelanggan, masukkan ongkir pengganti dan dendanya di Denda kerusakan.</p>
+                </div>
+
                 <ul class="daftar pilih-barang">
                     <!-- nama input hilang[B001] otomatis masuk ke Map hilang di PengembalianForm -->
                     <li th:each="d : ${p.details}" th:with="kolom=${'hilang[' + d.barang.idBarang + ']'}">

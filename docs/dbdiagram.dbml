@@ -1,0 +1,130 @@
+// KemahKemih - rancangan database (MySQL / MariaDB)
+// Cara pakai: buka https://dbdiagram.io/d, hapus isi editornya, lalu tempel seluruh isi file ini.
+// Isinya mengikuti class di src/main/java/com/kelompok2/kemahkemih/model
+
+Project kemahkemih {
+  database_type: 'MySQL'
+}
+
+Table staff {
+  id_staff varchar(10) [pk, note: 'contoh: S001']
+  nama_staff varchar(100) [not null]
+  jabatan varchar(20) [not null, note: 'Pemilik / Karyawan']
+  no_hp varchar(15)
+}
+
+Table pelanggan {
+  no_ktp varchar(16) [pk]
+  nama_pelanggan varchar(100) [not null]
+  no_hp varchar(15) [not null]
+  email varchar(100)
+  alamat varchar(255)
+}
+
+Table akun {
+  id_akun int [pk, increment]
+  username varchar(50) [not null, unique]
+  password varchar(255) [not null, note: 'hash BCrypt']
+  role varchar(20) [not null, note: 'PEMILIK / KARYAWAN / PELANGGAN']
+  id_staff varchar(10) [unique, note: 'terisi kalau pemilik atau karyawan']
+  no_ktp varchar(16) [unique, note: 'terisi kalau pelanggan']
+  status_akun varchar(20) [not null]
+}
+
+Table barang {
+  id_barang varchar(10) [pk, note: 'contoh: B001']
+  nama_barang varchar(100) [not null]
+  kategori varchar(50)
+  deskripsi text
+  foto varchar(255)
+  harga_sewa_per_hari int [not null]
+  stok int [not null]
+}
+
+Table penyewaan {
+  id_penyewaan varchar(15) [pk, note: 'contoh: SW001']
+  no_ktp varchar(16) [not null]
+  id_staff varchar(10) [note: 'kosong sampai diproses staff']
+  tgl_pesan datetime [not null]
+  sumber_pesanan varchar(10) [not null, note: 'Online / Toko']
+  cara_terima varchar(15) [not null, note: 'Ambil di Toko / Diantar']
+  alamat_antar varchar(255)
+  tgl_sewa date [not null]
+  tgl_rencana_kembali date [not null]
+  lama_sewa int [not null]
+  subtotal_sewa int
+  ongkir int [not null]
+  total_biaya int
+  metode_bayar varchar(10) [note: 'Cash / Transfer / QRIS']
+  status_bayar varchar(25) [not null, note: 'Belum Bayar / Menunggu Verifikasi / Lunas']
+  bukti_bayar varchar(255)
+  tgl_bayar datetime
+  status varchar(25) [not null, note: 'Menunggu Pembayaran / Dipesan / Diantar / Disewa / Selesai / Dibatalkan']
+}
+
+Table detail_penyewaan {
+  id_detail int [pk, increment]
+  id_penyewaan varchar(15) [not null]
+  id_barang varchar(10) [not null]
+  jumlah int [not null]
+  harga_per_hari int [not null, note: 'disalin dari barang saat transaksi']
+  subtotal int
+}
+
+Table pengembalian {
+  id_pengembalian varchar(15) [pk, note: 'contoh: KB001']
+  id_penyewaan varchar(15) [not null, unique]
+  id_staff varchar(10) [not null]
+  tgl_kembali date [not null]
+  hari_terlambat int [not null]
+  denda_keterlambatan int [not null]
+  keterangan_kerusakan text
+  denda_kerusakan int [not null]
+  total_denda int [not null]
+  metode_bayar_denda varchar(10) [note: 'Cash / Transfer / QRIS']
+  status_bayar_denda varchar(20) [note: 'Belum Bayar / Lunas']
+}
+
+Table komplain {
+  id_komplain varchar(15) [pk, note: 'contoh: KP001']
+  id_penyewaan varchar(15) [not null]
+  id_barang varchar(10) [note: 'BARU. kosong kalau bukan soal barang']
+  jumlah int [note: 'BARU. unit yang bermasalah']
+  foto_bukti varchar(255) [note: 'BARU. nama file foto']
+  penyebab varchar(30) [note: 'BARU. Rusak sejak diterima / Salah kirim / Rusak karena pelanggan']
+  id_staff varchar(10) [note: 'kosong sampai ditangani staff']
+  tgl_komplain date [not null]
+  isi_komplain text [not null]
+  tanggapan text
+  status varchar(20) [not null, note: 'Baru / Diproses / Pengganti Diantar / Selesai']
+}
+
+Table pengeluaran {
+  id_pengeluaran varchar(15) [pk, note: 'contoh: PG001']
+  id_staff varchar(10) [not null]
+  tgl_pengeluaran date [not null]
+  jenis_pengeluaran varchar(50)
+  keterangan varchar(255)
+  jumlah int [not null]
+}
+
+// ===== RELASI =====
+// >  banyak ke satu,  -  satu ke satu
+
+Ref: akun.id_staff - staff.id_staff
+Ref: akun.no_ktp - pelanggan.no_ktp
+
+Ref: penyewaan.no_ktp > pelanggan.no_ktp
+Ref: penyewaan.id_staff > staff.id_staff
+
+Ref: detail_penyewaan.id_penyewaan > penyewaan.id_penyewaan
+Ref: detail_penyewaan.id_barang > barang.id_barang
+
+Ref: pengembalian.id_penyewaan - penyewaan.id_penyewaan
+Ref: pengembalian.id_staff > staff.id_staff
+
+Ref: komplain.id_penyewaan > penyewaan.id_penyewaan
+Ref: komplain.id_barang > barang.id_barang
+Ref: komplain.id_staff > staff.id_staff
+
+Ref: pengeluaran.id_staff > staff.id_staff

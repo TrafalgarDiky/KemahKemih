@@ -3,6 +3,7 @@ package com.kelompok2.kemahkemih.controller;
 import com.kelompok2.kemahkemih.dto.PengembalianForm;
 import com.kelompok2.kemahkemih.model.Pengembalian;
 import com.kelompok2.kemahkemih.model.Penyewaan;
+import com.kelompok2.kemahkemih.service.KomplainService;
 import com.kelompok2.kemahkemih.service.PengembalianService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
@@ -32,10 +33,13 @@ public class PengembalianController {
 
     private final PengembalianService pengembalianService;
     private final PenyewaanService penyewaanService;
+    private final KomplainService komplainService;
 
-    public PengembalianController(PengembalianService pengembalianService, PenyewaanService penyewaanService) {
+    public PengembalianController(PengembalianService pengembalianService, PenyewaanService penyewaanService,
+                                  KomplainService komplainService) {
         this.pengembalianService = pengembalianService;
         this.penyewaanService = penyewaanService;
+        this.komplainService = komplainService;
     }
 
     @GetMapping
@@ -126,6 +130,7 @@ public class PengembalianController {
         model.addAttribute("p", p);
         model.addAttribute("sewaPerHari", pengembalianService.sewaPerHari(p));
         model.addAttribute("hariIni", LocalDate.now());
+        model.addAttribute("penggantian", komplainService.penggantian(p));
         return "staff/pengembalian-form";
     }
 

@@ -47,7 +47,10 @@
                             <span class="baris" th:text="${k.penyewaan.pelanggan.namaPelanggan}">Andi Bersari</span>
                             <span class="baris redup mini" th:text="${k.penyewaan.idPenyewaan}">SW014</span>
                         </td>
-                        <td th:text="${#strings.abbreviate(k.isiKomplain, 50)}">Resleting tenda macet</td>
+                        <td>
+                            <span class="baris" th:if="${k.barang != null}" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome</span>
+                            <span class="baris" th:classappend="${k.barang != null} ? 'redup mini'" th:text="${#strings.abbreviate(k.isiKomplain, 50)}">Resleting tenda macet</span>
+                        </td>
                         <td th:text="${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">20 Des 2026</td>
                         <td><span th:replace="~{fragments/chip :: status(${k.status})}"></span></td>
                         <td class="kanan"><a class="btn btn-kecil" th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}">Buka</a></td>

@@ -20,9 +20,28 @@
                     <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
                 </div>
 
+                <ol th:replace="~{fragments/langkah :: garis(${langkah})}"></ol>
+
+                <div class="info-grid" th:if="${k.barang != null}">
+                    <div>
+                        <p class="redup kecil">Barang bermasalah</p>
+                        <p class="tebal" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome 4 Orang</p>
+                    </div>
+                    <div th:if="${k.penyebab != null}">
+                        <p class="redup kecil">Penyebab</p>
+                        <p class="tebal" th:text="${k.penyebab}">Rusak sejak diterima</p>
+                    </div>
+                </div>
+
                 <div>
                     <p class="redup kecil">Isi komplain</p>
                     <p class="keterangan" th:text="${k.isiKomplain}">Resleting tenda macet</p>
+                </div>
+
+                <div th:if="${k.fotoBukti != null}">
+                    <p class="redup kecil">Foto bukti</p>
+                    <a class="foto-bukti" th:href="@{/staff/komplain/{id}/foto(id=${k.idKomplain})}" target="_blank">
+                        <img th:src="@{/staff/komplain/{id}/foto(id=${k.idKomplain})}" alt="Foto barang yang bermasalah, klik untuk memperbesar"></a>
                 </div>
 
                 <!-- masih berjalan: tanggapan bisa diubah -->
@@ -32,10 +51,39 @@
                         <textarea id="tanggapan" name="tanggapan" rows="5" maxlength="1000" th:text="${tanggapan}" placeholder="Tenda akan ditukar hari ini"></textarea>
                         <p class="redup kecil bantuan">Wajib diisi sebelum komplain diselesaikan.</p>
                     </div>
+                    <!-- formaction: form yang sama dikirim ke alamat berbeda, jadi tanggapannya ikut tersimpan -->
+                    <fieldset class="kotak-pengganti" th:if="${bisaKirim}">
+                        <legend>Perlu barang pengganti?</legend>
+                        <p class="redup kecil" th:text="'Stok ' + ${k.barang.namaBarang} + ' di toko: ' + ${k.barang.stok}">Stok Tenda Dome di toko: 4</p>
+                        <div class="formulir-dua">
+                            <div>
+                                <label for="penyebab">Penyebab</label>
+                                <select id="penyebab" name="penyebab">
+                                    <option value="">Pilih penyebab</option>
+                                    <option th:each="x : ${daftarPenyebab}" th:value="${x}" th:text="${x}" th:selected="${x == penyebab}">Salah kirim</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="jumlah">Jumlah pengganti</label>
+                                <input id="jumlah" name="jumlah" type="number" min="1" inputmode="numeric" th:value="${k.jumlah}">
+                            </div>
+                        </div>
+                        <button class="btn btn-utama" type="submit" th:formaction="@{/staff/komplain/{id}/kirim-pengganti(id=${k.idKomplain})}"><i class="ph ph-truck"></i>Kirim pengganti</button>
+                    </fieldset>
+                    <p class="pesan perlu" th:if="${k.barang != null and k.penyebab == null and p.status != 'Disewa'}"><i class="ph ph-info"></i>
+                        <span th:text="'Pengganti hanya bisa dikirim selama pesanannya berstatus Disewa. Status pesanan ini sekarang: ' + ${p.status} + '.'">Pengganti belum bisa dikirim.</span></p>
+                    <p class="pesan perlu" th:if="${k.status == 'Pengganti Diantar'}"><i class="ph ph-truck"></i>
+                        <span>Pengganti sedang diantar. Setelah diterima pelanggan dan barang lamanya dibawa kembali, klik Pengganti sudah diterima.</span></p>
+                    <p class="redup kecil" th:if="${k.penyebab != null and k.status == 'Diproses'}">Pengganti untuk komplain ini sudah pernah dikirim. Kalau penggantinya juga bermasalah, catat komplain baru.</p>
+
                     <!-- satu form dua tombol: value tombol yang diklik terkirim sebagai status -->
-                    <div class="aksi-cepat">
+                    <div class="aksi-cepat" th:with="tanpaPengganti=${k.barang != null and k.penyebab == null}">
                         <button class="btn" type="submit" name="status" value="Diproses" th:text="${k.status == 'Baru'} ? 'Mulai proses' : 'Simpan tanggapan'">Mulai proses</button>
-                        <button class="btn btn-utama" type="submit" name="status" value="Selesai"><i class="ph ph-check"></i>Selesaikan</button>
+                        <!-- barang belum diganti: tombolnya tidak menonjol dan bertanya dulu, supaya langkah pengganti tidak terlewat -->
+                        <button class="btn" type="submit" name="status" value="Selesai" th:if="${tanpaPengganti}"
+                                data-konfirmasi="Selesaikan tanpa mengirim barang pengganti?">Selesaikan tanpa pengganti</button>
+                        <button class="btn btn-utama" type="submit" name="status" value="Selesai" th:unless="${tanpaPengganti}"><i class="ph ph-check"></i>
+                            <th:block th:text="${k.status == 'Pengganti Diantar'} ? 'Pengganti sudah diterima' : 'Selesaikan'">Selesaikan</th:block></button>
                     </div>
                 </form>
 
@@ -68,6 +116,7 @@
                     <h2>Kalau barangnya rusak</h2>
                     <p class="redup kecil"><strong>Rusak sejak diterima atau salah kirim:</strong> antar penggantinya gratis, tanpa denda.</p>
                     <p class="redup kecil"><strong>Rusak karena pelanggan:</strong> ongkir pengganti ditanggung pelanggan. Catat dendanya saat barang dikembalikan.</p>
+                    <p class="redup kecil"><strong>Stok:</strong> berkurang untuk barang rusak, tetap untuk salah kirim. Setelah barangnya diperbaiki, tambah lagi stoknya di Master Barang.</p>
                 </section>
 
                 <a th:href="@{/staff/komplain}">← Kembali ke daftar</a>

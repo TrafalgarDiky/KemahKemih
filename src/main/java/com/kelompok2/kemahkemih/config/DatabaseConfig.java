@@ -11,6 +11,6 @@ public class DatabaseConfig {
     // akibatnya perintah pengunci stok ditulis "for update of ..." yang tidak dikenal MariaDB
     @Bean
     public HibernatePropertiesCustomizer jenisDatabase() {
-        return properti -> properti.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
+        return properti -> properti.put("hibernate.dialect", DialekXampp.class.getName());
     }
 }

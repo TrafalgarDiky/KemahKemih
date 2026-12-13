@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Ajukan Komplain')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('komplain')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Ajukan komplain')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <!-- komplain selalu menempel ke satu pesanan, jadi tanpa pesanan formnya tidak ditampilkan -->
+        <section class="kaca pesanan-aktif" th:if="${#lists.isEmpty(daftarPesanan)}">
+            <div>
+                <h2>Belum ada pesanan yang bisa dikomplain</h2>
+                <p class="redup">Komplain diajukan untuk barang yang sudah kamu pesan.</p>
+            </div>
+            <div class="aksi-cepat"><a class="btn btn-utama" th:href="@{/pelanggan/katalog}"><i class="ph ph-tent"></i>Lihat katalog</a></div>
+        </section>
+
+        <div class="dua-sisi" th:unless="${#lists.isEmpty(daftarPesanan)}">
+            <form class="kaca formulir panel-lebar formulir-komplain" id="formKomplain" th:action="@{/pelanggan/komplain/tambah}" th:object="${form}" method="post" enctype="multipart/form-data">
+                <div class="formulir-isi">
+                    <th:block th:replace="~{fragments/isian-komplain :: isian(${daftarPesanan}, true)}"></th:block>
+                    <div class="aksi-cepat">
+                        <button class="btn btn-utama" type="submit">Kirim komplain</button>
+                        <a class="btn" th:href="@{/pelanggan/komplain}">Batal</a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="kolom-samping">
+                <section class="kaca panel proses">
+                    <h2>Kalau barangnya rusak</h2>
+                    <p class="redup kecil"><strong>Rusak sejak diterima atau salah kirim:</strong> penggantinya diantar gratis, tanpa denda.</p>
+                    <p class="redup kecil"><strong>Rusak saat kamu pakai:</strong> ongkir pengganti dan denda kerusakannya kamu tanggung.</p>
+                    <p class="redup kecil">Toko memeriksa dulu sebelum memutuskan.</p>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/komplain.js}"></script>
+</body>
+</html>

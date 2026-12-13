@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Isian form komplain, dipakai halaman pelanggan dan staff. Harus ditaruh di dalam <form th:object="${form}">.
+     wajibFoto: true untuk pelanggan, false untuk staff (pelanggan bisa saja komplain langsung di toko).
+     Cara pakai: <th:block th:replace="~{fragments/isian-komplain :: isian(${daftarPesanan}, true)}"></th:block> -->
+<th:block th:fragment="isian(daftarPesanan, wajibFoto)">
+    <div>
+        <label for="idPenyewaan">Pesanan</label>
+        <select id="idPenyewaan" th:field="*{idPenyewaan}" th:errorclass="tidak-valid" required>
+            <option value="">Pilih pesanan</option>
+            <!-- nama pelanggan hanya perlu dilihat staff -->
+            <option th:each="p : ${daftarPesanan}" th:value="${p.idPenyewaan}"
+                    th:text="${p.idPenyewaan} + ${roleLogin == 'PELANGGAN' ? '' : ' · ' + p.pelanggan.namaPelanggan} + ' · ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.status}">SW014 · 18–20 Des 2026 · Disewa</option>
+        </select>
+        <p class="salah" th:if="${#fields.hasErrors('idPenyewaan')}" th:errors="*{idPenyewaan}"></p>
+    </div>
+
+    <div>
+        <p class="judul-isian">Barang yang bermasalah</p>
+        <p class="redup kecil" id="belumPilihPesanan" hidden>Pilih pesanan dulu, barangnya akan muncul di sini.</p>
+
+        <!-- satu kelompok per pesanan; komplain.js hanya menampilkan kelompok milik pesanan yang dipilih -->
+        <fieldset class="pilih-komplain" th:each="p : ${daftarPesanan}" th:attr="data-pesanan=${p.idPenyewaan}"
+                  th:with="dipilih=${p.idPenyewaan == form.idPenyewaan}" th:hidden="${!dipilih}" th:disabled="${!dipilih}">
+            <legend th:text="'Barang di pesanan ' + ${p.idPenyewaan}">Barang di pesanan SW014</legend>
+            <label class="kartu-pilihan" th:each="d : ${p.details}">
+                <input type="radio" name="idBarang" required th:value="${d.barang.idBarang}" th:attr="data-unit=${d.jumlah}"
+                       th:checked="${dipilih and d.barang.idBarang == form.idBarang}">
+                <span class="sel-barang">
+                    <span th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></span>
+                    <span><strong th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</strong>
+                        <span class="redup kecil" th:text="${d.jumlah} + ' unit'">1 unit</span></span>
+                </span>
+            </label>
+            <label class="kartu-pilihan">
+                <input type="radio" name="idBarang" required value="LAINNYA" th:checked="${dipilih and form.idBarang == 'LAINNYA'}">
+                <span class="sel-barang">
+                    <span class="gambar-barang"><i class="ph-duotone ph-dots-three-circle"></i></span>
+                    <span><strong>Masalah lain</strong>
+                        <span class="redup kecil">Bukan soal satu barang, misalnya pengantaran</span></span>
+                </span>
+            </label>
+        </fieldset>
+        <p class="salah" th:if="${#fields.hasErrors('idBarang')}" th:errors="*{idBarang}"></p>
+    </div>
+
+    <!-- disembunyikan komplain.js kalau barangnya cuma 1 unit atau memilih "Masalah lain" -->
+    <div id="bagianJumlah">
+        <label for="jumlah">Berapa unit yang bermasalah?</label>
+        <input class="isian-jumlah" id="jumlah" type="number" min="1" inputmode="numeric" required th:field="*{jumlah}" th:errorclass="tidak-valid">
+        <p class="salah" th:if="${#fields.hasErrors('jumlah')}" th:errors="*{jumlah}"></p>
+    </div>
+
+    <div>
+        <label for="isiKomplain">Apa masalahnya?</label>
+        <textarea id="isiKomplain" rows="5" maxlength="1000" required th:field="*{isiKomplain}" th:errorclass="tidak-valid" placeholder="Resleting tenda macet sejak pertama dibuka"></textarea>
+        <p class="redup kecil bantuan">Ceritakan kerusakannya dan sejak kapan.</p>
+        <p class="salah" th:if="${#fields.hasErrors('isiKomplain')}" th:errors="*{isiKomplain}"></p>
+    </div>
+
+    <div class="pilih-bukti foto-komplain">
+        <label for="fileFoto">Foto bukti <span class="redup" id="fotoOpsional">opsional</span></label>
+        <div class="gambar-barang" id="pratinjauFoto"><i class="ph ph-camera"></i></div>
+        <input id="fileFoto" name="fileFoto" type="file" accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauFoto" th:attr="data-wajib=${wajibFoto}">
+        <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+        <p class="salah" id="salahFoto" role="alert" th:text="${#strings.listJoin(#fields.errors('fileFoto'), ', ')}"></p>
+    </div>
+</th:block>
+</body>
+</html>
