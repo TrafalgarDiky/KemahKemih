@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Katalog')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('katalog')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Katalog')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca sewa-lagi">
+            <div class="panel-judul">
+                <div>
+                    <h2>Pilih alat kemahmu</h2>
+                    <p class="redup kecil" th:text="${#lists.size(daftarBarang)} + ' barang'">6 barang</p>
+                </div>
+                <form class="cari" th:action="@{/pelanggan/katalog}" method="get" role="search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="search" name="cari" th:value="${cari}" placeholder="Cari tenda, carrier…" aria-label="Cari barang">
+                    <!-- kategori yang sedang dipilih ikut terkirim saat mencari -->
+                    <input type="hidden" name="kategori" th:value="${kategori}" th:if="${kategori != ''}">
+                </form>
+            </div>
+
+            <!-- saring berdasarkan kategori -->
+            <nav class="saring" aria-label="Saring kategori">
+                <a class="btn" th:classappend="${kategori == ''} ? 'terpilih'" th:href="@{/pelanggan/katalog(cari=${cari})}">Semua</a>
+                <a class="btn" th:each="k : ${daftarKategori}" th:classappend="${k == kategori} ? 'terpilih'"
+                   th:href="@{/pelanggan/katalog(cari=${cari},kategori=${k})}" th:text="${k}">Tenda</a>
+            </nav>
+
+            <p class="kosong" th:if="${#lists.isEmpty(daftarBarang)}">Tidak ada barang yang cocok.
+                <a th:if="${cari != '' or kategori != ''}" th:href="@{/pelanggan/katalog}">Tampilkan semua</a></p>
+
+            <div class="barang-grid" th:unless="${#lists.isEmpty(daftarBarang)}">
+                <!-- th:each di pembungkus, karena th:replace diproses lebih dulu daripada th:each -->
+                <th:block th:each="b : ${daftarBarang}">
+                    <article th:replace="~{fragments/kartu-barang :: kartu(${b}, true)}"></article>
+                </th:block>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -146,8 +146,9 @@ td .baris + .baris{margin-top:3px}
 .barang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .barang{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .barang h3{margin:2px 0 0;font-size:15px;font-weight:600}
+.barang h3 + p{margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
 .barang > div:not(.gambar-barang){padding:0 4px}
-.barang .btn{margin-top:auto}
+.barang .barang-harga{margin-top:auto} /* harga dan tombol sejajar walau panjang deskripsi berbeda */
 .barang-harga{display:flex;align-items:center;justify-content:space-between}
 .barang-harga strong{font-size:15px}
 .barang-harga small{font-size:12px;font-weight:400;color:var(--redup)}

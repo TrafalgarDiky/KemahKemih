@@ -114,19 +114,9 @@
             </div>
 
             <div class="barang-grid">
-                <article class="barang" th:each="b : ${barangPopuler}">
-                    <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
-                    <div>
-                        <span class="redup mini" th:text="${b.kategori}">Tenda</span>
-                        <h3 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h3>
-                    </div>
-                    <div class="barang-harga">
-                        <strong>Rp <span th:text="${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')}">35.000</span><small>/hari</small></strong>
-                        <span class="redup mini" th:text="${b.stok > 0} ? 'Stok ' + ${b.stok} : 'Habis'">Stok 8</span>
-                    </div>
-                    <a class="btn btn-utama" th:if="${b.stok > 0}" th:href="@{/pelanggan/pesan/{id}(id=${b.idBarang})}"><i class="ph ph-plus"></i>Sewa</a>
-                    <span class="btn btn-mati" th:unless="${b.stok > 0}">Stok habis</span>
-                </article>
+                <th:block th:each="b : ${barangPopuler}">
+                    <article th:replace="~{fragments/kartu-barang :: kartu(${b}, false)}"></article>
+                </th:block>
             </div>
         </section>
     </main>
