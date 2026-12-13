@@ -5,10 +5,78 @@
 <div class="layout">
     <aside th:replace="~{fragments/sidebar :: sidebar('laporan-laba')}"></aside>
 
-    <main class="isi">
+    <main class="isi" th:with="rugi=${laporan.laba() < 0}">
         <header th:replace="~{fragments/topbar :: topbar('Laporan laba')}"></header>
+        <section th:replace="~{fragments/periode :: periode('Laporan laba KemahKemih', '/pemilik/laporan-laba')}"></section>
+
+        <!-- ===== RINGKASAN ===== -->
+        <div class="kartu-grid">
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Pendapatan</span><span class="ikon"><i class="ph ph-wallet"></i></span></div>
+                <strong class="uang" th:text="${@formatRupiah.tulis(laporan.pendapatan())}">Rp 1.160.000</strong>
+                <span class="redup kecil">sewa + denda yang sudah dibayar</span>
+            </div>
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Pengeluaran</span><span class="ikon"><i class="ph ph-receipt"></i></span></div>
+                <strong class="uang" th:text="${@formatRupiah.tulis(laporan.pengeluaran)}">Rp 900.000</strong>
+                <span class="redup kecil">semua jenis pengeluaran</span>
+            </div>
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup" th:text="${rugi} ? 'Rugi' : 'Laba bersih'">Laba bersih</span><span class="ikon"><i class="ph" th:classappend="${rugi} ? 'ph-trend-down' : 'ph-trend-up'"></i></span></div>
+                <strong class="uang" th:classappend="${rugi} ? 'minus' : 'plus'" th:text="${@formatRupiah.tulis(laporan.laba())}">Rp 260.000</strong>
+                <span class="redup kecil">pendapatan − pengeluaran</span>
+            </div>
+        </div>
+
+        <!-- ===== RINCIAN ===== -->
         <section class="kaca panel">
-            <p class="kosong">Isi laporan dibuat di tahap laporan.</p>
+            <div class="panel-judul"><h2>Rincian laba</h2></div>
+            <div class="tabel-bungkus">
+                <table class="rincian-laba">
+                    <tbody>
+                    <tr><th colspan="2">Pendapatan</th></tr>
+                    <tr>
+                        <td>Sewa dan ongkir <span class="redup mini" th:text="${laporan.jumlahSewa} + ' pesanan'">4 pesanan</span></td>
+                        <td class="kanan" th:text="${@formatRupiah.tulis(laporan.sewa)}">Rp 950.000</td>
+                    </tr>
+                    <tr>
+                        <td>Denda <span class="redup mini" th:text="${laporan.jumlahDenda} + ' pengembalian'">1 pengembalian</span></td>
+                        <td class="kanan" th:text="${@formatRupiah.tulis(laporan.denda)}">Rp 210.000</td>
+                    </tr>
+                    <tr class="tebal"><td>Jumlah pendapatan</td><td class="kanan" th:text="${@formatRupiah.tulis(laporan.pendapatan())}">Rp 1.160.000</td></tr>
+
+                    <tr><th colspan="2">Pengeluaran</th></tr>
+                    <tr th:if="${#lists.isEmpty(laporan.pengeluaranPerJenis)}"><td class="redup" colspan="2">Tidak ada pengeluaran</td></tr>
+                    <tr th:each="j : ${laporan.pengeluaranPerJenis}">
+                        <td th:text="${j.jenis}">Perawatan</td>
+                        <td class="kanan" th:text="${@formatRupiah.tulis(j.jumlah)}">Rp 175.000</td>
+                    </tr>
+                    <tr class="tebal"><td>Jumlah pengeluaran</td><td class="kanan" th:text="${@formatRupiah.tulis(laporan.pengeluaran)}">Rp 900.000</td></tr>
+                    </tbody>
+                    <tfoot>
+                    <tr class="tebal"><td th:text="${rugi} ? 'Rugi' : 'Laba bersih'">Laba bersih</td>
+                        <td class="kanan" th:classappend="${rugi} ? 'minus' : 'plus'" th:text="${@formatRupiah.tulis(laporan.laba())}">Rp 260.000</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== PER BULAN: hanya kalau periodenya mencakup lebih dari satu bulan ===== -->
+        <section class="kaca panel" th:if="${#lists.size(laporan.perBulan) > 1}">
+            <div class="panel-judul"><h2>Laba per bulan</h2></div>
+            <div class="tabel-bungkus">
+                <table>
+                    <thead><tr><th>Bulan</th><th class="kanan">Pendapatan</th><th class="kanan">Pengeluaran</th><th class="kanan">Laba</th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${laporan.perBulan}">
+                        <td class="tebal" th:text="${@formatTanggal.bulan(b.bulan)}">Desember 2026</td>
+                        <td class="kanan" th:text="${@formatRupiah.tulis(b.pendapatan)}">Rp 1.160.000</td>
+                        <td class="kanan" th:text="${@formatRupiah.tulis(b.pengeluaran)}">Rp 900.000</td>
+                        <td class="kanan tebal" th:classappend="${b.laba() < 0} ? 'minus' : 'plus'" th:text="${@formatRupiah.tulis(b.laba())}">Rp 260.000</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
 </div>

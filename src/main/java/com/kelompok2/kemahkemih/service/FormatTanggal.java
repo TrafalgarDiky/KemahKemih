@@ -2,6 +2,7 @@ package com.kelompok2.kemahkemih.service;
 
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -12,6 +13,12 @@ public class FormatTanggal {
     private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter LENGKAP = DateTimeFormatter.ofPattern("d MMM yyyy", INDONESIA);
     private static final DateTimeFormatter TANPA_TAHUN = DateTimeFormatter.ofPattern("d MMM", INDONESIA);
+    private static final DateTimeFormatter BULAN = DateTimeFormatter.ofPattern("MMMM yyyy", INDONESIA);
+
+    // "Desember 2026"
+    public String bulan(YearMonth bulan) {
+        return bulan.format(BULAN);
+    }
 
     // "18–20 Des 2026", "30 Nov – 2 Des 2026", atau "30 Des 2026 – 2 Jan 2027"
     public String rentang(LocalDate dari, LocalDate sampai) {

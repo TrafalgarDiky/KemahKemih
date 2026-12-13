@@ -253,6 +253,13 @@ th.kanan{text-align:right}
 .laporan-isi .panel-lebar{flex-basis:690px} /* layar sempit: kartu samping turun, tabel tetap utuh */
 .kartu .uang{font-size:24px}
 .batal td{color:var(--redup)}
+.plus{color:#C9F2D6}
+.minus{color:#FFD2CD}
+.rincian-laba td{white-space:normal}
+.rincian-laba td.kanan{white-space:nowrap}
+.rincian-laba tr:not(:first-child) th{padding-top:22px}
+.rincian-laba .mini{margin-left:6px}
+.rincian-laba tfoot td{font-size:16px}
 .teks-panjang{min-width:180px;white-space:normal;overflow-wrap:anywhere}
 .per-jenis li{display:block}
 .per-jenis p{display:flex;justify-content:space-between;gap:12px}
