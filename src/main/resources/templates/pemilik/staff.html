@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Staff')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('staff')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Staff dan akun')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Daftar staff</h2>
+                    <p class="redup kecil">Karyawan masuk memakai username di bawah ini.</p>
+                </div>
+                <a class="btn btn-utama" th:href="@{/pemilik/staff/tambah}"><i class="ph ph-plus"></i>Tambah karyawan</a>
+            </div>
+
+            <div class="tabel-bungkus">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Nama</th><th>Jabatan</th><th>Username</th><th>Akun</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <!-- akun berupa Map, kuncinya id staff -->
+                    <tr th:each="s : ${daftarStaff}" th:with="a=${akun[s.idStaff]}, karyawan=${s.jabatan == 'Karyawan'}">
+                        <td class="redup" th:text="${s.idStaff}">S002</td>
+                        <td>
+                            <span class="baris tebal" th:text="${s.namaStaff}">Suep</span>
+                            <span class="baris redup mini" th:text="${s.noHp}">081234567802</span>
+                        </td>
+                        <td><span class="chip" th:classappend="${karyawan} ? 'biru' : 'amber'" th:text="${s.jabatan}">Karyawan</span></td>
+                        <td th:text="${a != null ? a.username : '-'}">suep</td>
+                        <td>
+                            <span class="chip" th:if="${a != null}" th:classappend="${a.statusAkun == 'Aktif'} ? 'hijau' : 'abu'" th:text="${a.statusAkun}">Aktif</span>
+                            <span class="chip abu" th:if="${a == null}">Belum punya</span>
+                        </td>
+                        <td>
+                            <div class="aksi-baris">
+                                <a class="btn btn-kecil" th:href="@{/pemilik/staff/{id}/ubah(id=${s.idStaff})}"><i class="ph ph-pencil-simple"></i>Ubah</a>
+
+                                <!-- pemilik tidak bisa dinonaktifkan atau dihapus -->
+                                <th:block th:if="${karyawan}">
+                                    <form th:if="${a != null and a.statusAkun == 'Aktif'}" th:action="@{/pemilik/staff/{id}/status(id=${s.idStaff})}" method="post"
+                                          th:attr="data-konfirmasi=${'Nonaktifkan akun ' + s.namaStaff + '? Akun ini langsung dikeluarkan dan tidak bisa masuk lagi.'}">
+                                        <input type="hidden" name="aktif" value="false">
+                                        <button type="submit" class="btn btn-kecil">Nonaktifkan</button>
+                                    </form>
+                                    <form th:if="${a != null and a.statusAkun != 'Aktif'}" th:action="@{/pemilik/staff/{id}/status(id=${s.idStaff})}" method="post">
+                                        <input type="hidden" name="aktif" value="true">
+                                        <button type="submit" class="btn btn-kecil">Aktifkan</button>
+                                    </form>
+                                    <form th:action="@{/pemilik/staff/{id}/hapus(id=${s.idStaff})}" method="post"
+                                          th:attr="data-konfirmasi=${'Hapus ' + s.namaStaff + ' dan akunnya? Data yang dihapus tidak bisa dikembalikan.'}">
+                                        <button type="submit" class="btn btn-kecil btn-bahaya" th:attr="aria-label=${'Hapus ' + s.namaStaff}"><i class="ph ph-trash"></i></button>
+                                    </form>
+                                </th:block>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

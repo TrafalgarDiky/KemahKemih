@@ -51,6 +51,14 @@ document.querySelectorAll("form[data-konfirmasi]").forEach((form) => {
   });
 });
 
+// ================= TAMPILKAN PASSWORD =================
+document.querySelectorAll("[data-lihat-password]").forEach((centang) => {
+  const input = document.getElementById(centang.dataset.lihatPassword);
+  centang.addEventListener("change", () => {
+    input.type = centang.checked ? "text" : "password";
+  });
+});
+
 // ================= CETAK LAPORAN =================
 document.querySelectorAll("[data-cetak]").forEach((tombol) => {
   tombol.addEventListener("click", () => window.print());

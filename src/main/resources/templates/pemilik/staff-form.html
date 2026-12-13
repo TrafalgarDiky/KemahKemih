@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!-- dipakai untuk tambah DAN ubah. Kalau ada ${staff}, berarti sedang mengubah -->
+<head th:replace="~{fragments/kepala :: kepala(${staff == null ? 'Tambah Karyawan' : 'Ubah Staff'})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('staff')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${staff == null ? 'Tambah karyawan' : 'Ubah ' + staff.namaStaff})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <form class="kaca formulir" th:object="${form}" method="post" novalidate
+              th:action="${staff == null} ? @{/pemilik/staff/tambah} : @{/pemilik/staff/{id}/ubah(id=${staff.idStaff})}">
+            <div class="formulir-isi">
+                <div class="formulir-dua">
+                    <div>
+                        <label for="namaStaff">Nama lengkap</label>
+                        <input id="namaStaff" th:field="*{namaStaff}" th:errorclass="tidak-valid" maxlength="100" placeholder="Budi Santoso">
+                        <p class="salah" th:if="${#fields.hasErrors('namaStaff')}" th:errors="*{namaStaff}"></p>
+                    </div>
+                    <div>
+                        <label for="noHp">No. HP</label>
+                        <input id="noHp" type="tel" th:field="*{noHp}" th:errorclass="tidak-valid" maxlength="13" placeholder="08xxxxxxxxxx">
+                        <p class="salah" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
+                    </div>
+                </div>
+
+                <!-- saat mengubah, username hanya ditampilkan -->
+                <div th:if="${staff == null}">
+                    <label for="username">Username</label>
+                    <input id="username" th:field="*{username}" th:errorclass="tidak-valid" maxlength="50" autocomplete="off" autocapitalize="none" placeholder="budi">
+                    <p class="salah" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+                </div>
+                <div th:if="${akunStaff != null}">
+                    <label for="usernameTetap">Username</label>
+                    <input id="usernameTetap" th:value="${akunStaff.username}" readonly>
+                    <p class="redup mini bantuan">Username tidak bisa diubah.</p>
+                </div>
+
+                <div th:if="${staff == null or akunStaff != null}">
+                    <label for="password" th:text="${staff == null} ? 'Password' : 'Password baru'">Password</label>
+                    <input id="password" type="password" th:field="*{password}" th:errorclass="tidak-valid" maxlength="50" autocomplete="new-password">
+                    <p class="redup mini bantuan" th:if="${staff != null}">Kosongkan kalau password tidak diganti.</p>
+                    <p class="salah" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                    <label class="centang"><input type="checkbox" data-lihat-password="password">Tampilkan password</label>
+                </div>
+
+                <div class="aksi-cepat">
+                    <button class="btn btn-utama" type="submit" th:text="${staff == null} ? 'Tambah karyawan' : 'Simpan perubahan'">Simpan</button>
+                    <a class="btn" th:href="@{/pemilik/staff}">Batal</a>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>
