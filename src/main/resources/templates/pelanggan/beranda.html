@@ -1,23 +1,135 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Beranda — KemahKemih</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/kepala :: kepala('Beranda')}"></head>
 <body>
-<div th:replace="~{fragments/header :: topbar}"></div>
-<div class="container">
-    <div class="card">
-        <h1 th:text="'Halo, ' + ${namaLogin}">Halo</h1>
-        <p class="muted">Menu pelanggan:</p>
-        <div class="menu-list">
-            <span>Katalog Barang</span><span>Pesan Sewa</span>
-            <span>Pesanan Saya</span><span>Komplain</span><span>Profil</span>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('beranda')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Siap naik gunung lagi?')}"></header>
+
+        <div class="dua-sisi">
+            <!-- ===== BELUM ADA PESANAN AKTIF ===== -->
+            <section class="kaca panel-lebar pesanan-aktif" th:if="${aktif == null}">
+                <div>
+                    <p class="redup kecil">Pesanan aktif</p>
+                    <h2>Belum ada pesanan yang berjalan</h2>
+                    <p class="redup">Pilih alat di katalog, tentukan tanggalnya, lalu ambil di toko atau minta diantar.</p>
+                </div>
+                <div class="aksi-cepat">
+                    <a class="btn btn-utama" th:href="@{/pelanggan/katalog}"><i class="ph ph-tent"></i>Lihat katalog</a>
+                </div>
+            </section>
+
+            <!-- ===== PESANAN AKTIF ===== -->
+            <section class="kaca panel-lebar pesanan-aktif" th:if="${aktif != null}">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil">Pesanan aktif</p>
+                        <h2 th:text="${aktif.idPenyewaan} + ' · ' + ${aktif.caraTerima == 'Diantar' and aktif.alamatAntar != null ? 'Diantar ke ' + aktif.alamatAntar : aktif.caraTerima}">SW014 · Diantar ke Basecamp Cibodas</h2>
+                        <p class="redup" th:text="'Sewa ' + ${@formatTanggal.rentang(aktif.tglSewa, aktif.tglRencanaKembali)} + ' · ' + ${aktif.lamaSewa} + ' hari'">Sewa 18–20 Des 2026 · 3 hari</p>
+                    </div>
+                    <span class="chip amber" th:if="${aktif.statusBayar == 'Menunggu Verifikasi'}">Menunggu verifikasi pembayaran</span>
+                    <!-- th:unless ditaruh di pembungkus, karena th:replace selalu diproses lebih dulu -->
+                    <th:block th:unless="${aktif.statusBayar == 'Menunggu Verifikasi'}">
+                        <span th:replace="~{fragments/chip :: status(${aktif.status})}"></span>
+                    </th:block>
+                </div>
+
+                <!-- garis progres; iter.count = nomor urut langkah -->
+                <ol class="langkah">
+                    <li th:each="l, iter : ${langkah}" th:classappend="${l.keadaan}">
+                        <span class="bulatan">
+                            <i class="ph-bold ph-check" th:if="${l.keadaan == 'selesai'}"></i>
+                            <th:block th:unless="${l.keadaan == 'selesai'}" th:text="${iter.count}">2</th:block>
+                        </span>
+                        <span th:text="${l.nama}">Dipesan</span>
+                    </li>
+                </ol>
+
+                <div class="info-grid">
+                    <div>
+                        <p class="redup kecil">Barang</p>
+                        <p class="tebal"><th:block th:each="d, iter : ${aktif.details}" th:text="${d.barang.namaBarang} + ' ×' + ${d.jumlah} + (${iter.last} ? '' : ', ')">Tenda ×1</th:block></p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Total biaya</p>
+                        <p class="tebal" th:if="${aktif.totalBiaya != null}" th:text="'Rp ' + ${#numbers.formatInteger(aktif.totalBiaya, 1, 'POINT')} + (${aktif.ongkir > 0} ? ' (termasuk ongkir)' : '')">Rp 210.000 (termasuk ongkir)</p>
+                        <p class="tebal" th:if="${aktif.totalBiaya == null}">Belum dihitung</p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Pembayaran</p>
+                        <p class="tebal" th:with="ket=${aktif.statusBayar == 'Menunggu Verifikasi' ? 'Bukti terkirim' : aktif.statusBayar}"
+                           th:text="${aktif.metodeBayar == null ? ket : aktif.metodeBayar + ' · ' + ket}">QRIS · Bukti terkirim</p>
+                    </div>
+                </div>
+
+                <div class="aksi-cepat">
+                    <a class="btn btn-utama" th:href="@{/pelanggan/pesanan/{id}(id=${aktif.idPenyewaan})}">Lihat detail pesanan <i class="ph ph-arrow-up-right"></i></a>
+                    <a class="btn" th:href="@{/pelanggan/komplain/tambah(idPenyewaan=${aktif.idPenyewaan})}"><i class="ph ph-chat-circle-text"></i>Ajukan komplain</a>
+                    <a class="btn" th:if="${jumlahAktif > 1}" th:href="@{/pelanggan/pesanan}" th:text="'+' + ${jumlahAktif - 1} + ' pesanan aktif lain'">+1 pesanan aktif lain</a>
+                </div>
+            </section>
+
+            <div class="kolom-samping">
+                <!-- ===== TAGIHAN ===== -->
+                <section class="kaca panel tagihan">
+                    <div class="panel-kecil"><i class="ph ph-wallet"></i><h2>Tagihan</h2></div>
+                    <p class="redup kecil">Belum lunas</p>
+                    <strong th:text="'Rp ' + ${#numbers.formatInteger(tagihanSewa + tagihanDenda, 1, 'POINT')}">Rp 0</strong>
+                    <p class="redup kecil" th:if="${tagihanSewa + tagihanDenda == 0}">Tidak ada tagihan sewa atau denda yang belum dibayar.</p>
+                    <p class="redup kecil" th:unless="${tagihanSewa + tagihanDenda == 0}"
+                       th:text="'Sewa Rp ' + ${#numbers.formatInteger(tagihanSewa, 1, 'POINT')} + ' · denda Rp ' + ${#numbers.formatInteger(tagihanDenda, 1, 'POINT')}">Sewa Rp 105.000 · denda Rp 0</p>
+                </section>
+
+                <!-- ===== RIWAYAT ===== -->
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-clock-counter-clockwise"></i><h2>Riwayat sewa</h2><a th:href="@{/pelanggan/pesanan}">Lihat semua</a></div>
+                    <p class="kosong" th:if="${#lists.isEmpty(riwayat)}">Belum ada riwayat sewa.</p>
+                    <ul class="daftar">
+                        <li th:each="p : ${riwayat}">
+                            <div>
+                                <p class="tebal" th:text="${p.idPenyewaan} + ' · ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">SW009 · 2–4 Des 2026</p>
+                                <p class="redup kecil" th:text="${#strings.listJoin(p.details.![barang.namaBarang], ', ')}">Carrier 60L, Headlamp LED</p>
+                            </div>
+                            <span th:replace="~{fragments/chip :: status(${p.status})}"></span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
         </div>
-        <p class="muted">Tes hak akses: <a th:href="@{/staff/dashboard}">buka dashboard staff (seharusnya ditolak)</a></p>
-    </div>
+
+        <!-- ===== SEWA LAGI ===== -->
+        <section class="kaca sewa-lagi">
+            <div class="panel-judul">
+                <div>
+                    <h2>Sewa lagi</h2>
+                    <p class="redup kecil">Alat yang sering disewa pendaki</p>
+                </div>
+                <!-- method get: kata kunci dikirim lewat URL, /pelanggan/katalog?cari=tenda -->
+                <form class="cari" th:action="@{/pelanggan/katalog}" method="get" role="search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="search" name="cari" placeholder="Cari tenda, carrier…" aria-label="Cari barang">
+                </form>
+            </div>
+
+            <div class="barang-grid">
+                <article class="barang" th:each="b : ${barangPopuler}">
+                    <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
+                    <div>
+                        <span class="redup mini" th:text="${b.kategori}">Tenda</span>
+                        <h3 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h3>
+                    </div>
+                    <div class="barang-harga">
+                        <strong>Rp <span th:text="${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')}">35.000</span><small>/hari</small></strong>
+                        <span class="redup mini" th:text="${b.stok > 0} ? 'Stok ' + ${b.stok} : 'Habis'">Stok 8</span>
+                    </div>
+                    <a class="btn btn-utama" th:if="${b.stok > 0}" th:href="@{/pelanggan/pesan/{id}(id=${b.idBarang})}"><i class="ph ph-plus"></i>Sewa</a>
+                    <span class="btn btn-mati" th:unless="${b.stok > 0}">Stok habis</span>
+                </article>
+            </div>
+        </section>
+    </main>
 </div>
 </body>
 </html>

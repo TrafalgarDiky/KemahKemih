@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Foto barang; kalau belum ada foto, tampilkan ikon sesuai kategori.
+     Cara pakai: <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div> -->
+<div th:fragment="gambar(b)" class="gambar-barang">
+    <img th:if="${b.foto != null}" th:src="@{/uploads/{f}(f=${b.foto})}" th:alt="${b.namaBarang}">
+    <th:block th:if="${b.foto == null}" th:switch="${b.kategori}">
+        <i th:case="'Tenda'" class="ph-duotone ph-tent"></i>
+        <i th:case="'Carrier'" class="ph-duotone ph-backpack"></i>
+        <i th:case="'Tidur'" class="ph-duotone ph-bed"></i>
+        <i th:case="'Masak'" class="ph-duotone ph-cooking-pot"></i>
+        <i th:case="*" class="ph-duotone ph-flashlight"></i>
+    </th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Sidebar pelanggan. CSS dan JS-nya sama dengan sidebar staff.
+     Cara pakai: <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('beranda')}"></aside> -->
+<aside th:fragment="sidebar(aktif)" class="sidebar" id="sidebar" aria-label="Menu utama">
+    <header>
+        <img class="logo" th:src="@{/img/logo-emblem.png}" alt="">
+        <span class="merek">Kemah<span>Kemih</span></span>
+        <button type="button" class="menu-toggle" id="tombolSidebar" aria-label="Buka atau ciutkan menu">
+            <i class="ph ph-sidebar-simple"></i>
+        </button>
+    </header>
+
+    <ul class="nav">
+        <li th:classappend="${aktif == 'beranda'} ? 'active'">
+            <a th:href="@{/pelanggan/beranda}" title="Beranda"><i class="ph ph-house"></i><span>Beranda</span></a></li>
+        <li th:classappend="${aktif == 'katalog'} ? 'active'">
+            <a th:href="@{/pelanggan/katalog}" title="Katalog"><i class="ph ph-tent"></i><span>Katalog</span></a></li>
+        <li th:classappend="${aktif == 'pesanan'} ? 'active'">
+            <a th:href="@{/pelanggan/pesanan}" title="Pesanan Saya"><i class="ph ph-package"></i><span>Pesanan Saya</span></a></li>
+        <li th:classappend="${aktif == 'komplain'} ? 'active'">
+            <a th:href="@{/pelanggan/komplain}" title="Komplain"><i class="ph ph-chat-circle-text"></i><span>Komplain</span></a></li>
+        <li th:classappend="${aktif == 'profil'} ? 'active'">
+            <a th:href="@{/pelanggan/profil}" title="Profil"><i class="ph ph-user-circle"></i><span>Profil</span></a></li>
+
+        <!-- logout harus POST (aturan Spring Security), jadi memakai form -->
+        <li>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" title="Keluar"><i class="ph ph-sign-out"></i><span>Keluar</span></button>
+            </form>
+        </li>
+    </ul>
+</aside>
+</body>
+</html>

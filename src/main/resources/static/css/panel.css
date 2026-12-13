@@ -113,6 +113,48 @@ td .baris + .baris{margin-top:3px}
 .daftar p{font-size:14px;overflow-wrap:anywhere}
 .daftar p + p{margin-top:3px;font-size:13px}
 
+/* ===== BERANDA PELANGGAN ===== */
+.pesanan-aktif{padding:24px;display:flex;flex-direction:column;gap:20px}
+.pesanan-judul{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pesanan-judul > div{min-width:0}
+.pesanan-aktif h2{margin:4px 0 6px;font-size:22px;font-weight:600;overflow-wrap:anywhere}
+.langkah{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.langkah li{display:flex;align-items:center;gap:8px;flex:1 1 auto;font-size:13px;white-space:nowrap;color:rgba(255,255,255,.6)}
+.langkah li:last-child{flex:0 1 auto}
+/* garis penghubung ke langkah berikutnya */
+.langkah li:not(:last-child)::after{content:"";flex:1;min-width:16px;height:2px;background:rgba(255,255,255,.15)}
+.langkah li.selesai::after{background:var(--aksen)}
+.langkah .selesai,.langkah .aktif{color:#fff}
+.bulatan{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.10);font-weight:600}
+.selesai .bulatan{background:var(--aksen);color:var(--teks-aksen)}
+.aktif .bulatan{background:rgba(242,166,90,.25);color:#FFD9B0}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.info-grid > div{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05)}
+.info-grid .tebal{margin-top:4px;font-size:14px;line-height:1.5}
+.tagihan{padding-bottom:22px}
+.tagihan .panel-kecil{margin-bottom:14px}
+.tagihan strong{display:block;margin:4px 0 8px;font-size:28px;font-weight:600}
+.tagihan p{line-height:1.5}
+.sewa-lagi{padding:22px}
+.sewa-lagi h2{font-size:18px;font-weight:600}
+.sewa-lagi .panel-judul{margin-bottom:16px}
+.cari{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--redup)}
+.cari:focus-within{border-color:var(--aksen)}
+.cari i{font-size:18px}
+.cari input{width:200px;min-width:0;border:0;outline:none;background:transparent;color:#fff;font-family:inherit;font-size:14px}
+.cari input::placeholder{color:var(--redup)}
+.barang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.barang{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.barang h3{margin:2px 0 0;font-size:15px;font-weight:600}
+.barang > div:not(.gambar-barang){padding:0 4px}
+.barang .btn{margin-top:auto}
+.barang-harga{display:flex;align-items:center;justify-content:space-between}
+.barang-harga strong{font-size:15px}
+.barang-harga small{font-size:12px;font-weight:400;color:var(--redup)}
+.gambar-barang{width:100%;aspect-ratio:4/3;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08);font-size:60px}
+.gambar-barang img{width:100%;height:100%;object-fit:cover}
+.btn-mati,.btn-mati:hover{background:rgba(255,255,255,.05);color:var(--redup);border-color:transparent;cursor:not-allowed}
+
 /* ===== CHIP STATUS ===== */
 .chip{display:inline-flex;align-self:flex-start;align-items:center;flex-shrink:0;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .chip.amber{background:rgba(242,166,90,.20);color:#FFD9B0}

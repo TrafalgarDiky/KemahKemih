@@ -15,7 +15,7 @@
             <span class="avatar" aria-hidden="true" th:text="${inisialLogin}">AH</span>
             <div>
                 <strong th:text="${namaLogin}">Agus Headlamp</strong>
-                <span class="chip" th:classappend="${roleLogin == 'PEMILIK'} ? 'amber' : 'biru'" th:text="${roleLabel}">Pemilik</span>
+                <span class="chip" th:classappend="${roleLogin == 'PEMILIK' ? 'amber' : (roleLogin == 'KARYAWAN' ? 'biru' : 'hijau')}" th:text="${roleLabel}">Pemilik</span>
             </div>
         </div>
     </div>
