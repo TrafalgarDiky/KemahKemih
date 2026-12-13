@@ -51,6 +51,11 @@ document.querySelectorAll("form[data-konfirmasi]").forEach((form) => {
   });
 });
 
+// ================= CETAK LAPORAN =================
+document.querySelectorAll("[data-cetak]").forEach((tombol) => {
+  tombol.addEventListener("click", () => window.print());
+});
+
 // ================= PRATINJAU FOTO SEBELUM DI-UPLOAD =================
 document.querySelectorAll("input[data-pratinjau]").forEach((input) => {
   const kotak = document.getElementById(input.dataset.pratinjau);

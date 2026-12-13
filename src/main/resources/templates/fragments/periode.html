@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pemilih periode untuk semua laporan. periode, bulanIni, dan bulanLalu dikirim LaporanController.
+     Cara pakai: <section th:replace="~{fragments/periode :: periode('Laporan penyewaan', '/staff/laporan-penyewaan')}"></section> -->
+<section th:fragment="periode(judul, alamat)" class="kaca panel periode">
+    <div>
+        <h2 th:text="${judul}">Laporan penyewaan</h2>
+        <p class="redup kecil" th:text="'Periode ' + ${@formatTanggal.rentang(periode.dari, periode.sampai)}">Periode 1–31 Des 2026</p>
+    </div>
+    <div class="periode-alat">
+        <nav class="saring" aria-label="Pilih cepat">
+            <a class="btn btn-kecil" th:classappend="${periode == bulanIni} ? 'terpilih'" th:href="@{${alamat}}">Bulan ini</a>
+            <a class="btn btn-kecil" th:classappend="${periode == bulanLalu} ? 'terpilih'" th:href="@{${alamat}(dari=${bulanLalu.dari},sampai=${bulanLalu.sampai})}">Bulan lalu</a>
+        </nav>
+        <form class="pilih-bulan" th:action="@{${alamat}}" method="get">
+            <input type="date" name="dari" th:value="${periode.dari}" aria-label="Dari tanggal">
+            <input type="date" name="sampai" th:value="${periode.sampai}" aria-label="Sampai tanggal">
+            <button class="btn" type="submit">Lihat</button>
+        </form>
+        <button class="btn btn-utama" type="button" data-cetak><i class="ph ph-printer"></i>Cetak</button>
+    </div>
+</section>
+</body>
+</html>

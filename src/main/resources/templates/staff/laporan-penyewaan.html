@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Laporan Penyewaan')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('laporan-penyewaan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Laporan penyewaan')}"></header>
+        <section th:replace="~{fragments/periode :: periode('Laporan penyewaan KemahKemih', '/staff/laporan-penyewaan')}"></section>
+
+        <!-- ===== RINGKASAN ===== -->
+        <div class="kartu-grid">
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Pesanan</span><span class="ikon"><i class="ph ph-package"></i></span></div>
+                <strong th:text="${laporan.jumlahPesanan}">12</strong>
+                <span class="redup kecil" th:text="${laporan.jumlahBatal == 0} ? 'tidak ada yang dibatalkan' : 'di luar ' + ${laporan.jumlahBatal} + ' yang dibatalkan'">di luar 1 yang dibatalkan</span>
+            </div>
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Nilai pesanan</span><span class="ikon"><i class="ph ph-receipt"></i></span></div>
+                <strong class="uang" th:text="'Rp ' + ${#numbers.formatInteger(laporan.nilaiPesanan, 1, 'POINT')}">Rp 2.400.000</strong>
+                <span class="redup kecil">sewa + ongkir, belum termasuk denda</span>
+            </div>
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Sudah dibayar</span><span class="ikon"><i class="ph ph-wallet"></i></span></div>
+                <strong class="uang" th:text="'Rp ' + ${#numbers.formatInteger(laporan.sudahDibayar, 1, 'POINT')}">Rp 2.000.000</strong>
+                <span class="redup kecil" th:text="'belum dibayar Rp ' + ${#numbers.formatInteger(laporan.belumDibayar(), 1, 'POINT')}">belum dibayar Rp 400.000</span>
+            </div>
+        </div>
+
+        <div class="dua-sisi">
+            <!-- ===== DAFTAR PESANAN ===== -->
+            <section class="kaca panel panel-lebar">
+                <div class="panel-judul"><h2>Daftar pesanan</h2></div>
+                <p class="kosong" th:if="${#lists.isEmpty(laporan.daftar)}">Tidak ada pesanan di periode ini.</p>
+
+                <div class="tabel-bungkus" th:unless="${#lists.isEmpty(laporan.daftar)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Tanggal pesan</th><th>Pelanggan</th><th>Bayar</th><th>Status</th><th class="kanan">Total</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${laporan.daftar}" th:classappend="${p.status == 'Dibatalkan'} ? 'batal'">
+                            <td class="tebal"><a th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}" th:text="${p.idPenyewaan}">SW014</a></td>
+                            <td th:text="${#temporals.format(p.tglPesan, 'dd/MM/yyyy')}">13/12/2026</td>
+                            <td th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</td>
+                            <td><span th:replace="~{fragments/chip :: status(${p.statusBayar})}"></span></td>
+                            <td><span th:replace="~{fragments/chip :: status(${p.status})}"></span></td>
+                            <td class="kanan" th:text="${p.totalBiaya == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 210.000</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr class="tebal"><td colspan="5" th:text="${laporan.jumlahBatal == 0} ? 'Total' : 'Total tanpa yang dibatalkan'">Total</td>
+                            <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(laporan.nilaiPesanan, 1, 'POINT')}">Rp 2.400.000</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== BARANG TERLARIS ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-trophy"></i><h2>Barang terlaris</h2></div>
+                    <p class="kosong" th:if="${#lists.isEmpty(laporan.terlaris)}">Belum ada barang yang disewa.</p>
+                    <ul class="daftar" th:unless="${#lists.isEmpty(laporan.terlaris)}">
+                        <li th:each="b : ${laporan.terlaris}">
+                            <p th:text="${bStat.count} + '. ' + ${b.nama}">1. Tenda Dome 4 Orang</p>
+                            <span class="tebal kecil" th:text="${b.unit} + ' unit'">8 unit</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
