@@ -250,8 +250,14 @@ th.kanan{text-align:right}
 .periode p{margin-top:4px}
 .periode-alat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .periode .saring{margin:0}
+.laporan-isi .panel-lebar{flex-basis:690px} /* layar sempit: kartu samping turun, tabel tetap utuh */
 .kartu .uang{font-size:24px}
 .batal td{color:var(--redup)}
+.teks-panjang{min-width:180px;white-space:normal;overflow-wrap:anywhere}
+.per-jenis li{display:block}
+.per-jenis p{display:flex;justify-content:space-between;gap:12px}
+.batang{height:8px;margin:8px 0;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.batang span{display:block;height:100%;border-radius:999px;background:var(--aksen)}
 .batal td:last-child{text-decoration:line-through}
 
 /* ===== HALAMAN AKSES DITOLAK ===== */
@@ -303,6 +309,8 @@ th.kanan{text-align:right}
   .kartu-grid{grid-template-columns:repeat(3,1fr);gap:10px}
   .kartu{gap:4px}
   .chip{padding:0}
+  .batang{border:1px solid #bbb}
+  .batang span{background:#777!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tabel-bungkus{overflow:visible}
   th,td{padding:6px 8px;border-color:#ccc!important;font-size:12px}
   tr,.daftar li{break-inside:avoid}

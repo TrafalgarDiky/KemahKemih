@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Laporan Pengeluaran')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('laporan-pengeluaran')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Laporan pengeluaran')}"></header>
+        <section th:replace="~{fragments/periode :: periode('Laporan pengeluaran KemahKemih', '/pemilik/laporan-pengeluaran')}"></section>
+
+        <!-- ===== RINGKASAN ===== -->
+        <div class="kartu-grid">
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Total pengeluaran</span><span class="ikon"><i class="ph ph-receipt"></i></span></div>
+                <strong class="uang" th:text="'Rp ' + ${#numbers.formatInteger(laporan.total, 1, 'POINT')}">Rp 3.050.000</strong>
+                <span class="redup kecil" th:text="'dari ' + ${#lists.size(laporan.daftar)} + ' catatan'">dari 3 catatan</span>
+            </div>
+            <div class="kaca kartu" th:unless="${#lists.isEmpty(laporan.perJenis)}" th:with="terbesar=${laporan.perJenis[0]}">
+                <div class="kartu-atas"><span class="redup">Jenis terbesar</span><span class="ikon"><i class="ph ph-chart-pie-slice"></i></span></div>
+                <strong class="uang" th:text="${terbesar.jenis}">Gaji</strong>
+                <span class="redup kecil" th:text="${terbesar.persen} + '% dari total'">82% dari total</span>
+            </div>
+        </div>
+
+        <div class="dua-sisi laporan-isi">
+            <!-- ===== DAFTAR PENGELUARAN ===== -->
+            <section class="kaca panel panel-lebar">
+                <div class="panel-judul"><h2>Daftar pengeluaran</h2></div>
+                <p class="kosong" th:if="${#lists.isEmpty(laporan.daftar)}">Tidak ada pengeluaran di periode ini.</p>
+
+                <div class="tabel-bungkus" th:unless="${#lists.isEmpty(laporan.daftar)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th class="kanan">Jumlah</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${laporan.daftar}">
+                            <td class="redup" th:text="${p.idPengeluaran}">PG001</td>
+                            <td th:text="${#temporals.format(p.tglPengeluaran, 'dd/MM/yyyy')}">13/12/2026</td>
+                            <td class="teks-panjang">
+                                <span class="baris" th:text="${p.keterangan}">Cuci 4 tenda</span>
+                                <span class="baris redup mini" th:text="'Dicatat ' + ${p.staff.namaStaff}">Dicatat Suep</span>
+                            </td>
+                            <td th:text="${p.jenisPengeluaran ?: 'Tanpa jenis'}">Perawatan</td>
+                            <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(p.jumlah, 1, 'POINT')}">Rp 175.000</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr class="tebal"><td colspan="4">Total</td><td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(laporan.total, 1, 'POINT')}">Rp 3.050.000</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== PER JENIS ===== -->
+            <div class="kolom-samping" th:unless="${#lists.isEmpty(laporan.perJenis)}">
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-chart-pie-slice"></i><h2>Per jenis</h2></div>
+                    <ul class="daftar per-jenis">
+                        <li th:each="j : ${laporan.perJenis}">
+                            <p><span th:text="${j.jenis}">Gaji</span><span class="tebal" th:text="'Rp ' + ${#numbers.formatInteger(j.jumlah, 1, 'POINT')}">Rp 2.500.000</span></p>
+                            <!-- lebar batang mengikuti persentasenya -->
+                            <div class="batang"><span th:style="'width:' + ${j.persen} + '%'"></span></div>
+                            <p class="redup mini" th:text="${j.persen} + '% dari total'">82% dari total</p>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

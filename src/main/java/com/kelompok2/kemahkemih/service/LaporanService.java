@@ -1,10 +1,14 @@
 package com.kelompok2.kemahkemih.service;
 
 import com.kelompok2.kemahkemih.dto.BarangTerlaris;
+import com.kelompok2.kemahkemih.dto.JumlahPerJenis;
+import com.kelompok2.kemahkemih.dto.LaporanPengeluaran;
 import com.kelompok2.kemahkemih.dto.LaporanPenyewaan;
 import com.kelompok2.kemahkemih.dto.Periode;
 import com.kelompok2.kemahkemih.model.DetailPenyewaan;
+import com.kelompok2.kemahkemih.model.Pengeluaran;
 import com.kelompok2.kemahkemih.model.Penyewaan;
+import com.kelompok2.kemahkemih.repository.PengeluaranRepository;
 import com.kelompok2.kemahkemih.repository.PenyewaanRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -22,10 +26,14 @@ public class LaporanService {
     private static final int MAKS_TERLARIS = 5;
 
     private final PenyewaanRepository penyewaanRepository;
+    private final PengeluaranRepository pengeluaranRepository;
 
-    public LaporanService(PenyewaanRepository penyewaanRepository) {
+    public LaporanService(PenyewaanRepository penyewaanRepository, PengeluaranRepository pengeluaranRepository) {
         this.penyewaanRepository = penyewaanRepository;
+        this.pengeluaranRepository = pengeluaranRepository;
     }
+
+    // ================= PENYEWAAN =================
 
     // pesanan masuk ke periode berdasarkan tanggal pesan
     public LaporanPenyewaan penyewaan(Periode periode) {
@@ -58,5 +66,34 @@ public class LaporanService {
                         .thenComparing(BarangTerlaris::nama))
                 .limit(MAKS_TERLARIS)
                 .toList();
+    }
+
+    // ================= PENGELUARAN =================
+
+    public LaporanPengeluaran pengeluaran(Periode periode) {
+        List<Pengeluaran> daftar = pengeluaranRepository
+                .findByTglPengeluaranBetween(periode.dari(), periode.sampai()).stream()
+                .sorted(Comparator.comparing(Pengeluaran::getTglPengeluaran)
+                        .thenComparing(Pengeluaran::getIdPengeluaran))
+                .toList();
+        long total = daftar.stream().mapToLong(Pengeluaran::getJumlah).sum();
+        return new LaporanPengeluaran(daftar, total, perJenis(daftar, total));
+    }
+
+    // jumlah uang per jenis, terbesar di atas
+    private List<JumlahPerJenis> perJenis(List<Pengeluaran> daftar, long total) {
+        Map<String, Long> uangPerJenis = daftar.stream()
+                .collect(Collectors.groupingBy(
+                        p -> p.getJenisPengeluaran() == null ? "Tanpa jenis" : p.getJenisPengeluaran(),
+                        Collectors.summingLong(Pengeluaran::getJumlah)));
+        return uangPerJenis.entrySet().stream()
+                .map(isi -> new JumlahPerJenis(isi.getKey(), isi.getValue(), persen(isi.getValue(), total)))
+                .sorted(Comparator.comparingLong(JumlahPerJenis::jumlah).reversed()
+                        .thenComparing(JumlahPerJenis::jenis))
+                .toList();
+    }
+
+    private int persen(long bagian, long total) {
+        return total == 0 ? 0 : (int) Math.round(bagian * 100.0 / total);
     }
 }

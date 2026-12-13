@@ -26,6 +26,14 @@ public class LaporanController {
         return "staff/laporan-penyewaan";
     }
 
+    @GetMapping("/pemilik/laporan-pengeluaran")
+    public String pengeluaran(@RequestParam(defaultValue = "") String dari,
+                              @RequestParam(defaultValue = "") String sampai, Model model) {
+        Periode periode = siapkanPeriode(dari, sampai, model);
+        model.addAttribute("laporan", laporanService.pengeluaran(periode));
+        return "pemilik/laporan-pengeluaran";
+    }
+
     // data untuk fragments/periode.html
     private Periode siapkanPeriode(String dari, String sampai, Model model) {
         Periode periode = Periode.baca(dari, sampai);
