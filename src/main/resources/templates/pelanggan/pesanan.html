@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Pesanan Saya')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('pesanan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Pesanan saya')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <!-- saring per kelompok; jumlahKelompok adalah Map, jadi ada key (nama) dan value (angka) -->
+        <nav class="saring" aria-label="Saring pesanan">
+            <a class="btn" th:classappend="${kelompok == ''} ? 'terpilih'" th:href="@{/pelanggan/pesanan}" th:text="'Semua (' + ${jumlahSemua} + ')'">Semua (5)</a>
+            <a class="btn" th:each="k : ${jumlahKelompok}" th:classappend="${k.key == kelompok} ? 'terpilih'"
+               th:href="@{/pelanggan/pesanan(kelompok=${k.key})}" th:text="${k.key} + ' (' + ${k.value} + ')'">Berjalan (2)</a>
+        </nav>
+
+        <section class="kaca pesanan-aktif" th:if="${#lists.isEmpty(daftarPesanan)}">
+            <div>
+                <h2 th:text="${jumlahSemua == 0} ? 'Belum ada pesanan' : 'Tidak ada pesanan di kelompok ini'">Belum ada pesanan</h2>
+                <p class="redup">Barang yang kamu checkout akan muncul di sini.</p>
+            </div>
+            <div class="aksi-cepat"><a class="btn btn-utama" th:href="@{/pelanggan/katalog}"><i class="ph ph-tent"></i>Lihat katalog</a></div>
+        </section>
+
+        <article class="kaca kartu-pesanan" th:each="p : ${daftarPesanan}">
+            <div class="pesanan-judul">
+                <div>
+                    <h2><a th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}" th:text="${p.idPenyewaan}">SW014</a></h2>
+                    <p class="redup kecil" th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari · ' + ${p.caraTerima}">18–20 Des 2026 · 3 hari · Diantar</p>
+                </div>
+                <span th:replace="~{fragments/chip :: pesanan(${p})}"></span>
+            </div>
+
+            <ul class="daftar">
+                <li th:each="d : ${p.details}">
+                    <div class="sel-barang">
+                        <div th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></div>
+                        <p class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</p>
+                    </div>
+                    <span class="redup" th:text="'×' + ${d.jumlah}">×1</span>
+                </li>
+            </ul>
+
+            <div class="kartu-pesanan-bawah">
+                <p><span class="redup kecil">Total </span><strong th:text="${p.totalBiaya == null} ? 'Belum dihitung' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</strong></p>
+                <div class="aksi-cepat" th:with="bayar=${@penyewaanService.tahapBayar(p) == 'bayar'}">
+                    <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat detail</a>
+                    <a class="btn btn-utama" th:if="${bayar}" th:href="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar</a>
+                </div>
+            </div>
+        </article>
+    </main>
+</div>
+</body>
+</html>

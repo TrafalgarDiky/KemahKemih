@@ -111,7 +111,7 @@
                         <p class="redup kecil">Pesanan ini tidak perlu dibayar.</p>
                     </th:block>
 
-                    <a class="btn" th:href="@{/pelanggan/beranda}">Ke beranda</a>
+                    <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
                 </section>
             </div>
         </div>

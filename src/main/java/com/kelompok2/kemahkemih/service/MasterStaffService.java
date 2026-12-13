@@ -67,7 +67,7 @@ public class MasterStaffService {
         akun.setPassword(passwordEncoder.encode(form.getPassword()));
         akun.setRole("KARYAWAN");
         akun.setStaff(staff);
-        entityManager.persist(akun);
+        akunRepository.save(akun);
     }
 
     // username tidak bisa diubah. password hanya diganti kalau diisi

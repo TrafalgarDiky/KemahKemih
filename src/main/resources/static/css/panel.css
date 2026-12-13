@@ -259,6 +259,15 @@ th.kanan{text-align:right}
 .atur-jumlah .btn-bahaya{margin-left:8px}
 .tambah-lagi{margin:8px 0 14px}
 
+/* ===== PESANAN SAYA ===== */
+.isi > .saring{margin:0}
+.kartu-pesanan{padding:20px 24px}
+.kartu-pesanan h2{font-size:18px;font-weight:600}
+.kartu-pesanan h2 + p{margin-top:4px}
+.kartu-pesanan .daftar{margin:8px 0}
+.kartu-pesanan-bawah{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--garis)}
+.kartu-pesanan-bawah strong{font-size:18px;font-weight:600}
+
 /* ===== PEMBAYARAN PELANGGAN ===== */
 .pilih-bukti{display:flex;flex-direction:column;gap:12px}
 .pilih-bukti .gambar-barang{aspect-ratio:auto;min-height:180px}

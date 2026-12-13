@@ -16,5 +16,12 @@
     <!-- sisanya: Lunas, Disewa, Selesai -->
     <span th:case="*" class="chip hijau" th:text="${nilai}">Lunas</span>
 </th:block>
+
+<!-- Status pesanan untuk pelanggan: sama seperti di atas, kecuali saat buktinya sedang dicek.
+     Cara pakai: <span th:replace="~{fragments/chip :: pesanan(${p})}"></span> -->
+<th:block th:fragment="pesanan(p)" th:with="dicek=${p.status == 'Menunggu Pembayaran' and p.statusBayar == 'Menunggu Verifikasi'}">
+    <span class="chip amber" th:if="${dicek}">Bukti sedang dicek</span>
+    <th:block th:unless="${dicek}"><span th:replace="~{:: status(${p.status})}"></span></th:block>
+</th:block>
 </body>
 </html>

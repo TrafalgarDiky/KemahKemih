@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Garis progres pesanan, dipakai di beranda dan detail pesanan. iter.count = nomor urut langkah.
+     Cara pakai: <ol th:replace="~{fragments/langkah :: garis(${langkah})}"></ol> -->
+<ol th:fragment="garis(langkah)" class="langkah">
+    <li th:each="l, iter : ${langkah}" th:classappend="${l.keadaan}">
+        <span class="bulatan">
+            <i class="ph-bold ph-check" th:if="${l.keadaan == 'selesai'}"></i>
+            <th:block th:unless="${l.keadaan == 'selesai'}" th:text="${iter.count}">2</th:block>
+        </span>
+        <span th:text="${l.nama}">Dipesan</span>
+    </li>
+</ol>
+</body>
+</html>

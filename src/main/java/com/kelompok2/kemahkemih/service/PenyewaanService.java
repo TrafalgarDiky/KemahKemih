@@ -13,6 +13,8 @@ import com.kelompok2.kemahkemih.repository.PelangganRepository;
 import com.kelompok2.kemahkemih.repository.PenyewaanRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -126,7 +128,13 @@ public class PenyewaanService {
         p.setTotalBiaya((int) total);
 
         p.setIdPenyewaan(buatIdBaru());
-        entityManager.persist(p); // persist: gagal kalau ID sudah dipakai, jadi tidak menimpa pesanan lain
+        try {
+            entityManager.persist(p); // persist: gagal kalau ID sudah dipakai, jadi tidak menimpa pesanan lain
+            entityManager.flush();
+        } catch (ConstraintViolationException e) {
+            // diubah ke jenis error Spring, yang ditangkap controller untuk meminta pengguna mencoba lagi
+            throw new DataIntegrityViolationException("Nomor pesanan sudah dipakai", e);
+        }
         return p.getIdPenyewaan();
     }
 
@@ -225,6 +233,20 @@ public class PenyewaanService {
             fotoService.hapusBukti(namaFile); // data gagal tersimpan, jadi filenya tidak ditinggalkan
             throw e;
         }
+    }
+
+    // pelanggan hanya boleh membatalkan pesanan yang belum dibayar dan buktinya belum dikirim
+    public boolean bisaDibatalkanPelanggan(Penyewaan p) {
+        return belumKeluar(p) && "Belum Bayar".equals(p.getStatusBayar());
+    }
+
+    @Transactional
+    public void batalkanMilik(String id, String username) {
+        pastikan(ambilMilik(id, username).isPresent(), "Pesanan tidak ditemukan");
+        Penyewaan p = kunci(id);
+        pastikan(bisaDibatalkanPelanggan(p), "Pesanan ini sudah tidak bisa dibatalkan. Hubungi toko kalau ada kendala");
+        p.setStatus("Dibatalkan");
+        kembalikanStok(p, Map.of());
     }
 
     // ================= MENGUBAH STATUS =================

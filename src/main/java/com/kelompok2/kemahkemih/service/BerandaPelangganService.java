@@ -2,6 +2,7 @@ package com.kelompok2.kemahkemih.service;
 
 import com.kelompok2.kemahkemih.model.Barang;
 import com.kelompok2.kemahkemih.model.DetailPenyewaan;
+import com.kelompok2.kemahkemih.model.Pengembalian;
 import com.kelompok2.kemahkemih.model.Penyewaan;
 import com.kelompok2.kemahkemih.repository.AkunRepository;
 import com.kelompok2.kemahkemih.repository.BarangRepository;
@@ -15,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 // menyiapkan data yang tampil di beranda pelanggan
 @Service
@@ -56,7 +58,8 @@ public class BerandaPelangganService {
 
     // tahapan pesanan. "Diantar" hanya ada kalau barangnya memang diantar
     public List<Langkah> langkahPesanan(Penyewaan p) {
-        boolean disewa = "Disewa".equals(p.getStatus());
+        boolean selesai = "Selesai".equals(p.getStatus());
+        boolean disewa = selesai || "Disewa".equals(p.getStatus()); // barang sudah sampai di pelanggan
 
         List<Langkah> langkah = new ArrayList<>();
         langkah.add(new Langkah("Dipesan", "selesai"));
@@ -65,9 +68,14 @@ public class BerandaPelangganService {
             String keadaan = disewa ? "selesai" : ("Diantar".equals(p.getStatus()) ? "aktif" : "belum");
             langkah.add(new Langkah("Diantar", keadaan));
         }
-        langkah.add(new Langkah("Disewa", disewa ? "aktif" : "belum"));
-        langkah.add(new Langkah("Selesai", "belum"));
+        langkah.add(new Langkah("Disewa", selesai ? "selesai" : (disewa ? "aktif" : "belum")));
+        langkah.add(new Langkah("Selesai", selesai ? "selesai" : "belum"));
         return langkah;
+    }
+
+    // kosong kalau barangnya belum dikembalikan
+    public Optional<Pengembalian> pengembalian(Penyewaan p) {
+        return pengembalianRepository.findByPenyewaanIdPenyewaan(p.getIdPenyewaan());
     }
 
     // biaya sewa yang belum dibayar (yang buktinya sedang dicek staff tidak dihitung)

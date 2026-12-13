@@ -36,7 +36,7 @@ public class PembayaranController {
         Optional<Penyewaan> penyewaan = penyewaanService.ambilMilik(id, principal.getName());
         if (penyewaan.isEmpty()) {
             pesan.addFlashAttribute("pesanError", "Pesanan tidak ditemukan");
-            return "redirect:/pelanggan/beranda";
+            return "redirect:/pelanggan/pesanan";
         }
         model.addAttribute("p", penyewaan.get());
         model.addAttribute("tahap", penyewaanService.tahapBayar(penyewaan.get()));
