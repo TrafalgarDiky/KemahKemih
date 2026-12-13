@@ -1,32 +1,27 @@
-// Form komplain: barang, jumlah, dan foto mengikuti pesanan dan barang yang dipilih
+// Form komplain: setiap barang yang dicentang memunculkan satu kotak isian
 const formKomplain = document.getElementById("formKomplain");
 const pesananDipilih = document.getElementById("idPenyewaan");
-const jumlahUnit = document.getElementById("jumlah");
-const fotoBukti = document.getElementById("fileFoto");
-const fotoWajib = fotoBukti.dataset.wajib === "true";
+const pilihanBarang = formKomplain.querySelectorAll("input[data-item]");
+
+// ganti pesanan = muat ulang halaman, supaya server menampilkan barang dari pesanan itu
+pesananDipilih.addEventListener("change", () => {
+  location.replace(formKomplain.action + "?idPenyewaan=" + encodeURIComponent(pesananDipilih.value));
+});
 
 function aturIsian() {
-  document.querySelectorAll("[data-pesanan]").forEach((grup) => {
-    const cocok = grup.dataset.pesanan === pesananDipilih.value;
-    grup.hidden = !cocok;
-    grup.disabled = !cocok; // fieldset yang disabled tidak ikut terkirim
+  let dipilih = 0;
+  pilihanBarang.forEach((centang) => {
+    const kotak = document.getElementById("kotak-" + centang.dataset.item);
+    kotak.hidden = !centang.checked;
+    kotak.disabled = !centang.checked; // fieldset yang disabled tidak ikut terkirim
+    if (centang.checked) dipilih++;
   });
-  document.getElementById("belumPilihPesanan").hidden = pesananDipilih.value !== "";
-
-  // data-unit = jumlah yang disewa; "Masalah lain" tidak punya data-unit
-  const barang = formKomplain.querySelector("fieldset:not([disabled]) input[name=idBarang]:checked");
-  const unit = barang ? Number(barang.dataset.unit || 0) : 0;
-  document.getElementById("bagianJumlah").hidden = unit < 2;
-  jumlahUnit.max = Math.max(unit, 1);
-  if (unit < 2) jumlahUnit.value = 1;
-
-  // foto hanya wajib kalau pelanggan mengomplain barang
-  const masalahLain = barang && unit === 0;
-  fotoBukti.required = fotoWajib && !masalahLain;
-  document.getElementById("fotoOpsional").hidden = fotoBukti.required;
+  document.getElementById("belumPilihBarang")?.toggleAttribute("hidden", dipilih > 0);
+  // pesan ini muncul di browser kalau tombol kirim diklik tanpa memilih barang
+  pilihanBarang[0]?.setCustomValidity(dipilih > 0 ? "" : "Pilih minimal satu barang yang bermasalah");
 }
 
-formKomplain.addEventListener("change", aturIsian);
+pilihanBarang.forEach((centang) => centang.addEventListener("change", aturIsian));
 
 // tombol dimatikan setelah diklik, supaya klik dua kali tidak membuat dua komplain
 const tombolKirim = formKomplain.querySelector("button[type=submit]");

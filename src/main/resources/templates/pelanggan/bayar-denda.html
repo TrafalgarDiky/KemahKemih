@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Denda ' + p.idPenyewaan})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-pelanggan :: sidebar('pesanan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Denda ' + p.idPenyewaan})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi">
+            <!-- ===== RINCIAN DENDA ===== -->
+            <section class="kaca panel-lebar pesanan-aktif">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="'Sewa ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">Sewa 18–20 Des 2026</p>
+                        <h2 th:text="'Dikembalikan ' + ${@formatTanggal.rentang(k.tglKembali, k.tglKembali)}">Dikembalikan 22 Des 2026</h2>
+                    </div>
+                    <span th:replace="~{fragments/chip :: denda(${k.statusBayarDenda})}"></span>
+                </div>
+
+                <div th:if="${k.keteranganKerusakan != null}">
+                    <p class="redup kecil">Rincian dari toko</p>
+                    <p class="keterangan" th:text="${k.keteranganKerusakan}">Tenda Dome: denda Rp 50.000. Frame patah</p>
+                </div>
+
+                <dl class="total-bayar">
+                    <div th:if="${k.dendaKeterlambatan > 0}">
+                        <dt th:text="'Telat ' + ${k.hariTerlambat} + ' hari'">Telat 2 hari</dt>
+                        <dd th:text="${@formatRupiah.tulis(k.dendaKeterlambatan)}">Rp 70.000</dd>
+                    </div>
+                    <div th:if="${k.dendaKerusakan > 0}">
+                        <dt>Denda barang dan biaya lain</dt>
+                        <dd th:text="${@formatRupiah.tulis(k.dendaKerusakan)}">Rp 50.000</dd>
+                    </div>
+                    <div class="baris-total">
+                        <dt>Total denda</dt>
+                        <dd th:text="${@formatRupiah.tulis(k.totalDenda)}">Rp 120.000</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- ===== ISI KARTU INI MENGIKUTI TAHAP PEMBAYARAN DENDA ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel proses" th:switch="${tahap}">
+                    <th:block th:case="'bayar'">
+                        <h2>Cara bayar</h2>
+                        <div th:replace="~{fragments/pembayaran :: tujuan(${k.metodeBayarDenda})}"></div>
+                        <p class="redup kecil">Bayar sesuai total denda, lalu kirim foto atau tangkapan layar buktinya. Kalau bukti sebelumnya ditolak, kirim ulang di sini.</p>
+                        <th:block th:with="tujuanForm=@{/pelanggan/pesanan/{id}/denda(id=${p.idPenyewaan})}">
+                            <form th:replace="~{fragments/pembayaran :: formBukti(${tujuanForm}, ${k.totalDenda})}"></form>
+                        </th:block>
+                    </th:block>
+
+                    <th:block th:case="'dicek'">
+                        <h2>Bukti sedang dicek</h2>
+                        <p class="redup kecil">Staff akan mencocokkan buktimu dengan uang yang masuk.</p>
+                        <a class="bukti" th:href="@{/pelanggan/pesanan/{id}/denda/bukti(id=${p.idPenyewaan})}" target="_blank">
+                            <img th:src="@{/pelanggan/pesanan/{id}/denda/bukti(id=${p.idPenyewaan})}" alt="Bukti pembayaran dendamu, klik untuk memperbesar"></a>
+                    </th:block>
+
+                    <th:block th:case="'toko'">
+                        <h2>Bayar di toko</h2>
+                        <p class="redup kecil">Denda ini dibayar tunai di toko. Mau bayar lewat Transfer atau QRIS? Minta staff mengubah metodenya.</p>
+                    </th:block>
+
+                    <th:block th:case="*">
+                        <h2>Sudah lunas</h2>
+                        <p class="redup kecil">Pembayaran dendamu sudah diterima. Terima kasih.</p>
+                    </th:block>
+
+                    <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

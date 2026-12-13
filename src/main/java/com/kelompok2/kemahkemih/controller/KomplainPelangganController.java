@@ -48,9 +48,9 @@ public class KomplainPelangganController {
             jumlahStatus.put(nama, semua.stream().filter(k -> nama.equals(k.getStatus())).count());
         }
 
-        model.addAttribute("daftarKomplain", semua.stream()
+        model.addAttribute("daftarKelompok", komplainService.perPesanan(semua.stream()
                 .filter(k -> status.isEmpty() || status.equals(k.getStatus()))
-                .toList());
+                .toList()));
         model.addAttribute("jumlahStatus", jumlahStatus);
         model.addAttribute("jumlahSemua", semua.size());
         model.addAttribute("status", status);
@@ -71,25 +71,20 @@ public class KomplainPelangganController {
     @PostMapping("/tambah")
     public String prosesTambah(@Valid @ModelAttribute("form") KomplainForm form, BindingResult result,
                                Model model, Principal principal, RedirectAttributes pesan) {
-        cekFoto(form, result);
+        komplainService.cekFoto(form, true, result); // pelanggan wajib mengirim foto barangnya
         if (result.hasErrors()) return tampilkanForm(model, principal);
         try {
-            String id = komplainService.buatMilik(form, principal.getName());
-            pesan.addFlashAttribute("pesanSukses", "Komplain " + id + " terkirim. Tanggapan toko akan muncul di halaman ini");
-            return "redirect:/pelanggan/komplain/" + id;
+            List<String> nomor = komplainService.buatMilik(form, principal.getName());
+            pesan.addFlashAttribute("pesanSukses",
+                    "Komplain " + String.join(", ", nomor) + " terkirim. Tanggapan toko akan muncul di halaman ini");
+            // satu komplain langsung ke detailnya, beberapa komplain ke daftarnya
+            return "redirect:/pelanggan/komplain" + (nomor.size() == 1 ? "/" + nomor.get(0) : "");
         } catch (PesananException e) {
             model.addAttribute("pesanError", e.getMessage());
         } catch (DataIntegrityViolationException e) { // nomor KP yang sama dipakai orang lain di saat bersamaan
             model.addAttribute("pesanError", "Komplain belum terkirim, coba kirim sekali lagi");
         }
         return tampilkanForm(model, principal);
-    }
-
-    // foto dicek terpisah karena wajib atau tidaknya tergantung pilihan barang
-    private void cekFoto(KomplainForm form, BindingResult result) {
-        String error = fotoService.cekFoto(form.getFileFoto());
-        if (form.soalBarang() && !fotoService.adaFile(form.getFileFoto())) error = "Pilih foto barang yang bermasalah";
-        if (error != null) result.rejectValue("fileFoto", "salah", error);
     }
 
     private String tampilkanForm(Model model, Principal principal) {

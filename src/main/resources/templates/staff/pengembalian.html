@@ -61,7 +61,7 @@
 
             <nav class="saring" aria-label="Saring denda">
                 <a class="btn btn-kecil" th:classappend="${denda != 'belum'} ? 'terpilih'" th:href="@{/staff/pengembalian(cari=${cari})}">Semua</a>
-                <a class="btn btn-kecil" th:classappend="${denda == 'belum'} ? 'terpilih'" th:href="@{/staff/pengembalian(cari=${cari},denda='belum')}">Denda belum dibayar</a>
+                <a class="btn btn-kecil" th:classappend="${denda == 'belum'} ? 'terpilih'" th:href="@{/staff/pengembalian(cari=${cari},denda='belum')}">Denda belum lunas</a>
             </nav>
 
             <p class="kosong" th:if="${#lists.isEmpty(riwayat)}">

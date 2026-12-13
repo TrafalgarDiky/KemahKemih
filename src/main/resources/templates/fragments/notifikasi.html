@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Lonceng di baris atas, khusus pemilik dan karyawan.
+     Isinya diperbarui notifikasi.js setiap 30 detik lewat /staff/notifikasi -->
+<details th:fragment="lonceng" class="notif" id="menuNotif">
+    <summary title="Notifikasi" aria-label="Notifikasi"><i class="ph ph-bell"></i><strong id="jumlahNotif" hidden></strong></summary>
+    <div th:replace="~{fragments/notifikasi :: isi}"></div>
+    <script th:src="@{/js/notifikasi.js}" defer></script>
+</details>
+
+<!-- usernameLogin dikirim oleh InfoLoginAdvice -->
+<div th:fragment="isi" class="notif-menu" id="isiNotif"
+     th:with="notif=${@notifikasiService.ringkasan(usernameLogin)}" th:attr="data-jumlah=${notif.jumlah()}">
+    <div class="notif-judul">
+        <h2>Notifikasi</h2>
+        <form th:if="${notif.belumDibaca > 0}" id="formDibaca" th:action="@{/staff/notifikasi/dibaca}" method="post">
+            <input type="hidden" name="terakhir" th:value="${notif.terbaru[0].idNotifikasi}">
+            <button class="btn btn-kecil" type="submit">Tandai dibaca</button>
+        </form>
+    </div>
+
+    <div class="notif-daftar">
+        <!-- barang lewat tenggat: tetap tampil sampai pengembaliannya dicatat -->
+        <th:block th:unless="${#lists.isEmpty(notif.terlambat)}">
+            <h3>Perlu ditindak</h3>
+            <a th:each="t : ${notif.terlambat}" th:href="@{/staff/pengembalian/tambah(idPenyewaan=${t.penyewaan.idPenyewaan})}">
+                <i class="ph ph-clock-countdown"></i>
+                <span><span th:text="${t.penyewaan.idPenyewaan} + ' belum dikembalikan ' + ${t.penyewaan.pelanggan.namaPelanggan}">SW014 belum dikembalikan Andi Bersari</span>
+                    <small class="telat" th:text="'Telat ' + ${t.hari} + ' hari'">Telat 2 hari</small></span>
+            </a>
+        </th:block>
+
+        <div class="notif-bagian">
+            <h3>Terbaru</h3>
+            <!-- hanya menghapus dari akun ini; "Perlu ditindak" tidak ikut terhapus -->
+            <form th:unless="${#lists.isEmpty(notif.terbaru)}" th:action="@{/staff/notifikasi/hapus}" method="post">
+                <input type="hidden" name="terakhir" th:value="${notif.terbaru[0].idNotifikasi}">
+                <button type="submit"><i class="ph ph-trash"></i>Hapus semua</button>
+            </form>
+        </div>
+        <p class="redup kecil" th:if="${#lists.isEmpty(notif.terbaru)}">Belum ada notifikasi.</p>
+        <a th:each="n : ${notif.terbaru}" th:href="@{${n.tautan}}" th:classappend="${notif.masihBaru(n)} ? 'baru'">
+            <i class="ph"
+               th:classappend="${n.jenis == 'Pesanan' ? 'ph-shopping-bag' : (n.jenis == 'Pembayaran' ? 'ph-receipt' : (n.jenis == 'Komplain' ? 'ph-chat-circle-dots' : 'ph-user-plus'))}"></i>
+            <span><span th:text="${n.pesan}">Pesanan baru SW015 dari Andi Bersari</span>
+                <small><span th:text="${@formatTanggal.lalu(n.waktu)}">5 menit lalu</span><span class="sr-only" th:if="${notif.masihBaru(n)}">, belum dibaca</span></small></span>
+        </a>
+    </div>
+</div>
+</body>
+</html>

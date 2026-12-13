@@ -45,17 +45,20 @@ public class PenyewaanService {
     private final PelangganRepository pelangganRepository;
     private final AkunRepository akunRepository;
     private final FotoService fotoService;
+    private final NotifikasiService notifikasiService;
     private final EntityManager entityManager;
 
     public PenyewaanService(PenyewaanRepository penyewaanRepository,
                             PelangganRepository pelangganRepository,
                             AkunRepository akunRepository,
                             FotoService fotoService,
+                            NotifikasiService notifikasiService,
                             EntityManager entityManager) {
         this.penyewaanRepository = penyewaanRepository;
         this.pelangganRepository = pelangganRepository;
         this.akunRepository = akunRepository;
         this.fotoService = fotoService;
+        this.notifikasiService = notifikasiService;
         this.entityManager = entityManager;
     }
 
@@ -97,7 +100,10 @@ public class PenyewaanService {
     public String buatOnline(PesanForm form, String usernamePelanggan) {
         pastikan(!form.diantar() || form.totalUnit() >= MINIMAL_ANTAR,
                 "Minimal " + MINIMAL_ANTAR + " barang untuk diantar");
-        return simpan(siapkan(form, pelangganLogin(usernamePelanggan), "Online"), form);
+        Penyewaan p = siapkan(form, pelangganLogin(usernamePelanggan), "Online");
+        String id = simpan(p, form);
+        notifikasiService.pesananBaru(p);
+        return id;
     }
 
     // ================= DIPAKAI PESANAN TOKO DAN ONLINE =================
@@ -228,6 +234,7 @@ public class PenyewaanService {
         try {
             p.setBuktiBayar(namaFile);
             p.setStatusBayar("Menunggu Verifikasi");
+            notifikasiService.buktiBayar(p);
             entityManager.flush();
         } catch (RuntimeException e) {
             fotoService.hapusBukti(namaFile); // data gagal tersimpan, jadi filenya tidak ditinggalkan

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
+import java.util.List;
 import java.util.Optional;
 
 // Transaksi Komplain sisi staff: daftar, catat komplain, tanggapi, dan kirim pengganti
@@ -38,7 +39,9 @@ public class KomplainController {
     @GetMapping
     public String daftar(@RequestParam(defaultValue = "") String cari,
                          @RequestParam(defaultValue = "") String status, Model model) {
-        model.addAttribute("daftarKomplain", komplainService.cari(cari, status));
+        List<Komplain> daftarKomplain = komplainService.cari(cari, status);
+        model.addAttribute("jumlahKomplain", daftarKomplain.size());
+        model.addAttribute("daftarKelompok", komplainService.perPesanan(daftarKomplain));
         model.addAttribute("daftarStatus", KomplainService.STATUS);
         model.addAttribute("cari", cari);
         model.addAttribute("status", status);
@@ -60,13 +63,13 @@ public class KomplainController {
     public String prosesTambah(@Valid @ModelAttribute("form") KomplainForm form, BindingResult result,
                                Model model, RedirectAttributes pesan) {
         // foto boleh kosong untuk staff, misalnya pelanggan membawa barangnya langsung ke toko
-        String errorFoto = fotoService.cekFoto(form.getFileFoto());
-        if (errorFoto != null) result.rejectValue("fileFoto", "salah", errorFoto);
+        komplainService.cekFoto(form, false, result);
         if (result.hasErrors()) return tampilkanForm(model);
         try {
-            String id = komplainService.buat(form);
-            pesan.addFlashAttribute("pesanSukses", "Komplain " + id + " tercatat");
-            return "redirect:/staff/komplain/" + id;
+            List<String> nomor = komplainService.buat(form);
+            pesan.addFlashAttribute("pesanSukses", "Komplain " + String.join(", ", nomor) + " tercatat");
+            // satu komplain langsung ke detailnya, beberapa komplain ke daftarnya
+            return "redirect:/staff/komplain" + (nomor.size() == 1 ? "/" + nomor.get(0) : "");
         } catch (PesananException e) {
             model.addAttribute("pesanError", e.getMessage());
         } catch (DataIntegrityViolationException e) { // nomor KP yang sama dipakai orang lain di saat bersamaan

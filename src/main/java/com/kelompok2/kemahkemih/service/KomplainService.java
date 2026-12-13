@@ -1,5 +1,6 @@
 package com.kelompok2.kemahkemih.service;
 
+import com.kelompok2.kemahkemih.dto.ItemKomplain;
 import com.kelompok2.kemahkemih.dto.KomplainForm;
 import com.kelompok2.kemahkemih.service.BerandaPelangganService.Langkah;
 import com.kelompok2.kemahkemih.model.Akun;
@@ -17,11 +18,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.validation.BindingResult;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /*
@@ -44,6 +47,7 @@ public class KomplainService {
     private final AkunRepository akunRepository;
     private final PenyewaanService penyewaanService;
     private final FotoService fotoService;
+    private final NotifikasiService notifikasiService;
     private final EntityManager entityManager;
 
     public KomplainService(KomplainRepository komplainRepository,
@@ -51,12 +55,14 @@ public class KomplainService {
                            AkunRepository akunRepository,
                            PenyewaanService penyewaanService,
                            FotoService fotoService,
+                           NotifikasiService notifikasiService,
                            EntityManager entityManager) {
         this.komplainRepository = komplainRepository;
         this.penyewaanRepository = penyewaanRepository;
         this.akunRepository = akunRepository;
         this.penyewaanService = penyewaanService;
         this.fotoService = fotoService;
+        this.notifikasiService = notifikasiService;
         this.entityManager = entityManager;
     }
 
@@ -70,6 +76,27 @@ public class KomplainService {
                         || k.getPenyewaan().getPelanggan().getNamaPelanggan().toLowerCase().contains(kunci))
                 .sorted(terbaruDulu())
                 .toList();
+    }
+
+    // semua komplain dari satu pesanan; datanya di database tetap satu baris per barang
+    public record KelompokKomplain(Penyewaan penyewaan, List<Komplain> daftar) {
+
+        // status yang ada di kelompok ini tanpa pengulangan, urut sesuai alurnya
+        public List<String> status() {
+            return STATUS.stream()
+                    .filter(s -> daftar.stream().anyMatch(k -> s.equals(k.getStatus())))
+                    .toList();
+        }
+    }
+
+    // LinkedHashMap menjaga urutan, jadi pesanan dengan komplain terbaru tetap di atas
+    public List<KelompokKomplain> perPesanan(List<Komplain> daftar) {
+        Map<String, KelompokKomplain> kelompok = new LinkedHashMap<>();
+        for (Komplain k : daftar) {
+            kelompok.computeIfAbsent(k.getPenyewaan().getIdPenyewaan(),
+                    id -> new KelompokKomplain(k.getPenyewaan(), new ArrayList<>())).daftar().add(k);
+        }
+        return List.copyOf(kelompok.values());
     }
 
     private Comparator<Komplain> terbaruDulu() {
@@ -88,42 +115,67 @@ public class KomplainService {
                 .toList();
     }
 
+    /*
+     * Satu barang = satu komplain dengan nomor sendiri, karena penanganan tiap barang bisa berbeda.
+     * Semuanya dalam satu transaksi: kalau salah satu gagal, tidak ada yang tersimpan.
+     * Hasilnya nomor komplain yang dibuat, contoh: [KP005, KP006]
+     */
     @Transactional
-    public String buat(KomplainForm form) {
+    public List<String> buat(KomplainForm form) {
         Penyewaan p = penyewaanRepository.findById(form.getIdPenyewaan())
                 .filter(this::bisaDikomplain)
                 .orElseThrow(() -> new PesananException("Pesanan itu tidak bisa dikomplain"));
 
-        Komplain k = new Komplain();
-        k.setPenyewaan(p);
-        k.setTglKomplain(LocalDate.now());
-        k.setIsiKomplain(form.getIsiKomplain().trim());
-        k.setStatus("Baru");
-        if (form.soalBarang()) {
-            DetailPenyewaan d = detail(p, form.getIdBarang());
-            pastikan(form.getJumlah() <= d.getJumlah(),
-                    d.getBarang().getNamaBarang() + " di pesanan ini hanya " + d.getJumlah() + " unit");
-            k.setBarang(d.getBarang());
-            k.setJumlah(form.getJumlah());
-        }
-        k.setIdKomplain(buatIdBaru());
-        return simpan(k, form.getFileFoto());
-    }
-
-    private String simpan(Komplain k, MultipartFile foto) {
-        if (fotoService.adaFile(foto)) k.setFotoBukti(fotoService.simpanBukti(foto, k.getIdKomplain()));
+        List<String> nomorBaru = new ArrayList<>();
+        List<String> fotoTersimpan = new ArrayList<>();
         try {
-            entityManager.persist(k);
-            entityManager.flush();
-            return k.getIdKomplain();
+            form.getItem().forEach((idBarang, item) -> {
+                Komplain k = isiKomplain(p, idBarang, item);
+                if (fotoService.adaFile(item.getFoto())) {
+                    k.setFotoBukti(fotoService.simpanBukti(item.getFoto(), k.getIdKomplain()));
+                    fotoTersimpan.add(k.getFotoBukti());
+                }
+                entityManager.persist(k);
+                entityManager.flush(); // supaya nomor komplain berikutnya melanjutkan yang ini
+                nomorBaru.add(k.getIdKomplain());
+            });
+            return nomorBaru;
         } catch (RuntimeException e) {
-            fotoService.hapusBukti(k.getFotoBukti()); // data gagal tersimpan, jadi fotonya tidak ditinggalkan
+            fotoTersimpan.forEach(fotoService::hapusBukti); // data gagal tersimpan, jadi fotonya tidak ditinggalkan
             if (e instanceof ConstraintViolationException) {
                 // diubah ke jenis error Spring, yang ditangkap controller untuk meminta pengguna mencoba lagi
                 throw new DataIntegrityViolationException("Nomor komplain sudah dipakai", e);
             }
             throw e;
         }
+    }
+
+    private Komplain isiKomplain(Penyewaan p, String idBarang, ItemKomplain item) {
+        Komplain k = new Komplain();
+        k.setPenyewaan(p);
+        k.setTglKomplain(LocalDate.now());
+        k.setIsiKomplain(item.getIsi().trim());
+        k.setStatus("Baru");
+        if (!KomplainForm.LAINNYA.equals(idBarang)) {
+            DetailPenyewaan d = detail(p, idBarang);
+            pastikan(item.getJumlah() <= d.getJumlah(),
+                    d.getBarang().getNamaBarang() + " di pesanan ini hanya " + d.getJumlah() + " unit");
+            k.setBarang(d.getBarang());
+            k.setJumlah(item.getJumlah());
+        }
+        k.setIdKomplain(buatIdBaru());
+        return k;
+    }
+
+    // foto dicek terpisah karena wajib atau tidaknya tergantung pengirim dan pilihan barangnya
+    public void cekFoto(KomplainForm form, boolean wajib, BindingResult result) {
+        form.getItem().forEach((idBarang, item) -> {
+            String error = fotoService.cekFoto(item.getFoto());
+            if (wajib && !KomplainForm.LAINNYA.equals(idBarang) && !fotoService.adaFile(item.getFoto())) {
+                error = "Pilih foto barang yang bermasalah";
+            }
+            if (error != null) result.rejectValue("item[" + idBarang + "].foto", "salah", error);
+        });
     }
 
     // barangnya harus benar-benar ada di pesanan itu
@@ -156,9 +208,12 @@ public class KomplainService {
     }
 
     @Transactional
-    public String buatMilik(KomplainForm form, String username) {
-        pastikan(penyewaanService.ambilMilik(form.getIdPenyewaan(), username).isPresent(), "Pesanan tidak ditemukan");
-        return buat(form);
+    public List<String> buatMilik(KomplainForm form, String username) {
+        Penyewaan p = penyewaanService.ambilMilik(form.getIdPenyewaan(), username)
+                .orElseThrow(() -> new PesananException("Pesanan tidak ditemukan"));
+        List<String> nomorBaru = buat(form);
+        notifikasiService.komplainBaru(p, nomorBaru.size());
+        return nomorBaru;
     }
 
     private boolean milik(Penyewaan p, String noKtp) {
@@ -244,6 +299,15 @@ public class KomplainService {
         k.setJumlah(jumlah);
         k.setStatus("Pengganti Diantar");
         catatStaff(k, usernameStaff);
+    }
+
+    // komplain pesanan ini yang belum selesai, untuk diingatkan saat mencatat pengembalian
+    public List<Komplain> belumSelesai(Penyewaan p) {
+        return komplainRepository.findAll().stream()
+                .filter(k -> !"Selesai".equals(k.getStatus()))
+                .filter(k -> k.getPenyewaan().getIdPenyewaan().equals(p.getIdPenyewaan()))
+                .sorted(terbaruDulu())
+                .toList();
     }
 
     // barang di pesanan ini yang sudah diganti, untuk diingatkan saat mencatat pengembalian

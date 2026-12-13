@@ -16,7 +16,10 @@
                         <p class="redup kecil" th:text="'Dipesan ' + ${#temporals.format(p.tglPesan, 'dd/MM/yyyy HH:mm')}">Dipesan 13/12/2026</p>
                         <h2 th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari'">18–20 Des 2026 · 3 hari</h2>
                     </div>
-                    <span th:replace="~{fragments/chip :: pesanan(${p})}"></span>
+                    <div class="deret-chip">
+                        <span th:replace="~{fragments/chip :: pesanan(${p})}"></span>
+                        <th:block th:if="${pengembalian != null and pengembalian.totalDenda > 0}"><span th:replace="~{fragments/chip :: denda(${pengembalian.statusBayarDenda})}"></span></th:block>
+                    </div>
                 </div>
 
                 <!-- pesanan batal tidak punya langkah lanjutan -->
@@ -38,7 +41,8 @@
                         <tfoot>
                         <tr th:if="${p.caraTerima == 'Diantar'}"><td colspan="3">Ongkir</td>
                             <td class="kanan" th:text="${tahap == 'tunggu-ongkir' ? 'Belum ditentukan' : (p.ongkir == 0 ? 'Gratis' : @formatRupiah.tulis(p.ongkir))}">Rp 25.000</td></tr>
-                        <tr class="tebal"><td colspan="3">Total</td><td class="kanan" th:text="${p.totalBiaya == null} ? '-' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</td></tr>
+                        <tr class="tebal"><td colspan="3" th:text="${pengembalian != null and pengembalian.totalDenda > 0} ? 'Total sewa' : 'Total'">Total</td><td class="kanan" th:text="${p.totalBiaya == null} ? '-' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</td></tr>
+                        <th:block th:replace="~{fragments/baris-denda :: baris(${p}, ${pengembalian}, ${perkiraan})}"></th:block>
                         </tfoot>
                     </table>
                 </div>
@@ -116,7 +120,15 @@
                         <strong th:text="${@formatRupiah.tulis(pengembalian.totalDenda)}">Rp 0</strong>
                     </div>
                     <p class="redup kecil keterangan" th:if="${pengembalian.keteranganKerusakan != null}" th:text="${pengembalian.keteranganKerusakan}">Frame tenda patah satu</p>
-                    <p class="redup kecil" th:text="${pengembalian.statusBayarDenda == 'Lunas'} ? 'Denda sudah lunas.' : 'Belum dibayar. Bayar dendanya langsung ke toko.'">Belum dibayar.</p>
+                    <th:block th:switch="${@pengembalianService.tahapDenda(pengembalian)}">
+                        <a th:case="'bayar'" class="btn btn-utama" th:href="@{/pelanggan/pesanan/{id}/denda(id=${p.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar denda</a>
+                        <th:block th:case="'dicek'">
+                            <p class="redup kecil">Buktimu sudah terkirim dan sedang dicek staff.</p>
+                            <a class="btn" th:href="@{/pelanggan/pesanan/{id}/denda(id=${p.idPenyewaan})}">Lihat pembayaran denda</a>
+                        </th:block>
+                        <p th:case="'toko'" class="redup kecil">Belum dibayar. Bayar dendanya tunai di toko.</p>
+                        <p th:case="*" class="redup kecil">Denda sudah lunas.</p>
+                    </th:block>
                 </section>
 
                 <a th:href="@{/pelanggan/pesanan}">← Kembali ke Pesanan Saya</a>

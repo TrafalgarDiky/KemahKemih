@@ -16,56 +16,72 @@
         <p class="salah" th:if="${#fields.hasErrors('idPenyewaan')}" th:errors="*{idPenyewaan}"></p>
     </div>
 
-    <div>
-        <p class="judul-isian">Barang yang bermasalah</p>
-        <p class="redup kecil" id="belumPilihPesanan" hidden>Pilih pesanan dulu, barangnya akan muncul di sini.</p>
+    <p class="redup kecil" th:if="${#strings.isEmpty(form.idPenyewaan)}">Pilih pesanan dulu, barangnya akan muncul di sini.</p>
 
-        <!-- satu kelompok per pesanan; komplain.js hanya menampilkan kelompok milik pesanan yang dipilih -->
-        <fieldset class="pilih-komplain" th:each="p : ${daftarPesanan}" th:attr="data-pesanan=${p.idPenyewaan}"
-                  th:with="dipilih=${p.idPenyewaan == form.idPenyewaan}" th:hidden="${!dipilih}" th:disabled="${!dipilih}">
-            <legend th:text="'Barang di pesanan ' + ${p.idPenyewaan}">Barang di pesanan SW014</legend>
-            <label class="kartu-pilihan" th:each="d : ${p.details}">
-                <input type="radio" name="idBarang" required th:value="${d.barang.idBarang}" th:attr="data-unit=${d.jumlah}"
-                       th:checked="${dipilih and d.barang.idBarang == form.idBarang}">
-                <span class="sel-barang">
-                    <span th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></span>
-                    <span><strong th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</strong>
-                        <span class="redup kecil" th:text="${d.jumlah} + ' unit'">1 unit</span></span>
-                </span>
-            </label>
-            <label class="kartu-pilihan">
-                <input type="radio" name="idBarang" required value="LAINNYA" th:checked="${dipilih and form.idBarang == 'LAINNYA'}">
-                <span class="sel-barang">
-                    <span class="gambar-barang"><i class="ph-duotone ph-dots-three-circle"></i></span>
-                    <span><strong>Masalah lain</strong>
-                        <span class="redup kecil">Bukan soal satu barang, misalnya pengantaran</span></span>
-                </span>
-            </label>
-        </fieldset>
-        <p class="salah" th:if="${#fields.hasErrors('idBarang')}" th:errors="*{idBarang}"></p>
-    </div>
+    <!-- hanya barang dari pesanan yang sedang dipilih -->
+    <th:block th:each="p : ${daftarPesanan}" th:if="${p.idPenyewaan == form.idPenyewaan}">
+        <div>
+            <p class="judul-isian">Barang yang bermasalah <span class="redup">boleh lebih dari satu</span></p>
+            <div class="pilih-komplain">
+                <!-- centangnya tanpa name: yang dikirim ke server adalah kotak isian di bawah -->
+                <label class="kartu-pilihan" th:each="d : ${p.details}">
+                    <input type="checkbox" th:attr="data-item=${d.barang.idBarang}" th:checked="${form.item.containsKey(d.barang.idBarang)}">
+                    <span class="sel-barang">
+                        <span th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></span>
+                        <span><strong th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</strong>
+                            <span class="redup kecil" th:text="${d.jumlah} + ' unit'">1 unit</span></span>
+                    </span>
+                </label>
+                <label class="kartu-pilihan">
+                    <input type="checkbox" data-item="LAINNYA" th:checked="${form.item.containsKey('LAINNYA')}">
+                    <span class="sel-barang">
+                        <span class="gambar-barang"><i class="ph-duotone ph-dots-three-circle"></i></span>
+                        <span><strong>Masalah lain</strong>
+                            <span class="redup kecil">Bukan soal satu barang, misalnya pengantaran</span></span>
+                    </span>
+                </label>
+            </div>
+            <p class="salah" th:if="${#fields.hasErrors('item')}" th:errors="*{item}"></p>
+        </div>
 
-    <!-- disembunyikan komplain.js kalau barangnya cuma 1 unit atau memilih "Masalah lain" -->
-    <div id="bagianJumlah">
-        <label for="jumlah">Berapa unit yang bermasalah?</label>
-        <input class="isian-jumlah" id="jumlah" type="number" min="1" inputmode="numeric" required th:field="*{jumlah}" th:errorclass="tidak-valid">
-        <p class="salah" th:if="${#fields.hasErrors('jumlah')}" th:errors="*{jumlah}"></p>
-    </div>
-
-    <div>
-        <label for="isiKomplain">Apa masalahnya?</label>
-        <textarea id="isiKomplain" rows="5" maxlength="1000" required th:field="*{isiKomplain}" th:errorclass="tidak-valid" placeholder="Resleting tenda macet sejak pertama dibuka"></textarea>
-        <p class="redup kecil bantuan">Ceritakan kerusakannya dan sejak kapan.</p>
-        <p class="salah" th:if="${#fields.hasErrors('isiKomplain')}" th:errors="*{isiKomplain}"></p>
-    </div>
-
-    <div class="pilih-bukti foto-komplain">
-        <label for="fileFoto">Foto bukti <span class="redup" id="fotoOpsional">opsional</span></label>
-        <div class="gambar-barang" id="pratinjauFoto"><i class="ph ph-camera"></i></div>
-        <input id="fileFoto" name="fileFoto" type="file" accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauFoto" th:attr="data-wajib=${wajibFoto}">
-        <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
-        <p class="salah" id="salahFoto" role="alert" th:text="${#strings.listJoin(#fields.errors('fileFoto'), ', ')}"></p>
-    </div>
+        <div class="daftar-kotak">
+            <p class="judul-isian">Keterangan komplain</p>
+            <p class="redup kecil" id="belumPilihBarang">Klik barang di atas, kolom keterangannya akan muncul di sini.</p>
+            <th:block th:each="d : ${p.details}">
+                <fieldset th:replace="~{:: kotak(${d.barang.idBarang}, ${d.barang.namaBarang}, ${d.jumlah}, ${wajibFoto})}"></fieldset>
+            </th:block>
+            <fieldset th:replace="~{:: kotak('LAINNYA', 'Masalah lain', 0, false)}"></fieldset>
+        </div>
+    </th:block>
 </th:block>
+
+<!-- Kotak isian satu barang. nomor urutnya dari CSS (counter), jadi menyesuaikan sendiri saat centang dilepas.
+     unit = jumlah yang disewa, 0 untuk "Masalah lain". isian = null kalau barangnya belum dicentang -->
+<fieldset class="kotak-komplain" th:fragment="kotak(id, nama, unit, wajib)" th:id="'kotak-' + ${id}"
+          th:with="kolom=${'item[' + id + ']'}, isian=${form.item.get(id)}" th:hidden="${isian == null}" th:disabled="${isian == null}">
+    <legend th:text="${nama}">Tenda Dome 4 Orang</legend>
+    <div class="kotak-kiri">
+        <div th:if="${unit > 1}">
+            <label th:for="'jumlah-' + ${id}">Berapa unit yang bermasalah? <span class="redup" th:text="'dari ' + ${unit}">dari 2</span></label>
+            <input class="isian-jumlah" type="number" min="1" inputmode="numeric" required th:id="'jumlah-' + ${id}" th:name="${kolom + '.jumlah'}"
+                   th:max="${unit}" th:value="${isian == null ? 1 : isian.jumlah}">
+            <p class="salah" th:if="${isian != null and #fields.hasErrors(kolom + '.jumlah')}" th:text="${#strings.listJoin(#fields.errors(kolom + '.jumlah'), ', ')}"></p>
+        </div>
+        <div>
+            <label th:for="'isi-' + ${id}">Keterangan</label>
+            <textarea rows="5" maxlength="1000" required th:id="'isi-' + ${id}" th:name="${kolom + '.isi'}" th:text="${isian?.isi}"
+                      placeholder="Ceritakan masalahnya dan sejak kapan"></textarea>
+            <p class="salah" th:if="${isian != null and #fields.hasErrors(kolom + '.isi')}" th:text="${#strings.listJoin(#fields.errors(kolom + '.isi'), ', ')}"></p>
+        </div>
+    </div>
+    <div class="pilih-bukti foto-komplain">
+        <label th:for="'foto-' + ${id}">Foto bukti <span class="redup" th:unless="${wajib}">opsional</span></label>
+        <div class="gambar-barang" th:id="'pratinjau-' + ${id}"><i class="ph ph-camera"></i></div>
+        <input type="file" accept="image/jpeg,image/png,image/webp" th:id="'foto-' + ${id}" th:name="${kolom + '.foto'}" th:required="${wajib}"
+               th:attr="data-pratinjau=${'pratinjau-' + id},data-salah=${'salah-' + id}">
+        <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+        <p class="salah" role="alert" th:id="'salah-' + ${id}" th:text="${isian == null ? '' : #strings.listJoin(#fields.errors(kolom + '.foto'), ', ')}"></p>
+    </div>
+</fieldset>
 </body>
 </html>

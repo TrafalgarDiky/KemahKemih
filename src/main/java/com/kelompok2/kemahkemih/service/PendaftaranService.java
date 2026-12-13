@@ -15,13 +15,16 @@ public class PendaftaranService {
     private final PelangganRepository pelangganRepository;
     private final AkunRepository akunRepository;
     private final PasswordEncoder passwordEncoder;
+    private final NotifikasiService notifikasiService;
 
     public PendaftaranService(PelangganRepository pelangganRepository,
                               AkunRepository akunRepository,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder,
+                              NotifikasiService notifikasiService) {
         this.pelangganRepository = pelangganRepository;
         this.akunRepository = akunRepository;
         this.passwordEncoder = passwordEncoder;
+        this.notifikasiService = notifikasiService;
     }
 
     public boolean ktpSudahPunyaAkun(String noKtp) {
@@ -51,5 +54,6 @@ public class PendaftaranService {
         akun.setRole("PELANGGAN");
         akun.setPelanggan(pelanggan);
         akunRepository.save(akun);
+        notifikasiService.pelangganBaru(pelanggan.getNamaPelanggan(), pelanggan.getNoKtp());
     }
 }

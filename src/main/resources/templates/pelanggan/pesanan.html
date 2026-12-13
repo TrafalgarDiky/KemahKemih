@@ -24,33 +24,55 @@
             <div class="aksi-cepat"><a class="btn btn-utama" th:href="@{/pelanggan/katalog}"><i class="ph ph-tent"></i>Lihat katalog</a></div>
         </section>
 
-        <article class="kaca kartu-pesanan" th:each="p : ${daftarPesanan}">
-            <div class="pesanan-judul">
-                <div>
-                    <h2><a th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}" th:text="${p.idPenyewaan}">SW014</a></h2>
-                    <p class="redup kecil" th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari · ' + ${p.caraTerima}">18–20 Des 2026 · 3 hari · Diantar</p>
+        <!-- <details> bawaan HTML: klik <summary> membuka isinya, tanpa JavaScript -->
+        <details class="kaca pesanan-ringkas" th:each="p : ${daftarPesanan}" th:with="tahap=${@penyewaanService.tahapBayar(p)}, k=${denda.get(p.idPenyewaan)}">
+            <summary>
+                <div class="ringkas-info">
+                    <div class="ringkas-judul">
+                        <h2 th:text="${p.idPenyewaan}">SW014</h2>
+                        <span th:replace="~{fragments/chip :: pesanan(${p})}"></span>
+                        <th:block th:if="${k != null}"><span th:replace="~{fragments/chip :: denda(${k.statusBayarDenda})}"></span></th:block>
+                    </div>
+                    <p class="redup kecil" th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">18–20 Des 2026</p>
                 </div>
-                <span th:replace="~{fragments/chip :: pesanan(${p})}"></span>
-            </div>
+                <!-- disembunyikan CSS saat detail dibuka, karena totalnya pindah ke baris paling bawah -->
+                <div class="ringkas-total">
+                    <p class="redup kecil" th:text="${tahap == 'tunggu-ongkir'} ? 'Total sementara' : 'Total'">Total</p>
+                    <strong th:text="${p.totalBiaya == null} ? 'Belum dihitung' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</strong>
+                </div>
+                <div class="aksi-cepat">
+                    <a class="btn btn-utama" th:if="${tahap == 'bayar'}" th:href="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar</a>
+                    <a class="btn btn-utama" th:if="${@pengembalianService.tahapDenda(k) == 'bayar'}" th:href="@{/pelanggan/pesanan/{id}/denda(id=${p.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar denda</a>
+                    <span class="btn">Detail<i class="ph ph-caret-down"></i></span>
+                </div>
+            </summary>
 
             <ul class="daftar">
                 <li th:each="d : ${p.details}">
                     <div class="sel-barang">
                         <div th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></div>
-                        <p class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</p>
+                        <div>
+                            <p class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</p>
+                            <p class="redup kecil" th:text="${d.jumlah} + ' unit × ' + ${@formatRupiah.tulis(d.hargaPerHari)} + ' × ' + ${p.lamaSewa} + ' hari'">1 unit × Rp 35.000 × 3 hari</p>
+                        </div>
                     </div>
-                    <span class="redup" th:text="'×' + ${d.jumlah}">×1</span>
+                    <span class="nominal" th:text="${d.subtotal == null} ? '-' : ${@formatRupiah.tulis(d.subtotal)}">Rp 105.000</span>
+                </li>
+                <li th:if="${p.caraTerima == 'Diantar'}">
+                    <span class="redup">Ongkir</span>
+                    <span class="nominal" th:text="${tahap == 'tunggu-ongkir' ? 'Belum ditentukan' : (p.ongkir == 0 ? 'Gratis' : @formatRupiah.tulis(p.ongkir))}">Rp 25.000</span>
+                </li>
+                <li class="baris-total">
+                    <span th:text="${tahap == 'tunggu-ongkir'} ? 'Total sementara' : 'Total'">Total</span>
+                    <strong class="nominal" th:text="${p.totalBiaya == null} ? 'Belum dihitung' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</strong>
+                </li>
+                <li th:if="${k != null}">
+                    <span>Denda · <a th:href="@{/pelanggan/pesanan/{id}/denda(id=${p.idPenyewaan})}">Lihat rincian</a></span>
+                    <span class="nominal" th:text="${@formatRupiah.tulis(k.totalDenda)}">Rp 50.000</span>
                 </li>
             </ul>
-
-            <div class="kartu-pesanan-bawah">
-                <p><span class="redup kecil">Total </span><strong th:text="${p.totalBiaya == null} ? 'Belum dihitung' : ${@formatRupiah.tulis(p.totalBiaya)}">Rp 130.000</strong></p>
-                <div class="aksi-cepat" th:with="bayar=${@penyewaanService.tahapBayar(p) == 'bayar'}">
-                    <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat detail</a>
-                    <a class="btn btn-utama" th:if="${bayar}" th:href="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}"><i class="ph ph-wallet"></i>Bayar</a>
-                </div>
-            </div>
-        </article>
+            <a class="btn" th:href="@{/pelanggan/pesanan/{id}(id=${p.idPenyewaan})}">Lihat halaman pesanan</a>
+        </details>
     </main>
 </div>
 </body>

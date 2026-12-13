@@ -36,11 +36,12 @@
             <div class="barang-grid" th:unless="${#lists.isEmpty(daftarBarang)}">
                 <!-- th:each di pembungkus, karena th:replace diproses lebih dulu daripada th:each -->
                 <th:block th:each="b : ${daftarBarang}">
-                    <article th:replace="~{fragments/kartu-barang :: kartu(${b}, true)}"></article>
+                    <article th:replace="~{fragments/kartu-barang :: kartu(${b})}"></article>
                 </th:block>
             </div>
         </section>
     </main>
 </div>
+<th:block th:replace="~{fragments/popup-barang :: popup}"></th:block>
 </body>
 </html>

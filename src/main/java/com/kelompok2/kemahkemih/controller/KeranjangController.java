@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.net.URI;
-import java.time.LocalDate;
 
 // keranjang pelanggan: tambah, ubah jumlah dan tanggal, hapus, lalu lanjut ke checkout
 @Controller
@@ -45,7 +44,7 @@ public class KeranjangController {
 
     private String tampilkan(Model model) {
         model.addAttribute("isiKeranjang", keranjangService.isi());
-        model.addAttribute("hariIni", LocalDate.now());
+        model.addAttribute("tanggalPalingAwal", PesanForm.tanggalPalingAwal());
         return "pelanggan/keranjang";
     }
 

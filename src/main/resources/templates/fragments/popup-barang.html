@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pop up detail barang, dipakai di beranda dan katalog. Isinya diambil popup-barang.js dari barang-detail.html.
+     Cara pakai: <th:block th:replace="~{fragments/popup-barang :: popup}"></th:block> -->
+<th:block th:fragment="popup">
+    <dialog class="popup-barang" id="popupBarang" aria-label="Detail barang">
+        <button class="btn popup-tutup" type="button" id="tutupPopup" aria-label="Tutup"><i class="ph ph-x"></i></button>
+        <div class="popup-isi" id="isiPopup"></div>
+    </dialog>
+    <script th:src="@{/js/popup-barang.js}"></script>
+</th:block>
+</body>
+</html>

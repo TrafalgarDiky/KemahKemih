@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Baris ringkas satu pesanan yang punya komplain, dipakai staff dan pelanggan. g = KelompokKomplain.
+     Cara pakai: <summary th:replace="~{fragments/ringkasan-komplain :: ringkasan(${g})}"></summary> -->
+<summary th:fragment="ringkasan(g)">
+    <div class="ringkas-info">
+        <div class="ringkas-judul">
+            <h2 th:text="${g.penyewaan.idPenyewaan}">SW005</h2>
+            <!-- satu chip untuk setiap status yang ada di pesanan ini -->
+            <th:block th:each="s : ${g.status()}"><span th:replace="~{fragments/chip :: status(${s})}"></span></th:block>
+        </div>
+        <!-- nama pelanggan hanya perlu dilihat staff; tanggalnya dari komplain terbaru -->
+        <p class="redup kecil" th:with="terbaru=${g.daftar[0].tglKomplain}"
+           th:text="${roleLogin == 'PELANGGAN' ? '' : g.penyewaan.pelanggan.namaPelanggan + ' · '} + ${#lists.size(g.daftar)} + ' komplain · ' + ${@formatTanggal.rentang(terbaru, terbaru)}">Miel Zebel · 2 komplain · 13 Des 2026</p>
+    </div>
+    <span class="btn">Detail<i class="ph ph-caret-down"></i></span>
+</summary>
+</body>
+</html>

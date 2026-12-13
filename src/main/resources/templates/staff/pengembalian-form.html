@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/kepala :: kepala('Catat Pengembalian')}"></head>
+<head th:replace="~{fragments/kepala :: kepala(${k == null ? 'Catat Pengembalian' : 'Ubah Denda ' + k.idPengembalian})}"></head>
 <body>
 <div class="layout">
     <aside th:replace="~{fragments/sidebar :: sidebar('pengembalian')}"></aside>
 
     <main class="isi">
-        <header th:replace="~{fragments/topbar :: topbar('Catat pengembalian')}"></header>
+        <header th:replace="~{fragments/topbar :: topbar(${k == null ? 'Catat pengembalian' : 'Ubah denda ' + k.idPengembalian})}"></header>
         <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
 
         <!-- data-* dibaca pengembalian.js untuk menghitung perkiraan denda -->
-        <form class="dua-sisi formulir-pesanan" id="formPengembalian" th:action="@{/staff/pengembalian/tambah}" th:object="${form}" method="post" novalidate
+        <!-- dipakai untuk mencatat dan mengubah. k hanya ada kalau sedang mengubah -->
+        <form class="dua-sisi formulir-pesanan" id="formPengembalian"
+              th:action="${k == null} ? @{/staff/pengembalian/tambah} : @{/staff/pengembalian/{id}/ubah(id=${k?.idPengembalian})}" th:object="${form}" method="post" novalidate
               th:attr="data-batas=${p.tglRencanaKembali},data-sewa-per-hari=${sewaPerHari}">
             <input type="hidden" th:field="*{idPenyewaan}">
 
@@ -18,7 +20,21 @@
             <section class="kaca panel panel-lebar">
                 <p class="redup kecil" th:text="'Pesanan ' + ${p.idPenyewaan} + ' · harus kembali ' + ${@formatTanggal.rentang(p.tglRencanaKembali, p.tglRencanaKembali)}">Pesanan SW014 · harus kembali 20 Des 2026</p>
                 <h2 th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</h2>
-                <p class="redup kecil">Isi jumlah unit yang hilang atau rusak berat. Unit itu tidak masuk stok lagi. Kosongkan kalau semua kembali.</p>
+                <p class="redup kecil">Kosongkan semua isian kalau barangnya kembali lengkap dan baik.</p>
+                <ul class="redup kecil aturan-kembali">
+                    <li>Hilang atau rusak berat: unitnya tidak masuk stok lagi.</li>
+                    <li>Rusak ringan karena pelanggan: cukup isi denda dan catatan, unitnya tetap kembali ke stok.</li>
+                </ul>
+
+                <!-- hanya mengingatkan. yang benar-benar ditolak server hanya kalau penggantinya masih diantar -->
+                <div class="sudah-diganti" th:unless="${#lists.isEmpty(komplainBelumSelesai)}">
+                    <p class="tebal">Komplain pesanan ini belum selesai</p>
+                    <p class="kecil" th:each="k : ${komplainBelumSelesai}"><a th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}" th:text="${k.idKomplain}">KP004</a>
+                        <span th:text="'· ' + (${k.barang} != null ? ${k.barang.namaBarang} : 'Bukan soal barang') + ' · ' + ${k.status}">· Tenda Dome · Baru</span></p>
+                    <p class="kecil" th:text="${#lists.contains(komplainBelumSelesai.![status], 'Pengganti Diantar')}
+                        ? 'Pengembalian baru bisa disimpan setelah komplain yang penggantinya masih diantar diselesaikan.'
+                        : 'Periksa dulu sebelum mengisi denda, supaya pelanggan tidak didenda untuk barang yang rusak sejak awal.'">Periksa dulu sebelum mengisi denda.</p>
+                </div>
 
                 <!-- barang yang pernah diganti lewat komplain, supaya stoknya tidak terpotong dua kali -->
                 <div class="sudah-diganti" th:unless="${#lists.isEmpty(penggantian)}">
@@ -26,23 +42,42 @@
                     <p class="kecil" th:each="k : ${penggantian}"><a th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}" th:text="${k.idKomplain}">KP003</a>
                         <span th:text="'· ' + ${k.jumlah} + ' ' + ${k.barang.namaBarang} + ' · ' + ${k.penyebab}">· 1 Tenda Dome · Rusak karena pelanggan</span></p>
                     <p class="kecil">Unit lama yang sudah diganti jangan diisi lagi di bawah, stoknya sudah diurus lewat komplain.</p>
-                    <p class="kecil">Kalau penyebabnya pelanggan, masukkan ongkir pengganti dan dendanya di Denda kerusakan.</p>
+                    <p class="kecil">Kalau penyebabnya pelanggan, isi dendanya di barang itu dan ongkir penggantinya di Biaya lain.</p>
                 </div>
 
-                <ul class="daftar pilih-barang">
-                    <!-- nama input hilang[B001] otomatis masuk ke Map hilang di PengembalianForm -->
-                    <li th:each="d : ${p.details}" th:with="kolom=${'hilang[' + d.barang.idBarang + ']'}">
+                <ul class="daftar cek-barang">
+                    <!-- nama input hilang[B001], denda[B001], catatan[B001] otomatis masuk ke Map di PengembalianForm -->
+                    <li th:each="d : ${p.details}" th:with="id=${d.barang.idBarang},
+                            kolomHilang=${'hilang[' + d.barang.idBarang + ']'},
+                            kolomDenda=${'denda[' + d.barang.idBarang + ']'},
+                            kolomCatatan=${'catatan[' + d.barang.idBarang + ']'}">
                         <div class="sel-barang">
                             <div th:replace="~{fragments/gambar-barang :: gambar(${d.barang})}"></div>
                             <div>
                                 <p class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</p>
                                 <p class="redup kecil" th:text="${d.jumlah} + ' unit disewa · Rp ' + ${#numbers.formatInteger(d.hargaPerHari, 1, 'POINT')} + '/hari'">2 unit disewa · Rp 35.000/hari</p>
-                                <p class="salah" th:if="${#fields.hasErrors(kolom)}">Harus berupa angka bulat</p>
                             </div>
                         </div>
-                        <input class="kotak-jumlah" type="number" min="0" inputmode="numeric" placeholder="0"
-                               th:name="${kolom}" th:value="${form.hilang[d.barang.idBarang]}" th:max="${d.jumlah}"
-                               th:attr="aria-label=${'Unit hilang atau rusak berat ' + d.barang.namaBarang}">
+                        <div class="formulir isian-barang">
+                            <div>
+                                <label th:for="'hilang-' + ${id}">Hilang / rusak berat</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" th:id="'hilang-' + ${id}" th:name="${kolomHilang}"
+                                       th:value="${form.hilang.get(id)}" th:max="${d.jumlah}" th:classappend="${#fields.hasErrors(kolomHilang)} ? 'tidak-valid'">
+                                <p class="salah" th:if="${#fields.hasErrors(kolomHilang)}" th:errors="*{__${kolomHilang}__}"></p>
+                            </div>
+                            <div>
+                                <label th:for="'denda-' + ${id}">Denda (Rp)</label>
+                                <input type="text" inputmode="numeric" data-rupiah data-denda placeholder="0" th:id="'denda-' + ${id}" th:name="${kolomDenda}"
+                                       th:value="${form.denda.get(id)}" th:classappend="${#fields.hasErrors(kolomDenda)} ? 'tidak-valid'">
+                                <p class="salah" th:if="${#fields.hasErrors(kolomDenda)}" th:errors="*{__${kolomDenda}__}"></p>
+                            </div>
+                            <div class="isian-catatan">
+                                <label th:for="'catatan-' + ${id}">Catatan</label>
+                                <input type="text" maxlength="200" placeholder="Frame patah satu" th:id="'catatan-' + ${id}" th:name="${kolomCatatan}"
+                                       th:value="${form.catatan.get(id)}" th:classappend="${#fields.hasErrors(kolomCatatan)} ? 'tidak-valid'">
+                                <p class="salah" th:if="${#fields.hasErrors(kolomCatatan)}" th:errors="*{__${kolomCatatan}__}"></p>
+                            </div>
+                        </div>
                     </li>
                 </ul>
             </section>
@@ -56,26 +91,26 @@
                         <p class="salah" th:if="${#fields.hasErrors('tglKembali')}" th:errors="*{tglKembali}"></p>
                     </div>
                     <div>
-                        <label for="dendaKerusakan">Denda kerusakan (Rp) <span class="redup">opsional</span></label>
-                        <input id="dendaKerusakan" type="text" inputmode="numeric" data-rupiah th:field="*{dendaKerusakan}" th:errorclass="tidak-valid" placeholder="0">
-                        <p class="salah" th:if="${#fields.hasErrors('dendaKerusakan')}" th:errors="*{dendaKerusakan}"></p>
-                        <p class="redup kecil bantuan">Hanya untuk kerusakan karena pelanggan. Ongkir barang pengganti bisa ikut dimasukkan di sini.</p>
+                        <label for="dendaLain">Biaya lain (Rp) <span class="redup">opsional</span></label>
+                        <input id="dendaLain" type="text" inputmode="numeric" data-rupiah data-denda th:field="*{dendaLain}" th:errorclass="tidak-valid" placeholder="0">
+                        <p class="salah" th:if="${#fields.hasErrors('dendaLain')}" th:errors="*{dendaLain}"></p>
+                        <p class="redup kecil bantuan">Misalnya ongkir mengantar barang pengganti.</p>
                     </div>
                     <div>
-                        <label for="keteranganKerusakan">Keterangan kerusakan <span class="redup">opsional</span></label>
-                        <textarea id="keteranganKerusakan" rows="3" maxlength="1000" th:field="*{keteranganKerusakan}" th:errorclass="tidak-valid" placeholder="Frame tenda patah satu"></textarea>
-                        <p class="salah" th:if="${#fields.hasErrors('keteranganKerusakan')}" th:errors="*{keteranganKerusakan}"></p>
+                        <label for="keteranganLain">Keterangan biaya lain</label>
+                        <input id="keteranganLain" type="text" maxlength="200" th:field="*{keteranganLain}" th:errorclass="tidak-valid" placeholder="Ongkir tenda pengganti">
+                        <p class="salah" th:if="${#fields.hasErrors('keteranganLain')}" th:errors="*{keteranganLain}"></p>
                     </div>
 
                     <!-- perkiraan dari pengembalian.js; angka resminya tetap dihitung ulang di server -->
-                    <div class="total-pesanan" aria-live="polite">
-                        <p class="redup kecil" id="rincianDenda">Denda telat dihitung saat disimpan</p>
-                        <strong id="totalDenda">Rp 0</strong>
-                    </div>
+                    <dl class="total-bayar" aria-live="polite">
+                        <div><dt id="labelTelat">Denda telat</dt><dd id="dendaTelat">Rp 0</dd></div>
+                        <div><dt>Denda barang dan biaya lain</dt><dd id="dendaRusak">Rp 0</dd></div>
+                        <div class="baris-total"><dt>Total denda</dt><dd id="totalDenda">Rp 0</dd></div>
+                    </dl>
 
                     <!-- disembunyikan pengembalian.js kalau tidak ada denda -->
                     <div class="formulir-grup" id="bagianBayar">
-                        <label class="centang"><input type="checkbox" th:field="*{dendaDibayar}">Denda sudah dibayar</label>
                         <div>
                             <label for="metodeBayarDenda">Metode bayar denda</label>
                             <select id="metodeBayarDenda" th:field="*{metodeBayarDenda}" th:errorclass="tidak-valid">
@@ -84,12 +119,15 @@
                                 <option value="QRIS">QRIS</option>
                             </select>
                             <p class="salah" th:if="${#fields.hasErrors('metodeBayarDenda')}" th:errors="*{metodeBayarDenda}"></p>
+                            <p class="redup kecil bantuan" th:text="${punyaAkun}
+                                ? 'Cash dibayar di toko. Transfer dan QRIS muncul sebagai tagihan di akun pelanggan.'
+                                : 'Pelanggan ini belum punya akun, jadi dendanya dibayar langsung ke staff.'">Cash dibayar di toko.</p>
                         </div>
                     </div>
 
                     <div class="aksi-cepat">
-                        <button class="btn btn-utama" type="submit">Simpan pengembalian</button>
-                        <a class="btn" th:href="@{/staff/pengembalian}">Batal</a>
+                        <button class="btn btn-utama" type="submit" th:text="${k == null} ? 'Simpan pengembalian' : 'Simpan perubahan'">Simpan pengembalian</button>
+                        <a class="btn" th:href="${k == null} ? @{/staff/pengembalian} : @{/staff/pengembalian/{id}(id=${k?.idPengembalian})}">Batal</a>
                     </div>
                 </section>
             </div>

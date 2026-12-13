@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Baris denda di bawah total sewa, dipakai detail pesanan staff dan pelanggan (tabel 4 kolom).
+     k         = pengembalian, kosong kalau barangnya belum kembali
+     perkiraan = denda yang masih berjalan, kosong kalau tidak telat
+     Cara pakai: <th:block th:replace="~{fragments/baris-denda :: baris(${p}, ${pengembalian}, ${perkiraan})}"></th:block> -->
+<table>
+    <tfoot>
+    <th:block th:fragment="baris(p, k, perkiraan)">
+        <th:block th:if="${k != null and k.totalDenda > 0}">
+            <tr th:if="${k.dendaKeterlambatan > 0}"><td colspan="3" th:text="'Denda telat ' + ${k.hariTerlambat} + ' hari'">Denda telat 3 hari</td>
+                <td class="kanan" th:text="${@formatRupiah.tulis(k.dendaKeterlambatan)}">Rp 60.000</td></tr>
+            <tr th:if="${k.dendaKerusakan > 0}"><td colspan="3">Denda barang dan biaya lain</td>
+                <td class="kanan" th:text="${@formatRupiah.tulis(k.dendaKerusakan)}">Rp 50.000</td></tr>
+            <tr class="tebal total-semua"><td colspan="3">Total keseluruhan</td>
+                <td class="kanan" th:text="${@formatRupiah.tulis((p.totalBiaya ?: 0) + k.totalDenda)}">Rp 310.000</td></tr>
+        </th:block>
+        <!-- belum jadi tagihan, jadi tidak ikut dijumlahkan -->
+        <tr class="perkiraan" th:if="${perkiraan != null}">
+            <td colspan="3">
+                <span class="baris" th:text="'Perkiraan denda telat ' + ${perkiraan.hari} + ' hari'">Perkiraan denda telat 3 hari</span>
+                <span class="baris mini">Bertambah setiap hari, ditetapkan saat barang kembali</span>
+            </td>
+            <td class="kanan" th:text="${@formatRupiah.tulis(perkiraan.denda)}">Rp 60.000</td>
+        </tr>
+    </th:block>
+    </tfoot>
+</table>
+</body>
+</html>

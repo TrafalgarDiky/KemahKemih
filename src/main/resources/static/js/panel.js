@@ -43,17 +43,17 @@ if (sidebar) {
   });
 }
 
-// ================= INFO AKUN DI KANAN ATAS =================
+// ================= LONCENG DAN INFO AKUN DI KANAN ATAS =================
 // buka-tutupnya bawaan <details>; di sini hanya menutup saat klik di luar atau tombol Esc
-const menuAkun = document.getElementById("menuAkun");
-if (menuAkun) {
+document.querySelectorAll(".topbar details").forEach((menu) => {
   document.addEventListener("click", (e) => {
-    if (!menuAkun.contains(e.target)) menuAkun.open = false;
+    // composedPath tetap benar walaupun isi loncengnya baru saja diganti notifikasi.js
+    if (!e.composedPath().includes(menu)) menu.open = false;
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") menuAkun.open = false;
+    if (e.key === "Escape") menu.open = false;
   });
-}
+});
 
 // ================= KONFIRMASI HAPUS =================
 // berlaku untuk semua <form data-konfirmasi="pertanyaan">
@@ -67,6 +67,12 @@ document.querySelectorAll("button[data-konfirmasi]").forEach((tombol) => {
   tombol.addEventListener("click", (e) => {
     if (!confirm(tombol.dataset.konfirmasi)) e.preventDefault();
   });
+});
+
+// ================= PILIHAN YANG LANGSUNG DISIMPAN =================
+// <select data-kirim-otomatis>: formnya terkirim begitu pilihannya diganti
+document.querySelectorAll("select[data-kirim-otomatis]").forEach((pilihan) => {
+  pilihan.addEventListener("change", () => pilihan.form.requestSubmit());
 });
 
 // ================= TAMPILKAN PASSWORD =================
@@ -117,7 +123,8 @@ document.querySelectorAll("[data-cetak]").forEach((tombol) => {
 document.querySelectorAll("input[data-pratinjau]").forEach((input) => {
   const kotak = document.getElementById(input.dataset.pratinjau);
   const isiAwal = kotak.innerHTML;
-  const salah = document.getElementById("salahFoto");
+  // data-salah dipakai kalau satu halaman punya beberapa foto
+  const salah = document.getElementById(input.dataset.salah || "salahFoto");
 
   input.addEventListener("change", () => {
     const file = input.files[0];

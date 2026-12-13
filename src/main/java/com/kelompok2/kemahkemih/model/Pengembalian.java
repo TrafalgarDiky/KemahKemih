@@ -41,7 +41,15 @@ public class Pengembalian {
     private String metodeBayarDenda; // Cash / Transfer / QRIS
 
     @Column(length = 20)
-    private String statusBayarDenda; // Belum Bayar / Lunas
+    private String statusBayarDenda; // Belum Bayar / Menunggu Verifikasi / Lunas
+
+    private Integer biayaLain;       // misalnya ongkir pengganti, sudah termasuk di dendaKerusakan
+
+    @Column(length = 200)
+    private String keteranganBiayaLain;
+
+    @Column(length = 255)
+    private String buktiBayarDenda;  // nama file bukti dari pelanggan
 
     public String getIdPengembalian() {
         return idPengembalian;
@@ -130,5 +138,28 @@ public class Pengembalian {
     public void setStatusBayarDenda(String statusBayarDenda) {
         this.statusBayarDenda = statusBayarDenda;
     }
-    
+
+    public Integer getBiayaLain() {
+        return biayaLain;
+    }
+
+    public void setBiayaLain(Integer biayaLain) {
+        this.biayaLain = biayaLain;
+    }
+
+    public String getKeteranganBiayaLain() {
+        return keteranganBiayaLain;
+    }
+
+    public void setKeteranganBiayaLain(String keteranganBiayaLain) {
+        this.keteranganBiayaLain = keteranganBiayaLain;
+    }
+
+    public String getBuktiBayarDenda() {
+        return buktiBayarDenda;
+    }
+
+    public void setBuktiBayarDenda(String buktiBayarDenda) {
+        this.buktiBayarDenda = buktiBayarDenda;
+    }
 }

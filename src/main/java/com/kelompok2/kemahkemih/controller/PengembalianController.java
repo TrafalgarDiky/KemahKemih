@@ -1,9 +1,11 @@
 package com.kelompok2.kemahkemih.controller;
 
 import com.kelompok2.kemahkemih.dto.PengembalianForm;
+import com.kelompok2.kemahkemih.model.DetailPenyewaan;
 import com.kelompok2.kemahkemih.model.Pengembalian;
 import com.kelompok2.kemahkemih.model.Penyewaan;
 import com.kelompok2.kemahkemih.service.KomplainService;
+import com.kelompok2.kemahkemih.service.PendaftaranService;
 import com.kelompok2.kemahkemih.service.PengembalianService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
@@ -34,12 +36,14 @@ public class PengembalianController {
     private final PengembalianService pengembalianService;
     private final PenyewaanService penyewaanService;
     private final KomplainService komplainService;
+    private final PendaftaranService pendaftaranService;
 
     public PengembalianController(PengembalianService pengembalianService, PenyewaanService penyewaanService,
-                                  KomplainService komplainService) {
+                                  KomplainService komplainService, PendaftaranService pendaftaranService) {
         this.pengembalianService = pengembalianService;
         this.penyewaanService = penyewaanService;
         this.komplainService = komplainService;
+        this.pendaftaranService = pendaftaranService;
     }
 
     @GetMapping
@@ -82,7 +86,7 @@ public class PengembalianController {
         if (penyewaan.isEmpty()) return tolak(pesan);
 
         cekTanggal(form, penyewaan.get(), result);
-        cekKeterangan(form, result);
+        cekBarang(form, penyewaan.get(), result);
         if (result.hasErrors()) return tampilkanForm(penyewaan.get(), model);
 
         try {
@@ -96,6 +100,48 @@ public class PengembalianController {
         }
         return tampilkanForm(penyewaan.get(), model);
     }
+
+    // ================= UBAH DENDA =================
+
+    @GetMapping("/{id}/ubah")
+    public String formUbah(@PathVariable String id, Model model, RedirectAttributes pesan) {
+        Optional<Pengembalian> pengembalian = cariYangBisaDiubah(id);
+        if (pengembalian.isEmpty()) return tolakUbah(id, pesan);
+
+        model.addAttribute("form", pengembalianService.formUbah(pengembalian.get()));
+        return tampilkanFormUbah(pengembalian.get(), model);
+    }
+
+    @PostMapping("/{id}/ubah")
+    public String prosesUbah(@PathVariable String id, @Valid @ModelAttribute("form") PengembalianForm form,
+                             BindingResult result, Model model, RedirectAttributes pesan) {
+        Optional<Pengembalian> pengembalian = cariYangBisaDiubah(id);
+        if (pengembalian.isEmpty()) return tolakUbah(id, pesan);
+
+        cekTanggal(form, pengembalian.get().getPenyewaan(), result);
+        cekBarang(form, pengembalian.get().getPenyewaan(), result);
+        if (result.hasErrors()) return tampilkanFormUbah(pengembalian.get(), model);
+
+        return jalankan(id, pesan, "Perubahan denda tersimpan", () -> pengembalianService.ubah(id, form));
+    }
+
+    private Optional<Pengembalian> cariYangBisaDiubah(String id) {
+        return pengembalianService.ambil(id).filter(pengembalianService::bisaDiubah);
+    }
+
+    private String tolakUbah(String id, RedirectAttributes pesan) {
+        pesan.addFlashAttribute("pesanError", "Denda ini sudah tidak bisa diubah");
+        pesan.addAttribute("id", id);
+        return "redirect:/staff/pengembalian/{id}";
+    }
+
+    // formnya sama dengan form catat. adanya k menandakan sedang mengubah
+    private String tampilkanFormUbah(Pengembalian k, Model model) {
+        model.addAttribute("k", k);
+        return tampilkanForm(k.getPenyewaan(), model);
+    }
+
+    // ================= PEMBANTU FORM =================
 
     private Optional<Penyewaan> cariYangDisewa(String idPenyewaan) {
         if (idPenyewaan == null) return Optional.empty();
@@ -117,20 +163,46 @@ public class PengembalianController {
         }
     }
 
-    // denda rusak harus ada alasannya
-    private void cekKeterangan(PengembalianForm form, BindingResult result) {
-        boolean adaDenda = form.getDendaKerusakan() != null && form.getDendaKerusakan() > 0;
-        boolean kosong = form.getKeteranganKerusakan() == null || form.getKeteranganKerusakan().isBlank();
-        if (adaDenda && kosong) {
-            result.rejectValue("keteranganKerusakan", "kosong", "Jelaskan kerusakan yang didenda");
+    // isian tiap barang. diulang dari isi pesanan, jadi id barang lain yang dikirim tidak ikut diproses
+    private void cekBarang(PengembalianForm form, Penyewaan p, BindingResult result) {
+        for (DetailPenyewaan d : p.getDetails()) {
+            String kunci = "[" + d.getBarang().getIdBarang() + "]";
+            Integer hilang = form.getHilang().get(d.getBarang().getIdBarang());
+            Integer denda = form.getDenda().get(d.getBarang().getIdBarang());
+            String catatan = form.getCatatan().get(d.getBarang().getIdBarang());
+
+            if (hilang != null && (hilang < 0 || hilang > d.getJumlah())) {
+                result.rejectValue("hilang" + kunci, "batas", "Isi antara 0 dan " + d.getJumlah());
+            }
+            if (denda != null && (denda < 0 || denda > PengembalianForm.MAKS_DENDA)) {
+                result.rejectValue("denda" + kunci, "batas", "Denda antara Rp 0 dan Rp 100.000.000");
+            }
+            if (denda != null && denda > 0 && (catatan == null || catatan.isBlank())) {
+                result.rejectValue("catatan" + kunci, "kosong", "Jelaskan alasan dendanya");
+            }
+            if (catatan != null && catatan.length() > PengembalianForm.MAKS_CATATAN) {
+                result.rejectValue("catatan" + kunci, "panjang", "Catatan maksimal 200 karakter");
+            }
         }
+
+        boolean adaBiayaLain = form.getDendaLain() != null && form.getDendaLain() > 0;
+        if (adaBiayaLain && (form.getKeteranganLain() == null || form.getKeteranganLain().isBlank())) {
+            result.rejectValue("keteranganLain", "kosong", "Jelaskan biaya lainnya");
+        }
+    }
+
+    // tanpa akun, pelanggan tidak bisa mengirim bukti sendiri
+    private boolean punyaAkun(Penyewaan p) {
+        return pendaftaranService.ktpSudahPunyaAkun(p.getPelanggan().getNoKtp());
     }
 
     private String tampilkanForm(Penyewaan p, Model model) {
         model.addAttribute("p", p);
         model.addAttribute("sewaPerHari", pengembalianService.sewaPerHari(p));
         model.addAttribute("hariIni", LocalDate.now());
+        model.addAttribute("punyaAkun", punyaAkun(p));
         model.addAttribute("penggantian", komplainService.penggantian(p));
+        model.addAttribute("komplainBelumSelesai", komplainService.belumSelesai(p));
         return "staff/pengembalian-form";
     }
 
@@ -145,15 +217,35 @@ public class PengembalianController {
         }
         model.addAttribute("k", pengembalian.get());
         model.addAttribute("p", pengembalian.get().getPenyewaan());
+        model.addAttribute("tahap", pengembalianService.tahapDenda(pengembalian.get()));
+        model.addAttribute("bisaDiubah", pengembalianService.bisaDiubah(pengembalian.get()));
+        model.addAttribute("punyaAkun", punyaAkun(pengembalian.get().getPenyewaan()));
         return "staff/pengembalian-detail";
     }
 
-    @PostMapping("/{id}/bayar-denda")
-    public String bayarDenda(@PathVariable String id, @RequestParam(defaultValue = "") String metode,
+    @PostMapping("/{id}/metode")
+    public String ubahMetode(@PathVariable String id, @RequestParam(defaultValue = "") String metode,
                              RedirectAttributes pesan) {
+        return jalankan(id, pesan, "Metode bayar denda diubah menjadi " + metode,
+                () -> pengembalianService.ubahMetode(id, metode));
+    }
+
+    @PostMapping("/{id}/bayar-denda")
+    public String terimaDenda(@PathVariable String id, RedirectAttributes pesan) {
+        return jalankan(id, pesan, "Denda sudah dibayar", () -> pengembalianService.terimaDenda(id));
+    }
+
+    @PostMapping("/{id}/tolak-bukti")
+    public String tolakBukti(@PathVariable String id, RedirectAttributes pesan) {
+        return jalankan(id, pesan, "Bukti ditolak, pelanggan perlu mengirim ulang",
+                () -> pengembalianService.tolakBukti(id));
+    }
+
+    // semua aksi polanya sama: jalankan, tampilkan hasilnya, lalu kembali ke halaman detail
+    private String jalankan(String id, RedirectAttributes pesan, String sukses, Runnable aksi) {
         try {
-            pengembalianService.bayarDenda(id, metode);
-            pesan.addFlashAttribute("pesanSukses", "Denda sudah dibayar");
+            aksi.run();
+            pesan.addFlashAttribute("pesanSukses", sukses);
         } catch (PesananException e) {
             pesan.addFlashAttribute("pesanError", e.getMessage());
         }

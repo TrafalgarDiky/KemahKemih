@@ -21,6 +21,7 @@ import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -52,8 +53,18 @@ public class LaporanService {
         List<Penyewaan> jadi = daftar.stream().filter(p -> !"Dibatalkan".equals(p.getStatus())).toList();
         List<Penyewaan> lunas = jadi.stream().filter(p -> "Lunas".equals(p.getStatusBayar())).toList();
 
+        // id pesanan -> pengembaliannya, hanya untuk pesanan di periode ini yang didenda
+        Set<String> idPesanan = daftar.stream().map(Penyewaan::getIdPenyewaan).collect(Collectors.toSet());
+        Map<String, Pengembalian> denda = pengembalianRepository.findAll().stream()
+                .filter(k -> k.getTotalDenda() > 0 && idPesanan.contains(k.getPenyewaan().getIdPenyewaan()))
+                .collect(Collectors.toMap(k -> k.getPenyewaan().getIdPenyewaan(), k -> k));
+        long totalDenda = denda.values().stream().mapToLong(Pengembalian::getTotalDenda).sum();
+        long dendaLunas = denda.values().stream()
+                .filter(k -> "Lunas".equals(k.getStatusBayarDenda()))
+                .mapToLong(Pengembalian::getTotalDenda).sum();
+
         return new LaporanPenyewaan(daftar, jadi.size(), daftar.size() - jadi.size(),
-                jumlahkan(jadi), jumlahkan(lunas), terlaris(jadi));
+                jumlahkan(jadi), jumlahkan(lunas), denda, totalDenda, dendaLunas, terlaris(jadi));
     }
 
     private long jumlahkan(List<Penyewaan> daftar) {

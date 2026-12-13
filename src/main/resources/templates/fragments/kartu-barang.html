@@ -2,15 +2,14 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!-- Kartu barang untuk pelanggan, dipakai di beranda dan katalog.
-     b = barang, lengkap = true kalau deskripsinya ikut ditampilkan.
-     Cara pakai: <article th:replace="~{fragments/kartu-barang :: kartu(${b}, true)}"></article> -->
-<article th:fragment="kartu(b, lengkap)" class="barang" th:id="${b.idBarang}">
+     Deskripsi tidak ditampilkan di sini, tetapi di halaman detail (barang-detail.html).
+     Cara pakai: <article th:replace="~{fragments/kartu-barang :: kartu(${b})}"></article> -->
+<article th:fragment="kartu(b)" class="barang" th:id="${b.idBarang}">
     <!-- foto dan nama membuka halaman detail barang -->
     <a class="barang-tautan" th:href="@{/pelanggan/katalog/{id}(id=${b.idBarang})}">
         <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
         <span class="redup mini" th:text="${b.kategori}">Tenda</span>
         <h3 th:text="${b.namaBarang}">Tenda Dome 4 Orang</h3>
-        <p class="redup kecil" th:if="${lengkap and !#strings.isEmpty(b.deskripsi)}" th:text="${b.deskripsi}">Tenda double layer</p>
     </a>
     <div class="barang-harga">
         <strong>Rp <span th:text="${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')}">35.000</span><small>/hari</small></strong>

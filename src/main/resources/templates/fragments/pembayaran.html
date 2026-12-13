@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Dipakai halaman bayar sewa dan bayar denda, jadi nomor rekening cukup diubah di sini.
+     Data pembayaran toko (contoh). Gambar QR: static/img/qris-toko.png
+     Cara pakai: <div th:replace="~{fragments/pembayaran :: tujuan(${p.metodeBayar})}"></div> -->
+<div th:fragment="tujuan(metode)" class="total-pesanan">
+    <th:block th:if="${metode == 'QRIS'}">
+        <p class="redup kecil">Scan QRIS toko</p>
+        <img class="gambar-qris" th:src="@{/img/qris-toko.png}" alt="Kode QR pembayaran KemahKemih">
+    </th:block>
+    <th:block th:unless="${metode == 'QRIS'}">
+        <p class="redup kecil">Transfer ke rekening toko</p>
+        <strong>1234 5678 90</strong>
+        <p>a/n PT. KemahKemih</p>
+        <p class="tebal">Bank Bini</p>
+    </th:block>
+</div>
+
+<!-- alamat = tujuan form, total = angka yang sedang dilihat pelanggan.
+     multipart/form-data wajib dipakai kalau form mengirim file -->
+<form th:fragment="formBukti(alamat, total)" class="pilih-bukti" th:action="${alamat}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="total" th:value="${total}">
+    <label for="fileBukti">Bukti pembayaran</label>
+    <div class="gambar-barang" id="pratinjauBukti"><i class="ph ph-receipt"></i></div>
+    <input id="fileBukti" name="fileBukti" type="file" required accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauBukti">
+    <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+    <p class="salah" id="salahFoto" role="alert"></p>
+    <button class="btn btn-utama" type="submit"><i class="ph ph-paper-plane-tilt"></i>Kirim bukti</button>
+</form>
+</body>
+</html>

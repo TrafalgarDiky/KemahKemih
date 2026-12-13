@@ -35,6 +35,7 @@ public class InfoLoginAdvice {
                 default -> "Pelanggan";
             };
 
+            model.addAttribute("usernameLogin", akun.getUsername());
             model.addAttribute("namaLogin", nama);
             model.addAttribute("roleLogin", akun.getRole());
             model.addAttribute("roleLabel", label);

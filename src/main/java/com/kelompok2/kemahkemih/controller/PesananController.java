@@ -1,7 +1,9 @@
 package com.kelompok2.kemahkemih.controller;
 
+import com.kelompok2.kemahkemih.model.Pengembalian;
 import com.kelompok2.kemahkemih.model.Penyewaan;
 import com.kelompok2.kemahkemih.service.BerandaPelangganService;
+import com.kelompok2.kemahkemih.service.PengembalianService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
 import org.springframework.stereotype.Controller;
@@ -15,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,10 +30,13 @@ public class PesananController {
 
     private final PenyewaanService penyewaanService;
     private final BerandaPelangganService berandaService;
+    private final PengembalianService pengembalianService;
 
-    public PesananController(PenyewaanService penyewaanService, BerandaPelangganService berandaService) {
+    public PesananController(PenyewaanService penyewaanService, BerandaPelangganService berandaService,
+                             PengembalianService pengembalianService) {
         this.penyewaanService = penyewaanService;
         this.berandaService = berandaService;
+        this.pengembalianService = pengembalianService;
     }
 
     @GetMapping
@@ -43,9 +49,20 @@ public class PesananController {
             jumlahKelompok.put(nama, semua.stream().filter(p -> nama.equals(kelompok(p))).count());
         }
 
-        model.addAttribute("daftarPesanan", semua.stream()
+        List<Penyewaan> daftarPesanan = semua.stream()
                 .filter(p -> kelompok.isEmpty() || kelompok.equals(kelompok(p)))
-                .toList());
+                .toList();
+
+        // id pesanan -> dendanya, hanya untuk pesanan yang didenda
+        Map<String, Pengembalian> denda = new HashMap<>();
+        for (Penyewaan p : daftarPesanan) {
+            if (!"Selesai".equals(p.getStatus())) continue;
+            berandaService.pengembalian(p).filter(k -> k.getTotalDenda() > 0)
+                    .ifPresent(k -> denda.put(p.getIdPenyewaan(), k));
+        }
+
+        model.addAttribute("daftarPesanan", daftarPesanan);
+        model.addAttribute("denda", denda);
         model.addAttribute("jumlahKelompok", jumlahKelompok);
         model.addAttribute("jumlahSemua", semua.size());
         model.addAttribute("kelompok", kelompok);
@@ -76,6 +93,7 @@ public class PesananController {
         model.addAttribute("hariTelat", "Disewa".equals(p.getStatus())
                 ? ChronoUnit.DAYS.between(p.getTglRencanaKembali(), LocalDate.now()) : 0);
         model.addAttribute("pengembalian", berandaService.pengembalian(p).orElse(null));
+        model.addAttribute("perkiraan", pengembalianService.perkiraanDenda(p));
         return "pelanggan/pesanan-detail";
     }
 

@@ -14,9 +14,8 @@
             <section class="kaca panel-lebar pesanan-aktif">
                 <div class="pesanan-judul">
                     <div>
-                        <p class="redup kecil" th:text="${tungguOngkir} ? 'Total sementara' : 'Total biaya'">Total biaya</p>
-                        <h2 th:text="'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 130.000</h2>
-                        <p class="redup" th:text="'Sewa ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari'">Sewa 18–20 Des 2026 · 3 hari</p>
+                        <p class="redup kecil">Tanggal sewa</p>
+                        <h2 th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari'">18–20 Des 2026 · 3 hari</h2>
                     </div>
                     <span class="chip amber" th:if="${tahap == 'dicek'}">Sedang dicek</span>
                     <!-- th:unless ditaruh di pembungkus, karena th:replace selalu diproses lebih dulu -->
@@ -36,11 +35,20 @@
                             <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}">Rp 105.000</td>
                         </tr>
                         </tbody>
-                        <tfoot th:if="${p.caraTerima == 'Diantar'}">
-                        <tr><td colspan="3">Ongkir</td><td class="kanan" th:text="${tungguOngkir} ? 'Belum ditentukan' : 'Rp ' + ${#numbers.formatInteger(p.ongkir, 1, 'POINT')}">Rp 25.000</td></tr>
-                        </tfoot>
                     </table>
                 </div>
+
+                <!-- di luar tabel, supaya di HP totalnya tetap terlihat tanpa menggeser tabel -->
+                <dl class="total-bayar">
+                    <div th:if="${p.caraTerima == 'Diantar'}">
+                        <dt>Ongkir</dt>
+                        <dd th:text="${tungguOngkir} ? 'Belum ditentukan' : 'Rp ' + ${#numbers.formatInteger(p.ongkir, 1, 'POINT')}">Rp 25.000</dd>
+                    </div>
+                    <div class="baris-total">
+                        <dt th:text="${tungguOngkir} ? 'Total sementara' : 'Total'">Total</dt>
+                        <dd th:text="'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 130.000</dd>
+                    </div>
+                </dl>
 
                 <div class="info-grid">
                     <div>
@@ -60,29 +68,11 @@
                 <section class="kaca panel proses" th:switch="${tahap}">
                     <th:block th:case="'bayar'">
                         <h2>Cara bayar</h2>
-                        <!-- data pembayaran toko (contoh). Gambar QR: static/img/qris-toko.png -->
-                        <div class="total-pesanan" th:if="${p.metodeBayar == 'QRIS'}">
-                            <p class="redup kecil">Scan QRIS toko</p>
-                            <img class="gambar-qris" th:src="@{/img/qris-toko.png}" alt="Kode QR pembayaran KemahKemih">
-                        </div>
-                        <div class="total-pesanan" th:unless="${p.metodeBayar == 'QRIS'}">
-                            <p class="redup kecil">Transfer ke rekening toko</p>
-                            <strong>1234 5678 90</strong>
-                            <p>a/n PT. KemahKemih</p>
-                            <p class="tebal">Bank Bini</p>
-                        </div>
+                        <div th:replace="~{fragments/pembayaran :: tujuan(${p.metodeBayar})}"></div>
                         <p class="redup kecil">Bayar sesuai total, lalu kirim foto atau tangkapan layar buktinya. Kalau bukti sebelumnya ditolak, kirim ulang di sini.</p>
-
-                        <!-- multipart/form-data wajib dipakai kalau form mengirim file -->
-                        <form class="pilih-bukti" th:action="@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}" method="post" enctype="multipart/form-data">
-                            <input type="hidden" name="total" th:value="${p.totalBiaya}">
-                            <label for="fileBukti">Bukti pembayaran</label>
-                            <div class="gambar-barang" id="pratinjauBukti"><i class="ph ph-receipt"></i></div>
-                            <input id="fileBukti" name="fileBukti" type="file" required accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauBukti">
-                            <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
-                            <p class="salah" id="salahFoto" role="alert"></p>
-                            <button class="btn btn-utama" type="submit"><i class="ph ph-paper-plane-tilt"></i>Kirim bukti</button>
-                        </form>
+                        <th:block th:with="tujuanForm=@{/pelanggan/pesanan/{id}/bayar(id=${p.idPenyewaan})}">
+                            <form th:replace="~{fragments/pembayaran :: formBukti(${tujuanForm}, ${p.totalBiaya})}"></form>
+                        </th:block>
                     </th:block>
 
                     <th:block th:case="'tunggu-ongkir'">

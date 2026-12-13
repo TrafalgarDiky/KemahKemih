@@ -17,7 +17,7 @@ public class BarangForm {
     private String namaBarang;
 
     @NotBlank(message = "Pilih kategori")
-    @Pattern(regexp = "|Tenda|Carrier|Tidur|Masak|Lainnya", message = "Kategori tidak dikenal")
+    @Pattern(regexp = "|Tenda|Carrier|Tidur|Masak|Jacket|Alas Kaki|Lainnya", message = "Kategori tidak dikenal")
     private String kategori;
 
     @Size(max = 2000, message = "Deskripsi maksimal 2000 karakter")

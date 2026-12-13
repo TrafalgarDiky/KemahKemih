@@ -24,5 +24,13 @@
     <span class="chip amber" th:if="${dicek}">Bukti sedang dicek</span>
     <th:block th:unless="${dicek}"><span th:replace="~{:: status(${p.status})}"></span></th:block>
 </th:block>
+
+<!-- Status denda untuk pelanggan.
+     Cara pakai: <span th:replace="~{fragments/chip :: denda(${k.statusBayarDenda})}"></span> -->
+<th:block th:fragment="denda(nilai)" th:switch="${nilai}">
+    <span th:case="'Belum Bayar'" class="chip merah">Denda belum dibayar</span>
+    <span th:case="'Menunggu Verifikasi'" class="chip amber">Bukti denda dicek</span>
+    <span th:case="*" class="chip hijau">Denda lunas</span>
+</th:block>
 </body>
 </html>

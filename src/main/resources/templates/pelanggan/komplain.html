@@ -19,7 +19,7 @@
                th:href="@{/pelanggan/komplain(status=${s.key})}" th:text="${s.key} + ' (' + ${s.value} + ')'">Baru (1)</a>
         </nav>
 
-        <section class="kaca pesanan-aktif" th:if="${#lists.isEmpty(daftarKomplain)}">
+        <section class="kaca pesanan-aktif" th:if="${#lists.isEmpty(daftarKelompok)}">
             <div>
                 <h2 th:text="${jumlahSemua == 0} ? 'Belum ada komplain' : 'Tidak ada komplain dengan status ini'">Belum ada komplain</h2>
                 <p class="redup" th:if="${jumlahSemua == 0}">Ada barang yang rusak atau salah kirim? Ceritakan di sini supaya toko bisa membantu.</p>
@@ -29,22 +29,24 @@
             </div>
         </section>
 
-        <article class="kaca kartu-pesanan" th:each="k : ${daftarKomplain}">
-            <div class="pesanan-judul">
-                <div>
-                    <h2><a th:href="@{/pelanggan/komplain/{id}(id=${k.idKomplain})}" th:text="${k.idKomplain}">KP001</a></h2>
-                    <p class="redup kecil" th:text="'Pesanan ' + ${k.penyewaan.idPenyewaan} + ' · ' + ${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">Pesanan SW014 · 20 Des 2026</p>
-                </div>
-                <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
-            </div>
-            <!-- abbreviate memotong teks panjang; isi lengkapnya ada di halaman detail -->
-            <p class="barang-komplain" th:if="${k.barang != null}" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome 4 Orang</p>
-            <p class="ringkasan" th:text="${#strings.abbreviate(k.isiKomplain, 160)}">Resleting tenda macet</p>
-            <div class="kartu-pesanan-bawah">
-                <p class="redup kecil" th:text="${k.tanggapan == null} ? 'Belum ada tanggapan' : 'Sudah ditanggapi toko'">Belum ada tanggapan</p>
-                <a class="btn" th:href="@{/pelanggan/komplain/{id}(id=${k.idKomplain})}">Lihat detail</a>
-            </div>
-        </article>
+        <!-- satu baris per pesanan, sama seperti di halaman staff -->
+        <details class="kaca pesanan-ringkas" th:each="g : ${daftarKelompok}">
+            <summary th:replace="~{fragments/ringkasan-komplain :: ringkasan(${g})}"></summary>
+            <ul class="daftar daftar-komplain">
+                <li th:each="k : ${g.daftar}">
+                    <div>
+                        <div class="ringkas-judul">
+                            <p class="tebal" th:text="${k.idKomplain} + ' · ' + ${k.barang == null ? 'Masalah lain' : k.jumlah + ' ' + k.barang.namaBarang}">KP001 · 1 Tenda Dome</p>
+                            <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
+                        </div>
+                        <!-- abbreviate memotong teks panjang; isi lengkapnya ada di halaman detail -->
+                        <p class="kecil" th:text="${#strings.abbreviate(k.isiKomplain, 160)}">Resleting tenda macet</p>
+                        <p class="redup kecil" th:text="${k.tanggapan == null} ? 'Belum ada tanggapan' : 'Sudah ditanggapi toko'">Belum ada tanggapan</p>
+                    </div>
+                    <a class="btn btn-kecil" th:href="@{/pelanggan/komplain/{id}(id=${k.idKomplain})}">Buka</a>
+                </li>
+            </ul>
+        </details>
     </main>
 </div>
 </body>

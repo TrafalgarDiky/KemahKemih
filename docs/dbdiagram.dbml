@@ -30,6 +30,8 @@ Table akun {
   no_ktp varchar(16) [unique, note: 'terisi kalau pelanggan']
   status_akun varchar(20) [not null]
   foto_profil varchar(255) [note: 'BARU. nama file foto, kosong = tampilkan inisial nama']
+  id_notif_dibaca int [note: 'BARU. nomor notifikasi terakhir yang sudah dibaca, khusus staff']
+  id_notif_dihapus int [note: 'BARU. notifikasi sampai nomor ini tidak ditampilkan lagi di akun ini']
 }
 
 Table barang {
@@ -70,6 +72,9 @@ Table detail_penyewaan {
   jumlah int [not null]
   harga_per_hari int [not null, note: 'disalin dari barang saat transaksi']
   subtotal int
+  unit_hilang int [note: 'BARU. diisi saat barang kembali: unit hilang / rusak berat']
+  denda int [note: 'BARU. denda untuk barang ini']
+  catatan_kembali varchar(200) [note: 'BARU. alasan dendanya']
 }
 
 Table pengembalian {
@@ -83,7 +88,10 @@ Table pengembalian {
   denda_kerusakan int [not null]
   total_denda int [not null]
   metode_bayar_denda varchar(10) [note: 'Cash / Transfer / QRIS']
-  status_bayar_denda varchar(20) [note: 'Belum Bayar / Lunas']
+  status_bayar_denda varchar(20) [note: 'Belum Bayar / Menunggu Verifikasi / Lunas']
+  biaya_lain int [note: 'BARU. misalnya ongkir pengganti, sudah termasuk di denda_kerusakan']
+  keterangan_biaya_lain varchar(200) [note: 'BARU']
+  bukti_bayar_denda varchar(255) [note: 'BARU. nama file bukti dari pelanggan']
 }
 
 Table komplain {
@@ -107,6 +115,15 @@ Table pengeluaran {
   jenis_pengeluaran varchar(50)
   keterangan varchar(255)
   jumlah int [not null]
+}
+
+// BARU. berdiri sendiri: yang disimpan alamat halamannya, dan status dibaca ada di akun.id_notif_dibaca
+Table notifikasi {
+  id_notifikasi int [pk, increment]
+  jenis varchar(20) [not null, note: 'Pesanan / Pembayaran / Komplain / Pelanggan']
+  pesan varchar(255) [not null]
+  tautan varchar(255) [not null, note: 'contoh: /staff/penyewaan/SW001']
+  waktu datetime [not null]
 }
 
 // ===== RELASI =====

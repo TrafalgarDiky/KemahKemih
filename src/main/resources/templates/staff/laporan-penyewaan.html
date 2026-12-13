@@ -24,11 +24,16 @@
             <div class="kaca kartu">
                 <div class="kartu-atas"><span class="redup">Sudah dibayar</span><span class="ikon"><i class="ph ph-wallet"></i></span></div>
                 <strong class="uang" th:text="'Rp ' + ${#numbers.formatInteger(laporan.sudahDibayar, 1, 'POINT')}">Rp 2.000.000</strong>
-                <span class="redup kecil" th:text="'belum dibayar Rp ' + ${#numbers.formatInteger(laporan.belumDibayar(), 1, 'POINT')}">belum dibayar Rp 400.000</span>
+                <span class="redup kecil" th:text="'sewa belum dibayar Rp ' + ${#numbers.formatInteger(laporan.belumDibayar(), 1, 'POINT')}">sewa belum dibayar Rp 400.000</span>
+            </div>
+            <div class="kaca kartu">
+                <div class="kartu-atas"><span class="redup">Denda</span><span class="ikon"><i class="ph ph-clock-countdown"></i></span></div>
+                <strong class="uang" th:text="${@formatRupiah.tulis(laporan.totalDenda)}">Rp 60.000</strong>
+                <span class="redup kecil" th:text="${laporan.totalDenda == 0} ? 'tidak ada pesanan yang didenda' : 'belum lunas ' + ${@formatRupiah.tulis(laporan.dendaBelumLunas())}">belum lunas Rp 0</span>
             </div>
         </div>
 
-        <div class="dua-sisi laporan-isi">
+        <div class="dua-sisi laporan-isi laporan-sewa">
             <!-- ===== DAFTAR PESANAN ===== -->
             <section class="kaca panel panel-lebar">
                 <div class="panel-judul"><h2>Daftar pesanan</h2></div>
@@ -37,21 +42,26 @@
                 <div class="tabel-bungkus" th:unless="${#lists.isEmpty(laporan.daftar)}">
                     <table>
                         <thead>
-                        <tr><th>ID</th><th>Tanggal pesan</th><th>Pelanggan</th><th>Bayar</th><th>Status</th><th class="kanan">Total</th></tr>
+                        <tr><th>ID</th><th>Tanggal pesan</th><th>Pelanggan</th><th>Bayar</th><th>Status</th><th class="kanan">Total sewa</th><th class="kanan">Denda</th></tr>
                         </thead>
                         <tbody>
-                        <tr th:each="p : ${laporan.daftar}" th:classappend="${p.status == 'Dibatalkan'} ? 'batal'">
+                        <tr th:each="p : ${laporan.daftar}" th:with="k=${laporan.denda.get(p.idPenyewaan)}" th:classappend="${p.status == 'Dibatalkan'} ? 'batal'">
                             <td class="tebal"><a th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}" th:text="${p.idPenyewaan}">SW014</a></td>
                             <td th:text="${#temporals.format(p.tglPesan, 'dd/MM/yyyy')}">13/12/2026</td>
                             <td th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</td>
                             <td><span th:replace="~{fragments/chip :: status(${p.statusBayar})}"></span></td>
                             <td><span th:replace="~{fragments/chip :: status(${p.status})}"></span></td>
                             <td class="kanan" th:text="${p.totalBiaya == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 210.000</td>
+                            <td class="kanan">
+                                <span class="baris" th:text="${k == null} ? '-' : ${@formatRupiah.tulis(k.totalDenda)}">Rp 60.000</span>
+                                <span class="baris redup mini" th:if="${k != null}" th:text="${k.statusBayarDenda == 'Lunas'} ? 'lunas' : 'belum lunas'">lunas</span>
+                            </td>
                         </tr>
                         </tbody>
                         <tfoot>
                         <tr class="tebal"><td colspan="5" th:text="${laporan.jumlahBatal == 0} ? 'Total' : 'Total tanpa yang dibatalkan'">Total</td>
-                            <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(laporan.nilaiPesanan, 1, 'POINT')}">Rp 2.400.000</td></tr>
+                            <td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(laporan.nilaiPesanan, 1, 'POINT')}">Rp 2.400.000</td>
+                            <td class="kanan" th:text="${@formatRupiah.tulis(laporan.totalDenda)}">Rp 60.000</td></tr>
                         </tfoot>
                     </table>
                 </div>

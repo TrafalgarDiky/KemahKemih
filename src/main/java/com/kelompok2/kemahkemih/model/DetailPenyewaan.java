@@ -26,6 +26,14 @@ public class DetailPenyewaan {
 
     private Integer subtotal;        // jumlah x hargaPerHari x lamaSewa
 
+    // ===== diisi saat barang dikembalikan, kosong kalau belum =====
+    private Integer unitHilang;      // hilang / rusak berat, jadi tidak kembali ke stok
+
+    private Integer denda;
+
+    @Column(length = 200)
+    private String catatanKembali;
+
     public Integer getIdDetail() {
         return idDetail;
     }
@@ -73,5 +81,28 @@ public class DetailPenyewaan {
     public void setSubtotal(Integer subtotal) {
         this.subtotal = subtotal;
     }
-    
+
+    public Integer getUnitHilang() {
+        return unitHilang;
+    }
+
+    public void setUnitHilang(Integer unitHilang) {
+        this.unitHilang = unitHilang;
+    }
+
+    public Integer getDenda() {
+        return denda;
+    }
+
+    public void setDenda(Integer denda) {
+        this.denda = denda;
+    }
+
+    public String getCatatanKembali() {
+        return catatanKembali;
+    }
+
+    public void setCatatanKembali(String catatanKembali) {
+        this.catatanKembali = catatanKembali;
+    }
 }

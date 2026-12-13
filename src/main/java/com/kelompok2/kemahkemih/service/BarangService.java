@@ -14,7 +14,7 @@ import java.util.Optional;
 @Service
 public class BarangService {
 
-    public static final List<String> KATEGORI = List.of("Tenda", "Carrier", "Tidur", "Masak", "Lainnya");
+    public static final List<String> KATEGORI = List.of("Tenda", "Carrier", "Tidur", "Masak", "Jacket", "Alas Kaki", "Lainnya");
 
     private final BarangRepository barangRepository;
     private final FotoService fotoService;

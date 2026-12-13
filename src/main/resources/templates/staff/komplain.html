@@ -13,7 +13,7 @@
             <div class="panel-judul">
                 <div>
                     <h2>Daftar komplain</h2>
-                    <p class="redup kecil" th:text="${#lists.size(daftarKomplain)} + ' komplain, terbaru di atas'">3 komplain</p>
+                    <p class="redup kecil" th:text="${jumlahKomplain} + ' komplain dari ' + ${#lists.size(daftarKelompok)} + ' pesanan, terbaru di atas'">3 komplain</p>
                 </div>
                 <div class="aksi-cepat">
                     <form class="cari" th:action="@{/staff/komplain}" method="get" role="search">
@@ -31,32 +31,39 @@
                    th:href="@{/staff/komplain(cari=${cari},status=${s})}" th:text="${s}">Baru</a>
             </nav>
 
-            <p class="kosong" th:if="${#lists.isEmpty(daftarKomplain)}">
+            <p class="kosong" th:if="${#lists.isEmpty(daftarKelompok)}">
                 <th:block th:text="${cari == '' and status == ''} ? 'Belum ada komplain.' : 'Tidak ada komplain yang cocok.'"></th:block>
                 <a th:if="${cari != '' or status != ''}" th:href="@{/staff/komplain}">Tampilkan semua</a></p>
 
-            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(daftarKomplain)}">
-                <table>
-                    <thead>
-                    <tr><th>ID</th><th>Pelanggan</th><th>Komplain</th><th>Tanggal</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="k : ${daftarKomplain}">
-                        <td class="tebal" th:text="${k.idKomplain}">KP001</td>
-                        <td>
-                            <span class="baris" th:text="${k.penyewaan.pelanggan.namaPelanggan}">Andi Bersari</span>
-                            <span class="baris redup mini" th:text="${k.penyewaan.idPenyewaan}">SW014</span>
-                        </td>
-                        <td>
-                            <span class="baris" th:if="${k.barang != null}" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome</span>
-                            <span class="baris" th:classappend="${k.barang != null} ? 'redup mini'" th:text="${#strings.abbreviate(k.isiKomplain, 50)}">Resleting tenda macet</span>
-                        </td>
-                        <td th:text="${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">20 Des 2026</td>
-                        <td><span th:replace="~{fragments/chip :: status(${k.status})}"></span></td>
-                        <td class="kanan"><a class="btn btn-kecil" th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}">Buka</a></td>
-                    </tr>
-                    </tbody>
-                </table>
+            <!-- satu baris per pesanan; langsung terbuka kalau staff sedang mencari -->
+            <div class="daftar-kelompok" th:unless="${#lists.isEmpty(daftarKelompok)}">
+                <details class="pesanan-ringkas" th:each="g : ${daftarKelompok}" th:open="${cari != ''}">
+                    <summary th:replace="~{fragments/ringkasan-komplain :: ringkasan(${g})}"></summary>
+                    <div class="tabel-bungkus">
+                        <table>
+                            <thead>
+                            <tr><th>ID</th><th>Pelanggan</th><th>Komplain</th><th>Tanggal</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr>
+                            </thead>
+                            <tbody>
+                            <!-- hanya komplain dari pesanan ini -->
+                            <tr th:each="k : ${g.daftar}">
+                                <td class="tebal" th:text="${k.idKomplain}">KP001</td>
+                                <td>
+                                    <span class="baris" th:text="${k.penyewaan.pelanggan.namaPelanggan}">Andi Bersari</span>
+                                    <span class="baris redup mini" th:text="${k.penyewaan.idPenyewaan}">SW014</span>
+                                </td>
+                                <td>
+                                    <span class="baris" th:if="${k.barang != null}" th:text="${k.jumlah} + ' ' + ${k.barang.namaBarang}">1 Tenda Dome</span>
+                                    <span class="baris" th:classappend="${k.barang != null} ? 'redup mini'" th:text="${#strings.abbreviate(k.isiKomplain, 50)}">Resleting tenda macet</span>
+                                </td>
+                                <td th:text="${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">20 Des 2026</td>
+                                <td><span th:replace="~{fragments/chip :: status(${k.status})}"></span></td>
+                                <td class="kanan"><a class="btn btn-kecil" th:href="@{/staff/komplain/{id}(id=${k.idKomplain})}">Buka</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
             </div>
         </section>
     </main>

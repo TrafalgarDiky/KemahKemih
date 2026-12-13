@@ -33,6 +33,10 @@ public class Akun {
     @Column(length = 255)
     private String fotoProfil;       // nama file gambar, kosong = tampilkan inisial nama
 
+    private Integer idNotifDibaca;   // nomor notifikasi terakhir yang sudah dibaca (khusus staff)
+
+    private Integer idNotifDihapus;  // notifikasi sampai nomor ini tidak ditampilkan lagi di akun ini
+
     public Integer getIdAkun() {
         return idAkun;
     }
@@ -65,6 +69,18 @@ public class Akun {
         return fotoProfil;
     }
 
+    public Integer getIdNotifDihapus() {
+        return idNotifDihapus;
+    }
+
+    public void setIdNotifDihapus(Integer idNotifDihapus) {
+        this.idNotifDihapus = idNotifDihapus;
+    }
+
+    public Integer getIdNotifDibaca() {
+        return idNotifDibaca;
+    }
+
     public void setIdAkun(Integer idAkun) {
         this.idAkun = idAkun;
     }
@@ -95,6 +111,10 @@ public class Akun {
 
     public void setFotoProfil(String fotoProfil) {
         this.fotoProfil = fotoProfil;
+    }
+
+    public void setIdNotifDibaca(Integer idNotifDibaca) {
+        this.idNotifDibaca = idNotifDibaca;
     }
     
 }

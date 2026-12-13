@@ -16,6 +16,10 @@ public class PesanForm {
 
     private static final int MAKS_HARI = 30;
 
+    // SAKLAR UJI COBA: true = tanggal yang sudah lewat boleh dipilih, untuk mengetes keterlambatan.
+    // Kembalikan ke false kalau pengujiannya sudah selesai
+    private static final boolean BOLEH_TANGGAL_LEWAT = true;
+
     // id barang -> jumlah yang disewa, dari input bernama jumlah[B001], jumlah[B002], dst.
     private Map<String, Integer> jumlah = new HashMap<>();
 
@@ -38,12 +42,18 @@ public class PesanForm {
     @Pattern(regexp = "Cash|Transfer|QRIS", message = "Metode bayar tidak dikenal")
     private String metodeBayar = "Cash";
 
+    // batas paling awal di kalender. null = tidak dibatasi
+    public static LocalDate tanggalPalingAwal() {
+        return BOLEH_TANGGAL_LEWAT ? null : LocalDate.now();
+    }
+
     // aturan yang melibatkan lebih dari satu isian, jadi tidak bisa ditulis sebagai anotasi
     public void cekTanggalDanAlamat(BindingResult result) {
         if (diantar() && (alamatAntar == null || alamatAntar.isBlank())) {
             result.rejectValue("alamatAntar", "kosong", "Alamat antar wajib diisi");
         }
-        if (tglSewa != null && tglSewa.isBefore(LocalDate.now())) {
+        LocalDate palingAwal = tanggalPalingAwal();
+        if (palingAwal != null && tglSewa != null && tglSewa.isBefore(palingAwal)) {
             result.rejectValue("tglSewa", "lewat", "Tanggal sewa tidak boleh sudah lewat");
         }
         if (tglSewa == null || tglKembali == null) return;

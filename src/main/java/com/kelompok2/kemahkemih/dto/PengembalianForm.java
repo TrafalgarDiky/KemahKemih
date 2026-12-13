@@ -14,6 +14,9 @@ import java.util.Map;
 // isi form saat staff mencatat barang yang kembali
 public class PengembalianForm {
 
+    public static final int MAKS_DENDA = 100_000_000;
+    public static final int MAKS_CATATAN = 200;
+
     @NotBlank(message = "Pilih pesanan")
     private String idPenyewaan;
 
@@ -21,21 +24,22 @@ public class PengembalianForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate tglKembali;
 
-    // id barang -> unit yang hilang / rusak berat, dari input bernama hilang[B001], dst.
-    private Map<String, Integer> hilang = new HashMap<>();
+    // ===== per barang: id barang -> isian, dari input bernama hilang[B001], denda[B001], catatan[B001] =====
+    private Map<String, Integer> hilang = new HashMap<>();   // unit yang hilang / rusak berat
+    private Map<String, Integer> denda = new HashMap<>();
+    private Map<String, String> catatan = new HashMap<>();
 
-    @Size(max = 1000, message = "Keterangan maksimal 1000 karakter")
-    private String keteranganKerusakan;
+    // ===== biaya di luar barang, misalnya ongkir pengganti =====
+    @Min(value = 0, message = "Biaya tidak boleh minus")
+    @Max(value = MAKS_DENDA, message = "Biaya maksimal Rp 100.000.000")
+    private Integer dendaLain;
 
-    @Min(value = 0, message = "Denda tidak boleh minus")
-    @Max(value = 100_000_000, message = "Denda maksimal Rp 100.000.000")
-    private Integer dendaKerusakan;
+    @Size(max = MAKS_CATATAN, message = "Keterangan maksimal 200 karakter")
+    private String keteranganLain;
 
     @NotNull(message = "Pilih metode bayar")
     @Pattern(regexp = "Cash|Transfer|QRIS", message = "Metode bayar tidak dikenal")
     private String metodeBayarDenda = "Cash";
-
-    private boolean dendaDibayar;
 
     public String getIdPenyewaan() {
         return idPenyewaan;
@@ -49,20 +53,24 @@ public class PengembalianForm {
         return hilang;
     }
 
-    public String getKeteranganKerusakan() {
-        return keteranganKerusakan;
+    public Map<String, Integer> getDenda() {
+        return denda;
     }
 
-    public Integer getDendaKerusakan() {
-        return dendaKerusakan;
+    public Map<String, String> getCatatan() {
+        return catatan;
+    }
+
+    public String getKeteranganLain() {
+        return keteranganLain;
+    }
+
+    public Integer getDendaLain() {
+        return dendaLain;
     }
 
     public String getMetodeBayarDenda() {
         return metodeBayarDenda;
-    }
-
-    public boolean isDendaDibayar() {
-        return dendaDibayar;
     }
 
     public void setIdPenyewaan(String idPenyewaan) {
@@ -77,19 +85,23 @@ public class PengembalianForm {
         this.hilang = hilang;
     }
 
-    public void setKeteranganKerusakan(String keteranganKerusakan) {
-        this.keteranganKerusakan = keteranganKerusakan;
+    public void setDenda(Map<String, Integer> denda) {
+        this.denda = denda;
     }
 
-    public void setDendaKerusakan(Integer dendaKerusakan) {
-        this.dendaKerusakan = dendaKerusakan;
+    public void setCatatan(Map<String, String> catatan) {
+        this.catatan = catatan;
+    }
+
+    public void setKeteranganLain(String keteranganLain) {
+        this.keteranganLain = keteranganLain;
+    }
+
+    public void setDendaLain(Integer dendaLain) {
+        this.dendaLain = dendaLain;
     }
 
     public void setMetodeBayarDenda(String metodeBayarDenda) {
         this.metodeBayarDenda = metodeBayarDenda;
-    }
-
-    public void setDendaDibayar(boolean dendaDibayar) {
-        this.dendaDibayar = dendaDibayar;
     }
 }

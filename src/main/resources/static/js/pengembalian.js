@@ -9,10 +9,16 @@ function hitungDenda() {
 
   // denda telat = hari telat x harga sewa per hari semua barang
   const telat = hariTelat * Number(formPengembalian.dataset.sewaPerHari);
-  const rusak = Number(document.getElementById("dendaKerusakan").value.replace(/\D/g, "")); // titik ribuan dibuang dulu
 
-  document.getElementById("rincianDenda").textContent =
-    (hariTelat ? `Telat ${hariTelat} hari ${rupiah(telat)}` : "Tepat waktu") + (rusak ? ` + rusak ${rupiah(rusak)}` : "");
+  // semua input denda per barang dan biaya lain dijumlahkan, titik ribuannya dibuang dulu
+  let rusak = 0;
+  formPengembalian.querySelectorAll("[data-denda]").forEach((input) => {
+    rusak += Number(input.value.replace(/\D/g, ""));
+  });
+
+  document.getElementById("labelTelat").textContent = hariTelat ? `Denda telat ${hariTelat} hari` : "Denda telat";
+  document.getElementById("dendaTelat").textContent = rupiah(telat);
+  document.getElementById("dendaRusak").textContent = rupiah(rusak);
   document.getElementById("totalDenda").textContent = rupiah(telat + rusak);
   document.getElementById("bagianBayar").hidden = telat + rusak === 0;
 }

@@ -1,9 +1,11 @@
 package com.kelompok2.kemahkemih.controller;
 
 import com.kelompok2.kemahkemih.dto.PenyewaanForm;
+import com.kelompok2.kemahkemih.dto.PesanForm;
 import com.kelompok2.kemahkemih.model.Penyewaan;
 import com.kelompok2.kemahkemih.service.BarangService;
 import com.kelompok2.kemahkemih.service.MasterPelangganService;
+import com.kelompok2.kemahkemih.service.PengembalianService;
 import com.kelompok2.kemahkemih.service.PenyewaanService;
 import com.kelompok2.kemahkemih.service.PesananException;
 import jakarta.validation.Valid;
@@ -30,12 +32,14 @@ public class PenyewaanController {
     private final PenyewaanService penyewaanService;
     private final BarangService barangService;
     private final MasterPelangganService pelangganService;
+    private final PengembalianService pengembalianService;
 
     public PenyewaanController(PenyewaanService penyewaanService, BarangService barangService,
-                               MasterPelangganService pelangganService) {
+                               MasterPelangganService pelangganService, PengembalianService pengembalianService) {
         this.penyewaanService = penyewaanService;
         this.barangService = barangService;
         this.pelangganService = pelangganService;
+        this.pengembalianService = pengembalianService;
     }
 
     @GetMapping
@@ -81,7 +85,7 @@ public class PenyewaanController {
         model.addAttribute("daftarBarang", barangService.cari("", ""));
         model.addAttribute("daftarKategori", BarangService.KATEGORI);
         model.addAttribute("daftarPelanggan", pelangganService.cari(""));
-        model.addAttribute("hariIni", LocalDate.now());
+        model.addAttribute("tanggalPalingAwal", PesanForm.tanggalPalingAwal());
         return "staff/penyewaan-form";
     }
 
@@ -97,6 +101,8 @@ public class PenyewaanController {
         model.addAttribute("p", penyewaan.get());
         model.addAttribute("belumKeluar", penyewaanService.belumKeluar(penyewaan.get()));
         model.addAttribute("menungguOngkir", penyewaanService.menungguOngkir(penyewaan.get()));
+        model.addAttribute("pengembalian", pengembalianService.dariPesanan(penyewaan.get()).orElse(null));
+        model.addAttribute("perkiraan", pengembalianService.perkiraanDenda(penyewaan.get()));
         return "staff/penyewaan-detail";
     }
 

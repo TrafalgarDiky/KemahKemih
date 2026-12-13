@@ -18,6 +18,10 @@
         <a class="akun" th:if="${roleLogin == 'PELANGGAN'}" th:href="@{/pelanggan/profil}" title="Profil" aria-label="Buka profil">
             <span th:replace="~{:: avatar}"></span></a>
 
+        <!-- th:replace dijalankan sebelum th:unless, jadi syaratnya ditaruh di th:block pembungkus -->
+        <th:block th:unless="${roleLogin == 'PELANGGAN'}">
+            <details th:replace="~{fragments/notifikasi :: lonceng}"></details>
+        </th:block>
         <!-- pemilik dan karyawan: details/summary adalah buka-tutup bawaan HTML.
              setelah upload, menunya dibuka lagi supaya pesannya terlihat -->
         <details class="akun" id="menuAkun" th:unless="${roleLogin == 'PELANGGAN'}" th:open="${pesanFoto != null}">

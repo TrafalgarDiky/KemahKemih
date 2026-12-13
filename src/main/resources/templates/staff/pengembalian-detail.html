@@ -58,19 +58,39 @@
                         <strong th:text="'Rp ' + ${#numbers.formatInteger(k.totalDenda, 1, 'POINT')}">Rp 0</strong>
                     </div>
 
-                    <p class="redup kecil" th:if="${k.statusBayarDenda == 'Lunas'}" th:text="'Sudah dibayar lewat ' + ${k.metodeBayarDenda} + '.'">Sudah dibayar lewat Cash.</p>
+                    <p class="redup kecil" th:if="${tahap == 'lunas'}" th:text="'Sudah dibayar lewat ' + ${k.metodeBayarDenda} + '.'">Sudah dibayar lewat Cash.</p>
+                    <a th:if="${tahap == 'lunas' and k.buktiBayarDenda != null}" th:href="@{/staff/pengembalian/{id}/bukti(id=${k.idPengembalian})}" target="_blank">Lihat bukti pembayaran</a>
 
-                    <form th:if="${k.statusBayarDenda == 'Belum Bayar'}" th:action="@{/staff/pengembalian/{id}/bayar-denda(id=${k.idPengembalian})}" method="post"
+                    <!-- 1. belum dibayar. metodenya langsung tersimpan begitu diganti (panel.js) -->
+                    <th:block th:if="${tahap == 'bayar' or tahap == 'toko'}">
+                        <form th:action="@{/staff/pengembalian/{id}/metode(id=${k.idPengembalian})}" method="post">
+                            <label for="metode">Metode bayar</label>
+                            <select id="metode" name="metode" data-kirim-otomatis autocomplete="off">
+                                <option th:each="m : ${#strings.arraySplit('Cash,Transfer,QRIS', ',')}" th:value="${m}" th:text="${m}" th:selected="${m == k.metodeBayarDenda}">Cash</option>
+                            </select>
+                        </form>
+                        <p class="redup kecil" th:if="${tahap == 'toko'}">Pelanggan membayar tunai di toko.</p>
+                        <p class="redup kecil" th:if="${tahap == 'bayar' and punyaAkun}">Tagihannya sudah tampil di akun pelanggan. Tunggu bukti bayarnya, atau tandai lunas kalau uangnya sudah kamu terima.</p>
+                        <p class="redup kecil" th:if="${tahap == 'bayar' and !punyaAkun}">Pelanggan ini belum punya akun, jadi tidak bisa mengirim bukti. Tandai lunas setelah uangnya masuk.</p>
+                    </th:block>
+
+                    <!-- 2. pelanggan sudah mengirim bukti -->
+                    <th:block th:if="${tahap == 'dicek'}">
+                        <p class="redup kecil" th:text="'Dibayar lewat ' + ${k.metodeBayarDenda} + '. Cocokkan bukti dengan uang yang masuk, lalu terima atau tolak.'">Cocokkan bukti.</p>
+                        <a class="bukti" th:href="@{/staff/pengembalian/{id}/bukti(id=${k.idPengembalian})}" target="_blank">
+                            <img th:src="@{/staff/pengembalian/{id}/bukti(id=${k.idPengembalian})}" alt="Bukti pembayaran denda, klik untuk memperbesar"></a>
+                    </th:block>
+
+                    <form th:if="${tahap == 'bayar' or tahap == 'toko' or tahap == 'dicek'}" th:action="@{/staff/pengembalian/{id}/bayar-denda(id=${k.idPengembalian})}" method="post"
                           th:attr="data-konfirmasi=${'Denda ' + k.idPengembalian + ' sudah diterima?'}">
-                        <label for="metode">Metode bayar</label>
-                        <select id="metode" name="metode">
-                            <option value="Cash">Cash</option>
-                            <option value="Transfer">Transfer</option>
-                            <option value="QRIS">QRIS</option>
-                        </select>
-                        <button class="btn btn-utama" type="submit"><i class="ph ph-check"></i>Tandai denda lunas</button>
+                        <button class="btn btn-utama" type="submit"><i class="ph ph-check"></i><span th:text="${tahap == 'dicek'} ? 'Terima pembayaran' : 'Tandai denda lunas'">Tandai denda lunas</span></button>
+                    </form>
+                    <form th:if="${tahap == 'dicek'}" th:action="@{/staff/pengembalian/{id}/tolak-bukti(id=${k.idPengembalian})}" method="post"
+                          data-konfirmasi="Tolak bukti pembayaran ini? Pelanggan harus mengirim ulang.">
+                        <button class="btn btn-bahaya" type="submit">Tolak bukti</button>
                     </form>
 
+                    <a class="btn" th:if="${bisaDiubah}" th:href="@{/staff/pengembalian/{id}/ubah(id=${k.idPengembalian})}"><i class="ph ph-pencil-simple"></i>Ubah denda</a>
                     <a class="btn" th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
                 </section>
 

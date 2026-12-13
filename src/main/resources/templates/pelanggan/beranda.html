@@ -108,11 +108,12 @@
 
             <div class="barang-grid">
                 <th:block th:each="b : ${barangPopuler}">
-                    <article th:replace="~{fragments/kartu-barang :: kartu(${b}, false)}"></article>
+                    <article th:replace="~{fragments/kartu-barang :: kartu(${b})}"></article>
                 </th:block>
             </div>
         </section>
     </main>
 </div>
+<th:block th:replace="~{fragments/popup-barang :: popup}"></th:block>
 </body>
 </html>

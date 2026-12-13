@@ -54,12 +54,12 @@
                     <div class="formulir-dua">
                         <div>
                             <label for="tglSewa">Tanggal sewa</label>
-                            <input id="tglSewa" type="date" th:field="*{tglSewa}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <input id="tglSewa" type="date" th:field="*{tglSewa}" th:errorclass="tidak-valid" th:min="${tanggalPalingAwal}">
                             <p class="salah" th:if="${#fields.hasErrors('tglSewa')}" th:errors="*{tglSewa}"></p>
                         </div>
                         <div>
                             <label for="tglKembali">Tanggal kembali</label>
-                            <input id="tglKembali" type="date" th:field="*{tglKembali}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <input id="tglKembali" type="date" th:field="*{tglKembali}" th:errorclass="tidak-valid" th:min="${tanggalPalingAwal}">
                             <p class="salah" th:if="${#fields.hasErrors('tglKembali')}" th:errors="*{tglKembali}"></p>
                         </div>
                     </div>
