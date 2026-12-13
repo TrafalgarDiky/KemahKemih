@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Penyewaan')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('penyewaan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Penyewaan')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Daftar pesanan</h2>
+                    <p class="redup kecil" th:text="${#lists.size(daftarPenyewaan)} + ' pesanan, terbaru di atas'">5 pesanan</p>
+                </div>
+                <div class="aksi-cepat">
+                    <form class="cari" th:action="@{/staff/penyewaan}" method="get" role="search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="search" name="cari" th:value="${cari}" placeholder="ID atau nama pelanggan…" aria-label="Cari pesanan">
+                        <input type="hidden" name="status" th:value="${status}" th:if="${status != ''}">
+                    </form>
+                    <a class="btn btn-utama" th:href="@{/staff/penyewaan/tambah}"><i class="ph ph-plus"></i>Buat pesanan</a>
+                </div>
+            </div>
+
+            <nav class="saring" aria-label="Saring status">
+                <a class="btn btn-kecil" th:classappend="${status == ''} ? 'terpilih'" th:href="@{/staff/penyewaan(cari=${cari})}">Semua</a>
+                <a class="btn btn-kecil" th:each="s : ${daftarStatus}" th:classappend="${s == status} ? 'terpilih'"
+                   th:href="@{/staff/penyewaan(cari=${cari},status=${s})}" th:text="${s}">Dipesan</a>
+            </nav>
+
+            <p class="kosong" th:if="${#lists.isEmpty(daftarPenyewaan)}">
+                <th:block th:text="${cari == '' and status == ''} ? 'Belum ada pesanan.' : 'Tidak ada pesanan yang cocok.'"></th:block>
+                <a th:if="${cari != '' or status != ''}" th:href="@{/staff/penyewaan}">Tampilkan semua</a></p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(daftarPenyewaan)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Pelanggan</th><th>Tanggal sewa</th><th>Total</th><th>Bayar</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${daftarPenyewaan}">
+                        <td class="tebal" th:text="${p.idPenyewaan}">SW014</td>
+                        <td>
+                            <span class="baris" th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</span>
+                            <span class="baris redup mini" th:text="${p.sumberPesanan} + ' · ' + ${p.caraTerima}">Online · Diantar</span>
+                        </td>
+                        <td>
+                            <span class="baris" th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">18–20 Des 2026</span>
+                            <span class="baris redup mini" th:text="${p.lamaSewa} + ' hari'">3 hari</span>
+                        </td>
+                        <td class="tebal" th:text="${p.totalBiaya == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 210.000</td>
+                        <td><span th:replace="~{fragments/chip :: status(${p.statusBayar})}"></span></td>
+                        <td><span th:replace="~{fragments/chip :: status(${p.status})}"></span></td>
+                        <td class="kanan"><a class="btn btn-kecil" th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}">Buka</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

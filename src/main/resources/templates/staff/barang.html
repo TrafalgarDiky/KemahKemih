@@ -7,10 +7,7 @@
 
     <main class="isi">
         <header th:replace="~{fragments/topbar :: topbar('Barang')}"></header>
-
-        <!-- pesan setelah tambah / ubah / hapus (dikirim lewat flash attribute, tampil sekali saja) -->
-        <p class="pesan sukses" role="status" th:if="${pesanSukses}"><i class="ph ph-check-circle"></i><span th:text="${pesanSukses}">Tersimpan</span></p>
-        <p class="pesan gagal" role="alert" th:if="${pesanError}"><i class="ph ph-warning-circle"></i><span th:text="${pesanError}">Gagal</span></p>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
 
         <section class="kaca panel">
             <div class="panel-judul">

@@ -25,12 +25,10 @@ public class StaffController {
     // dipakai pemilik dan karyawan, bagian yang berbeda diatur dengan th:if di template
     @GetMapping("/dashboard")
     public String dashboard(Model model, HttpServletRequest request) {
-        int unitDisewa = dashboardService.hitungUnitDisewa();
-
         model.addAttribute("pesananOnline", dashboardService.hitungPesananBaru("Online"));
         model.addAttribute("pesananToko", dashboardService.hitungPesananBaru("Toko"));
-        model.addAttribute("unitDisewa", unitDisewa);
-        model.addAttribute("totalUnit", unitDisewa + dashboardService.hitungUnitDiToko());
+        model.addAttribute("unitDisewa", dashboardService.hitungUnitDisewa());
+        model.addAttribute("totalUnit", dashboardService.hitungTotalUnit());
         model.addAttribute("jatuhTempo", dashboardService.jatuhTempoHariIni());
         model.addAttribute("pesananTerbaru", dashboardService.pesananTerbaru());
         model.addAttribute("komplainAktif", dashboardService.komplainAktif());

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Buat Pesanan')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('penyewaan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Buat pesanan di toko')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <form class="dua-sisi formulir-pesanan" id="formPesanan" th:action="@{/staff/penyewaan/tambah}" th:object="${form}" method="post" novalidate>
+            <!-- ===== PILIH BARANG ===== -->
+            <section class="kaca panel panel-lebar">
+                <h2>Pilih barang</h2>
+                <p class="redup kecil">Isi jumlah pada barang yang disewa, kosongkan yang lain.</p>
+
+                <ul class="daftar pilih-barang">
+                    <!-- nama input jumlah[B001] otomatis masuk ke Map jumlah di PenyewaanForm -->
+                    <li th:each="b : ${daftarBarang}" th:with="kolom=${'jumlah[' + b.idBarang + ']'}">
+                        <div class="sel-barang">
+                            <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
+                            <div>
+                                <p class="tebal" th:text="${b.namaBarang}">Tenda Dome 4 Orang</p>
+                                <p class="redup kecil" th:text="'Rp ' + ${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')} + '/hari · ' + ${b.stok == 0 ? 'stok habis' : 'stok ' + b.stok}">Rp 35.000/hari · stok 8</p>
+                                <p class="salah" th:if="${#fields.hasErrors(kolom)}">Harus berupa angka bulat</p>
+                            </div>
+                        </div>
+                        <input class="kotak-jumlah" type="number" min="0" inputmode="numeric" placeholder="0"
+                               th:name="${kolom}" th:value="${form.jumlah[b.idBarang]}" th:max="${b.stok}" th:disabled="${b.stok == 0}"
+                               th:attr="data-harga=${b.hargaSewaPerHari},aria-label=${'Jumlah ' + b.namaBarang}">
+                    </li>
+                </ul>
+            </section>
+
+            <!-- ===== DATA PESANAN ===== -->
+            <div class="kolom-samping">
+                <section class="kaca panel formulir formulir-sempit">
+                    <div>
+                        <label for="noKtp">Pelanggan</label>
+                        <select id="noKtp" th:field="*{noKtp}" th:errorclass="tidak-valid">
+                            <option value="">Pilih pelanggan</option>
+                            <option th:each="k : ${daftarPelanggan}" th:value="${k.noKtp}" th:text="${k.namaPelanggan} + ' · ' + ${k.noHp}">Andi</option>
+                        </select>
+                        <p class="salah" th:if="${#fields.hasErrors('noKtp')}" th:errors="*{noKtp}"></p>
+                        <p class="kecil bantuan">Belum terdaftar? <a th:href="@{/staff/pelanggan/tambah}">Tambah pelanggan</a></p>
+                    </div>
+
+                    <div class="formulir-dua">
+                        <div>
+                            <label for="tglSewa">Tanggal sewa</label>
+                            <input id="tglSewa" type="date" th:field="*{tglSewa}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <p class="salah" th:if="${#fields.hasErrors('tglSewa')}" th:errors="*{tglSewa}"></p>
+                        </div>
+                        <div>
+                            <label for="tglKembali">Tanggal kembali</label>
+                            <input id="tglKembali" type="date" th:field="*{tglKembali}" th:errorclass="tidak-valid" th:min="${hariIni}">
+                            <p class="salah" th:if="${#fields.hasErrors('tglKembali')}" th:errors="*{tglKembali}"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="caraTerima">Cara terima</label>
+                        <select id="caraTerima" th:field="*{caraTerima}" th:errorclass="tidak-valid">
+                            <option value="Ambil di Toko">Ambil di toko</option>
+                            <option value="Diantar">Diantar</option>
+                        </select>
+                        <p class="salah" th:if="${#fields.hasErrors('caraTerima')}" th:errors="*{caraTerima}"></p>
+                    </div>
+
+                    <!-- disembunyikan penyewaan.js kalau barang diambil di toko -->
+                    <div class="formulir-grup" id="bagianAntar">
+                        <div>
+                            <label for="alamatAntar">Alamat antar</label>
+                            <input id="alamatAntar" th:field="*{alamatAntar}" th:errorclass="tidak-valid" maxlength="255" placeholder="Basecamp Cibodas">
+                            <p class="salah" th:if="${#fields.hasErrors('alamatAntar')}" th:errors="*{alamatAntar}"></p>
+                        </div>
+                        <div>
+                            <label for="ongkir">Ongkir (Rp)</label>
+                            <input id="ongkir" type="number" min="0" step="1000" th:field="*{ongkir}" th:errorclass="tidak-valid" placeholder="0">
+                            <p class="salah" th:if="${#fields.hasErrors('ongkir')}" th:errors="*{ongkir}"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="metodeBayar">Metode bayar</label>
+                        <select id="metodeBayar" th:field="*{metodeBayar}" th:errorclass="tidak-valid">
+                            <option value="Cash">Cash</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="QRIS">QRIS</option>
+                        </select>
+                        <p class="salah" th:if="${#fields.hasErrors('metodeBayar')}" th:errors="*{metodeBayar}"></p>
+                    </div>
+
+                    <label class="centang"><input type="checkbox" th:field="*{sudahBayar}">Sudah dibayar lunas</label>
+
+                    <!-- perkiraan dari penyewaan.js; angka resminya tetap dihitung ulang di server -->
+                    <div class="total-pesanan" aria-live="polite">
+                        <p class="redup kecil" id="rincianTotal">Belum ada barang dipilih</p>
+                        <strong id="totalPesanan">Rp 0</strong>
+                    </div>
+
+                    <div class="aksi-cepat">
+                        <button class="btn btn-utama" type="submit">Buat pesanan</button>
+                        <a class="btn" th:href="@{/staff/penyewaan}">Batal</a>
+                    </div>
+                </section>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/penyewaan.js}"></script>
+</body>
+</html>

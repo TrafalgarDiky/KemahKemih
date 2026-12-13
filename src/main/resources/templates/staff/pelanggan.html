@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Pelanggan')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pelanggan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Pelanggan')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Daftar pelanggan</h2>
+                    <p class="redup kecil" th:text="${#lists.size(daftarPelanggan)} + ' pelanggan'">4 pelanggan</p>
+                </div>
+                <div class="aksi-cepat">
+                    <form class="cari" th:action="@{/staff/pelanggan}" method="get" role="search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="search" name="cari" th:value="${cari}" placeholder="Nama, No. KTP, No. HP…" aria-label="Cari pelanggan">
+                    </form>
+                    <a class="btn btn-utama" th:href="@{/staff/pelanggan/tambah}"><i class="ph ph-plus"></i>Tambah pelanggan</a>
+                </div>
+            </div>
+
+            <p class="kosong" th:if="${#lists.isEmpty(daftarPelanggan)}">Tidak ada pelanggan yang cocok.
+                <a th:if="${cari != ''}" th:href="@{/staff/pelanggan}">Tampilkan semua</a></p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(daftarPelanggan)}">
+                <table>
+                    <thead>
+                    <tr><th>Pelanggan</th><th>No. KTP</th><th>Kontak</th><th>Akun</th><th>Penyewaan</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${daftarPelanggan}">
+                        <td>
+                            <span class="baris tebal" th:text="${p.namaPelanggan}">Andi Bersari</span>
+                            <span class="baris redup mini" th:text="${#strings.abbreviate(p.alamat, 45)}">Jl. Ciledug Raya No. 10</span>
+                        </td>
+                        <td th:text="${p.noKtp}">3171010101010001</td>
+                        <td>
+                            <span class="baris" th:text="${p.noHp}">081298765401</span>
+                            <span class="baris redup mini" th:unless="${#strings.isEmpty(p.email)}" th:text="${p.email}">andi@email.com</span>
+                        </td>
+                        <!-- usernameAkun dan jumlahSewa berupa Map, kuncinya No. KTP -->
+                        <td>
+                            <span class="chip hijau" th:if="${usernameAkun[p.noKtp] != null}" th:text="${usernameAkun[p.noKtp]}">andi</span>
+                            <span class="chip abu" th:if="${usernameAkun[p.noKtp] == null}">Belum punya</span>
+                        </td>
+                        <td th:text="${jumlahSewa[p.noKtp] == null} ? 'Belum pernah' : ${jumlahSewa[p.noKtp]} + ' kali'">3 kali</td>
+                        <td>
+                            <div class="aksi-baris">
+                                <a class="btn btn-kecil" th:href="@{/staff/pelanggan/{k}/ubah(k=${p.noKtp})}"><i class="ph ph-pencil-simple"></i>Ubah</a>
+                                <form th:action="@{/staff/pelanggan/{k}/hapus(k=${p.noKtp})}" method="post"
+                                      th:attr="data-konfirmasi=${'Hapus data ' + p.namaPelanggan + '? Data yang dihapus tidak bisa dikembalikan.'}">
+                                    <button type="submit" class="btn btn-kecil btn-bahaya" th:attr="aria-label=${'Hapus ' + p.namaPelanggan}"><i class="ph ph-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

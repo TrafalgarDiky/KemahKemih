@@ -57,15 +57,22 @@ public class DashboardService {
 
     // jumlah unit alat yang sedang dibawa pelanggan
     public int hitungUnitDisewa() {
-        return penyewaanRepository.findByStatus("Disewa").stream()
+        return hitungUnit("Disewa");
+    }
+
+    private int hitungUnit(String status) {
+        return penyewaanRepository.findByStatus(status).stream()
                 .flatMap(p -> p.getDetails().stream())
                 .mapToInt(DetailPenyewaan::getJumlah)
                 .sum();
     }
 
-    // jumlah unit yang masih ada di toko
-    public int hitungUnitDiToko() {
-        return barangRepository.findAll().stream().mapToInt(Barang::getStok).sum();
+    // semua unit milik toko = stok + unit yang sedang dipesan, diantar, atau disewa
+    // (stok sudah berkurang sejak pesanan dibuat)
+    public int hitungTotalUnit() {
+        int stok = barangRepository.findAll().stream().mapToInt(Barang::getStok).sum();
+        return stok + hitungUnit("Menunggu Pembayaran") + hitungUnit("Dipesan")
+                + hitungUnit("Diantar") + hitungUnit("Disewa");
     }
 
     // penyewaan yang harus dikembalikan hari ini

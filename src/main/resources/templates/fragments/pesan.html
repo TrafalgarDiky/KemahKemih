@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pesan setelah tambah / ubah / hapus (dikirim lewat flash attribute, tampil sekali saja).
+     Cara pakai: <th:block th:replace="~{fragments/pesan :: pesan}"></th:block> -->
+<th:block th:fragment="pesan">
+    <p class="pesan sukses" role="status" th:if="${pesanSukses}"><i class="ph ph-check-circle"></i><span th:text="${pesanSukses}">Tersimpan</span></p>
+    <p class="pesan gagal" role="alert" th:if="${pesanError}"><i class="ph ph-warning-circle"></i><span th:text="${pesanError}">Gagal</span></p>
+</th:block>
+</body>
+</html>

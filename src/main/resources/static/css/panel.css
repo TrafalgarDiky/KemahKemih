@@ -182,11 +182,48 @@ td .baris + .baris{margin-top:3px}
 .formulir option{background:#1B1E45;color:#fff}
 .formulir input:focus,.formulir select:focus,.formulir textarea:focus{outline:none;border-color:var(--aksen)}
 .formulir .tidak-valid{border-color:#FF9A91}
+.formulir input[readonly]{background:transparent;color:var(--redup);cursor:not-allowed}
+.formulir .bantuan{margin-top:6px}
 .formulir .salah{margin-top:6px;font-size:13px;color:#FFD2CD}
 .formulir .salah:empty{display:none}
 .formulir-foto input[type=file]{margin-top:12px;padding:9px 12px;font-size:13px}
 .formulir-foto input[type=file]::file-selector-button{margin-right:10px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-weight:600;cursor:pointer}
 .formulir-foto .mini{margin-top:8px}
+
+/* ===== TRANSAKSI PENYEWAAN ===== */
+[hidden]{display:none!important}
+.formulir-sempit{flex-direction:column;flex-wrap:nowrap;gap:18px}
+.formulir-sempit .formulir-dua{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.formulir-grup{display:flex;flex-direction:column;gap:18px}
+.formulir-pesanan .kolom-samping{flex-basis:320px}
+.pilih-barang{margin-top:10px}
+.pilih-barang .salah{color:#FFD2CD}
+.kotak-jumlah,.form-ongkir input{min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.06);color:#fff;color-scheme:dark;font-family:inherit;font-size:15px}
+.kotak-jumlah{width:84px;flex-shrink:0;text-align:center}
+.kotak-jumlah:focus,.form-ongkir input:focus{outline:none;border-color:var(--aksen)}
+.kotak-jumlah:disabled{opacity:.4;cursor:not-allowed}
+.formulir .centang{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer}
+.formulir .centang input{width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--aksen)}
+.total-pesanan{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05)}
+.total-pesanan strong{display:block;margin-top:4px;font-size:24px;font-weight:600}
+.deret-chip{display:flex;gap:8px;flex-wrap:wrap}
+tfoot td{border-top:1px solid var(--garis)}
+th.kanan{text-align:right}
+.info-grid .kecil + .tebal + .kecil{margin-top:2px;line-height:1.5}
+.proses{display:flex;flex-direction:column;gap:14px;padding-bottom:22px}
+.proses h2{font-size:16px}
+.proses p{line-height:1.5}
+.proses form{margin:0}
+.proses form p{margin-bottom:14px}
+.proses .btn{width:100%}
+.proses .bukti img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.05)}
+.form-ongkir label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
+.form-ongkir div{display:flex;gap:8px}
+.form-ongkir input{flex:1;min-width:0}
+.form-ongkir .btn{width:auto}
+.rincian{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:10px 0 12px;font-size:14px}
+.rincian dt{color:var(--redup)}
+.rincian dd{margin:0;overflow-wrap:anywhere}
 
 /* ===== HALAMAN AKSES DITOLAK ===== */
 .tengah{min-height:100vh;display:grid;place-items:center;padding:24px}

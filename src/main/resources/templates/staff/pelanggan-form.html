@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!-- dipakai untuk tambah DAN ubah. Kalau ada ${pelanggan}, berarti sedang mengubah -->
+<head th:replace="~{fragments/kepala :: kepala(${pelanggan == null ? 'Tambah Pelanggan' : 'Ubah Pelanggan'})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pelanggan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${pelanggan == null ? 'Tambah pelanggan' : 'Ubah pelanggan'})}"></header>
+
+        <form class="kaca panel formulir" th:object="${form}" method="post" novalidate
+              th:action="${pelanggan == null} ? @{/staff/pelanggan/tambah} : @{/staff/pelanggan/{k}/ubah(k=${pelanggan.noKtp})}">
+            <div class="formulir-isi">
+                <div>
+                    <label for="noKtp">No. KTP</label>
+                    <!-- No. KTP adalah primary key, jadi hanya bisa diisi saat menambah -->
+                    <input id="noKtp" th:field="*{noKtp}" th:errorclass="tidak-valid" th:readonly="${pelanggan != null}"
+                           inputmode="numeric" maxlength="16" placeholder="16 digit angka">
+                    <p class="redup mini bantuan" th:if="${pelanggan != null}">No. KTP tidak bisa diubah.</p>
+                    <p class="salah" th:if="${#fields.hasErrors('noKtp')}" th:errors="*{noKtp}"></p>
+                </div>
+
+                <div>
+                    <label for="namaPelanggan">Nama lengkap</label>
+                    <input id="namaPelanggan" th:field="*{namaPelanggan}" th:errorclass="tidak-valid" maxlength="100" placeholder="Sesuai KTP">
+                    <p class="salah" th:if="${#fields.hasErrors('namaPelanggan')}" th:errors="*{namaPelanggan}"></p>
+                </div>
+
+                <div class="formulir-dua">
+                    <div>
+                        <label for="noHp">No. HP</label>
+                        <input id="noHp" type="tel" th:field="*{noHp}" th:errorclass="tidak-valid" maxlength="13" placeholder="08xxxxxxxxxx">
+                        <p class="salah" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
+                    </div>
+                    <div>
+                        <label for="email">Email <span class="redup">(opsional)</span></label>
+                        <input id="email" type="email" th:field="*{email}" th:errorclass="tidak-valid" maxlength="100">
+                        <p class="salah" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="alamat">Alamat</label>
+                    <textarea id="alamat" rows="3" th:field="*{alamat}" th:errorclass="tidak-valid" maxlength="255"></textarea>
+                    <p class="salah" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></p>
+                </div>
+
+                <div class="aksi-cepat">
+                    <button class="btn btn-utama" type="submit" th:text="${pelanggan == null} ? 'Tambah pelanggan' : 'Simpan perubahan'">Simpan</button>
+                    <a class="btn" th:href="@{/staff/pelanggan}">Batal</a>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

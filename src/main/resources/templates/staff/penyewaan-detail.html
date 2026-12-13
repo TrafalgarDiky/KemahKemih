@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Pesanan ' + p.idPenyewaan})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('penyewaan')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Pesanan ' + p.idPenyewaan})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi">
+            <section class="kaca panel-lebar pesanan-aktif">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="'Dipesan ' + ${#temporals.format(p.tglPesan, 'dd/MM/yyyy HH:mm')} + ' · ' + ${p.sumberPesanan}">Dipesan 13/12/2026 · Toko</p>
+                        <h2 th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</h2>
+                        <p class="redup" th:text="'Sewa ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)} + ' · ' + ${p.lamaSewa} + ' hari'">Sewa 18–20 Des 2026 · 3 hari</p>
+                    </div>
+                    <div class="deret-chip">
+                        <span th:replace="~{fragments/chip :: status(${p.statusBayar})}"></span>
+                        <span th:replace="~{fragments/chip :: status(${p.status})}"></span>
+                    </div>
+                </div>
+
+                <div class="tabel-bungkus">
+                    <table>
+                        <thead><tr><th>Barang</th><th>Harga / hari</th><th>Jumlah</th><th class="kanan">Subtotal</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${p.details}">
+                            <td class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</td>
+                            <td th:text="'Rp ' + ${#numbers.formatInteger(d.hargaPerHari, 1, 'POINT')}">Rp 35.000</td>
+                            <td th:text="${d.jumlah}">1</td>
+                            <td class="kanan" th:text="${d.subtotal == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}">Rp 105.000</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr th:if="${p.ongkir > 0}"><td colspan="3">Ongkir</td><td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(p.ongkir, 1, 'POINT')}">Rp 25.000</td></tr>
+                        <tr class="tebal"><td colspan="3">Total</td><td class="kanan" th:text="${p.totalBiaya == null} ? '-' : 'Rp ' + ${#numbers.formatInteger(p.totalBiaya, 1, 'POINT')}">Rp 130.000</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="info-grid">
+                    <div>
+                        <p class="redup kecil">Cara terima</p>
+                        <p class="tebal" th:text="${p.caraTerima}">Diantar</p>
+                        <p class="kecil" th:if="${p.alamatAntar != null}" th:text="${p.alamatAntar}">Basecamp Cibodas</p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Pembayaran</p>
+                        <p class="tebal" th:text="${p.metodeBayar ?: 'Belum dipilih'}">QRIS</p>
+                        <p class="kecil" th:if="${p.tglBayar != null}" th:text="'Lunas ' + ${#temporals.format(p.tglBayar, 'dd/MM/yyyy HH:mm')}">Lunas 13/12/2026</p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Diproses oleh</p>
+                        <p class="tebal" th:text="${p.staff != null ? p.staff.namaStaff : 'Belum diproses'}">Suep</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="kolom-samping">
+                <!-- ===== LANGKAH BERIKUTNYA: tombol yang muncul mengikuti status ===== -->
+                <section class="kaca panel proses" th:with="lunas=${p.statusBayar == 'Lunas'}, cekBukti=${p.statusBayar == 'Menunggu Verifikasi'}">
+                    <h2>Langkah berikutnya</h2>
+
+                    <!-- 1. pembayaran -->
+                    <th:block th:if="${belumKeluar and !lunas}">
+                        <th:block th:if="${cekBukti}">
+                            <p class="redup kecil">Cocokkan bukti dengan uang yang masuk, lalu terima atau tolak.</p>
+                            <a class="bukti" th:if="${p.buktiBayar != null}" th:href="@{/uploads/{f}(f=${p.buktiBayar})}" target="_blank">
+                                <img th:src="@{/uploads/{f}(f=${p.buktiBayar})}" alt="Bukti pembayaran, klik untuk memperbesar"></a>
+                        </th:block>
+                        <p class="redup kecil" th:unless="${cekBukti}">Tandai lunas setelah uang diterima.</p>
+
+                        <form th:action="@{/staff/penyewaan/{id}/terima-bayar(id=${p.idPenyewaan})}" method="post"
+                              th:attr="data-konfirmasi=${'Pembayaran ' + p.idPenyewaan + ' sudah diterima?'}">
+                            <button class="btn btn-utama" type="submit"><i class="ph ph-check"></i><span th:text="${cekBukti} ? 'Terima pembayaran' : 'Tandai lunas'">Tandai lunas</span></button>
+                        </form>
+                        <form th:if="${cekBukti}" th:action="@{/staff/penyewaan/{id}/tolak-bukti(id=${p.idPenyewaan})}" method="post"
+                              data-konfirmasi="Tolak bukti pembayaran ini? Pelanggan harus mengirim ulang.">
+                            <button class="btn btn-bahaya" type="submit">Tolak bukti</button>
+                        </form>
+
+                        <form class="form-ongkir" th:if="${p.caraTerima == 'Diantar' and !cekBukti}" th:action="@{/staff/penyewaan/{id}/ongkir(id=${p.idPenyewaan})}" method="post">
+                            <label for="ongkir">Ongkir (Rp)</label>
+                            <div><input id="ongkir" name="ongkir" type="number" min="0" step="1000" th:value="${p.ongkir}"><button class="btn" type="submit">Simpan</button></div>
+                        </form>
+                    </th:block>
+
+                    <!-- 2. barang keluar -->
+                    <form th:if="${lunas and p.status == 'Dipesan' and p.caraTerima == 'Diantar'}" th:action="@{/staff/penyewaan/{id}/kirim(id=${p.idPenyewaan})}" method="post">
+                        <p class="redup kecil">Barang sudah siap dan berangkat ke alamat pelanggan.</p>
+                        <button class="btn btn-utama" type="submit"><i class="ph ph-truck"></i>Kirim barang</button>
+                    </form>
+                    <form th:if="${lunas and (p.status == 'Diantar' or (p.status == 'Dipesan' and p.caraTerima == 'Ambil di Toko'))}" th:action="@{/staff/penyewaan/{id}/serahkan(id=${p.idPenyewaan})}" method="post">
+                        <p class="redup kecil">Klik setelah barang diterima pelanggan.</p>
+                        <button class="btn btn-utama" type="submit"><i class="ph ph-tent"></i>Barang sudah diterima</button>
+                    </form>
+
+                    <!-- 3. barang di pelanggan / pesanan berakhir -->
+                    <th:block th:if="${p.status == 'Disewa'}">
+                        <p class="redup kecil">Barang sedang dipakai pelanggan. Catat pengembalian saat barang kembali ke toko.</p>
+                        <a class="btn btn-utama" th:href="@{/staff/pengembalian/tambah(idPenyewaan=${p.idPenyewaan})}"><i class="ph ph-hand-coins"></i>Catat pengembalian</a>
+                    </th:block>
+                    <p class="redup kecil" th:if="${p.status == 'Selesai'}">Pesanan sudah selesai.</p>
+                    <p class="redup kecil" th:if="${p.status == 'Dibatalkan'}"
+                       th:text="${lunas} ? 'Pesanan dibatalkan setelah dibayar. Pastikan uang pelanggan sudah dikembalikan.' : 'Pesanan dibatalkan.'">Pesanan dibatalkan.</p>
+
+                    <!-- batalkan -->
+                    <form th:if="${belumKeluar}" th:action="@{/staff/penyewaan/{id}/batalkan(id=${p.idPenyewaan})}" method="post"
+                          th:attr="data-konfirmasi=${'Batalkan pesanan ' + p.idPenyewaan + '? Stok barang akan dikembalikan.'}">
+                        <button class="btn btn-bahaya" type="submit">Batalkan pesanan</button>
+                    </form>
+                </section>
+
+                <section class="kaca panel">
+                    <div class="panel-kecil"><i class="ph ph-user"></i><h2>Pelanggan</h2><a th:href="@{/staff/pelanggan/{k}/ubah(k=${p.pelanggan.noKtp})}">Ubah data</a></div>
+                    <dl class="rincian">
+                        <dt>No. KTP</dt><dd th:text="${p.pelanggan.noKtp}">3171010101010001</dd>
+                        <dt>No. HP</dt><dd th:text="${p.pelanggan.noHp}">081298765401</dd>
+                        <dt>Alamat</dt><dd th:text="${p.pelanggan.alamat}">Jl. Ciledug Raya No. 10</dd>
+                    </dl>
+                </section>
+
+                <a th:href="@{/staff/penyewaan}">← Kembali ke daftar</a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
