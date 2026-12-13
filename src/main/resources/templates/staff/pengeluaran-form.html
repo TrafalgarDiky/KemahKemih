@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!-- dipakai untuk tambah DAN ubah. Kalau ada ${pengeluaran}, berarti sedang mengubah -->
+<head th:replace="~{fragments/kepala :: kepala(${pengeluaran == null ? 'Catat Pengeluaran' : 'Ubah Pengeluaran'})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pengeluaran')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${pengeluaran == null ? 'Catat pengeluaran' : 'Ubah ' + pengeluaran.idPengeluaran})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <form class="kaca formulir" th:object="${form}" method="post" novalidate
+              th:action="${pengeluaran == null} ? @{/staff/pengeluaran/tambah} : @{/staff/pengeluaran/{id}/ubah(id=${pengeluaran.idPengeluaran})}">
+            <div class="formulir-isi">
+                <div class="formulir-dua">
+                    <div>
+                        <label for="tglPengeluaran">Tanggal</label>
+                        <input id="tglPengeluaran" type="date" th:field="*{tglPengeluaran}" th:errorclass="tidak-valid" th:max="${hariIni}">
+                        <p class="salah" th:if="${#fields.hasErrors('tglPengeluaran')}" th:errors="*{tglPengeluaran}"></p>
+                    </div>
+                    <div>
+                        <label for="jumlah">Jumlah (Rp)</label>
+                        <input id="jumlah" type="number" min="1" inputmode="numeric" th:field="*{jumlah}" th:errorclass="tidak-valid" placeholder="50000">
+                        <p class="salah" th:if="${#fields.hasErrors('jumlah')}" th:errors="*{jumlah}"></p>
+                    </div>
+                </div>
+                <div>
+                    <label for="jenisPengeluaran">Jenis</label>
+                    <select id="jenisPengeluaran" th:field="*{jenisPengeluaran}" th:errorclass="tidak-valid">
+                        <option value="">Pilih jenis</option>
+                        <option th:each="j : ${daftarJenis}" th:value="${j}" th:text="${j}">Perawatan</option>
+                    </select>
+                    <p class="salah" th:if="${#fields.hasErrors('jenisPengeluaran')}" th:errors="*{jenisPengeluaran}"></p>
+                </div>
+                <div>
+                    <label for="keterangan">Keterangan</label>
+                    <input id="keterangan" th:field="*{keterangan}" th:errorclass="tidak-valid" maxlength="255" placeholder="Cuci 4 tenda di laundry">
+                    <p class="salah" th:if="${#fields.hasErrors('keterangan')}" th:errors="*{keterangan}"></p>
+                </div>
+                <div class="aksi-cepat">
+                    <button class="btn btn-utama" type="submit" th:text="${pengeluaran == null} ? 'Simpan pengeluaran' : 'Simpan perubahan'">Simpan</button>
+                    <a class="btn" th:href="@{/staff/pengeluaran}">Batal</a>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

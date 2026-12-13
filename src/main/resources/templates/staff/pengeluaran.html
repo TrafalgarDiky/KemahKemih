@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Pengeluaran')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pengeluaran')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Pengeluaran')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2 th:text="${roleLogin == 'PEMILIK'} ? 'Daftar pengeluaran' : 'Pengeluaran yang saya catat'">Daftar pengeluaran</h2>
+                    <p class="redup kecil" th:text="${#lists.size(daftarPengeluaran)} + ' catatan' + ${bulan == '' ? ' dari semua bulan' : ''}">5 catatan</p>
+                </div>
+                <div class="aksi-cepat">
+                    <form class="pilih-bulan" th:action="@{/staff/pengeluaran}" method="get">
+                        <input type="month" name="bulan" th:value="${bulan}" th:max="${#temporals.format(hariIni, 'yyyy-MM')}" aria-label="Pilih bulan">
+                        <input type="hidden" name="jenis" th:value="${jenis}" th:if="${jenis != ''}">
+                        <button class="btn" type="submit">Lihat</button>
+                    </form>
+                    <a class="btn btn-utama" th:href="@{/staff/pengeluaran/tambah}"><i class="ph ph-plus"></i>Catat pengeluaran</a>
+                </div>
+            </div>
+
+            <nav class="saring" aria-label="Saring jenis">
+                <a class="btn btn-kecil" th:classappend="${jenis == ''} ? 'terpilih'" th:href="@{/staff/pengeluaran(bulan=${bulan})}">Semua</a>
+                <a class="btn btn-kecil" th:each="j : ${daftarJenis}" th:classappend="${j == jenis} ? 'terpilih'"
+                   th:href="@{/staff/pengeluaran(bulan=${bulan},jenis=${j})}" th:text="${j}">Perawatan</a>
+            </nav>
+
+            <p class="kosong" th:if="${#lists.isEmpty(daftarPengeluaran)}">Tidak ada pengeluaran yang cocok.
+                <a th:if="${bulan != '' or jenis != ''}" th:href="@{/staff/pengeluaran(bulan='')}">Lihat semua bulan</a></p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(daftarPengeluaran)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Dicatat oleh</th><th class="kanan">Jumlah</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${daftarPengeluaran}">
+                        <td class="redup" th:text="${p.idPengeluaran}">PG001</td>
+                        <td th:text="${@formatTanggal.rentang(p.tglPengeluaran, p.tglPengeluaran)}">20 Des 2026</td>
+                        <td class="tebal" th:title="${p.keterangan}" th:text="${#strings.abbreviate(p.keterangan, 45)}">Cuci tenda</td>
+                        <td th:text="${p.jenisPengeluaran}">Perawatan</td>
+                        <td th:text="${p.staff.namaStaff}">Suep</td>
+                        <td class="tebal kanan" th:text="'Rp ' + ${#numbers.formatInteger(p.jumlah, 1, 'POINT')}">Rp 50.000</td>
+                        <td>
+                            <div class="aksi-baris">
+                                <a class="btn btn-kecil" th:href="@{/staff/pengeluaran/{id}/ubah(id=${p.idPengeluaran})}"><i class="ph ph-pencil-simple"></i>Ubah</a>
+                                <form th:action="@{/staff/pengeluaran/{id}/hapus(id=${p.idPengeluaran})}" method="post"
+                                      th:attr="data-konfirmasi=${'Hapus pengeluaran ' + p.idPengeluaran + '? Data yang dihapus tidak bisa dikembalikan.'}">
+                                    <button type="submit" class="btn btn-kecil btn-bahaya" th:attr="aria-label=${'Hapus ' + p.idPengeluaran}"><i class="ph ph-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr class="tebal"><td colspan="5">Total</td><td class="kanan" th:text="'Rp ' + ${#numbers.formatInteger(total, 1, 'POINT')}">Rp 50.000</td><td></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
