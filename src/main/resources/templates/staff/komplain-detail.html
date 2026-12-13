@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Komplain ' + k.idKomplain})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('komplain')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Komplain ' + k.idKomplain})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi">
+            <section class="kaca panel-lebar pesanan-aktif" th:with="selesai=${k.status == 'Selesai'}">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="'Diajukan ' + ${@formatTanggal.rentang(k.tglKomplain, k.tglKomplain)}">Diajukan 20 Des 2026</p>
+                        <h2 th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</h2>
+                        <p class="redup" th:if="${k.staff != null}" th:text="'Ditangani ' + ${k.staff.namaStaff}">Ditangani Suep</p>
+                    </div>
+                    <span th:replace="~{fragments/chip :: status(${k.status})}"></span>
+                </div>
+
+                <div>
+                    <p class="redup kecil">Isi komplain</p>
+                    <p class="keterangan" th:text="${k.isiKomplain}">Resleting tenda macet</p>
+                </div>
+
+                <!-- masih berjalan: tanggapan bisa diubah -->
+                <form class="formulir-isi formulir-tanggapan" th:unless="${selesai}" th:action="@{/staff/komplain/{id}/tanggapi(id=${k.idKomplain})}" method="post">
+                    <div>
+                        <label for="tanggapan">Tanggapan toko</label>
+                        <textarea id="tanggapan" name="tanggapan" rows="5" maxlength="1000" th:text="${tanggapan}" placeholder="Tenda akan ditukar hari ini"></textarea>
+                        <p class="redup kecil bantuan">Wajib diisi sebelum komplain diselesaikan.</p>
+                    </div>
+                    <!-- satu form dua tombol: value tombol yang diklik terkirim sebagai status -->
+                    <div class="aksi-cepat">
+                        <button class="btn" type="submit" name="status" value="Diproses" th:text="${k.status == 'Baru'} ? 'Mulai proses' : 'Simpan tanggapan'">Mulai proses</button>
+                        <button class="btn btn-utama" type="submit" name="status" value="Selesai"><i class="ph ph-check"></i>Selesaikan</button>
+                    </div>
+                </form>
+
+                <!-- sudah selesai: tanggapan hanya dibaca -->
+                <th:block th:if="${selesai}">
+                    <div>
+                        <p class="redup kecil">Tanggapan toko</p>
+                        <p class="keterangan" th:text="${k.tanggapan ?: '-'}">Tenda sudah ditukar</p>
+                    </div>
+                    <form th:action="@{/staff/komplain/{id}/buka-lagi(id=${k.idKomplain})}" method="post"
+                          th:attr="data-konfirmasi=${'Buka lagi komplain ' + k.idKomplain + '?'}">
+                        <button class="btn" type="submit">Buka lagi</button>
+                    </form>
+                </th:block>
+            </section>
+
+            <div class="kolom-samping">
+                <section class="kaca panel proses">
+                    <h2 th:text="'Pesanan ' + ${p.idPenyewaan}">Pesanan SW014</h2>
+                    <dl class="rincian">
+                        <dt>Sewa</dt><dd th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">18–20 Des 2026</dd>
+                        <dt>Status</dt><dd th:text="${p.status}">Disewa</dd>
+                        <dt>Barang</dt><dd><span class="baris" th:each="d : ${p.details}" th:text="${d.jumlah} + ' ' + ${d.barang.namaBarang}">1 Tenda Dome</span></dd>
+                        <dt>No. HP</dt><dd th:text="${p.pelanggan.noHp}">081298765401</dd>
+                    </dl>
+                    <a class="btn" th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
+                </section>
+
+                <a th:href="@{/staff/komplain}">← Kembali ke daftar</a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

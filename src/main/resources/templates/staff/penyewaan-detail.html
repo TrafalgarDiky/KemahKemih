@@ -126,6 +126,7 @@
                     </dl>
                 </section>
 
+                <a th:if="${p.status != 'Dibatalkan'}" th:href="@{/staff/komplain/tambah(idPenyewaan=${p.idPenyewaan})}">Catat komplain pelanggan</a>
                 <a th:href="@{/staff/penyewaan}">← Kembali ke daftar</a>
             </div>
         </div>
