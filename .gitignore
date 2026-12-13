@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Foto barang yang di-upload ###
+/uploads/

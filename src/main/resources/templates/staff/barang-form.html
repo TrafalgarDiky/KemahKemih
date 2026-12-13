@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!-- dipakai untuk tambah DAN ubah. Kalau ada ${barang}, berarti sedang mengubah -->
+<head th:replace="~{fragments/kepala :: kepala(${barang == null ? 'Tambah Barang' : 'Ubah Barang'})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('barang')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${barang == null ? 'Tambah barang' : 'Ubah barang'})}"></header>
+
+        <!-- enctype multipart wajib supaya file foto ikut terkirim -->
+        <form class="kaca panel formulir" th:object="${form}" method="post" enctype="multipart/form-data" novalidate
+              th:action="${barang == null} ? @{/staff/barang/tambah} : @{/staff/barang/{id}/ubah(id=${barang.idBarang})}">
+
+            <div class="formulir-foto">
+                <label for="fileFoto">Foto barang <span class="redup">(opsional)</span></label>
+                <div class="gambar-barang" id="pratinjauFoto">
+                    <img th:if="${barang != null and barang.foto != null}" th:src="@{/uploads/{f}(f=${barang.foto})}" alt="Foto saat ini">
+                    <i class="ph ph-image" th:unless="${barang != null and barang.foto != null}"></i>
+                </div>
+                <input id="fileFoto" name="fileFoto" type="file" accept="image/jpeg,image/png,image/webp" data-pratinjau="pratinjauFoto">
+                <p class="redup mini">JPG, PNG, atau WEBP, maksimal 2 MB</p>
+                <p class="salah" id="salahFoto" role="alert"><th:block th:if="${#fields.hasErrors('fileFoto')}" th:errors="*{fileFoto}"></th:block></p>
+            </div>
+
+            <div class="formulir-isi">
+                <div>
+                    <label for="namaBarang">Nama barang</label>
+                    <input id="namaBarang" th:field="*{namaBarang}" th:errorclass="tidak-valid" maxlength="100" placeholder="Tenda Dome 4 Orang">
+                    <p class="salah" th:if="${#fields.hasErrors('namaBarang')}" th:errors="*{namaBarang}"></p>
+                </div>
+
+                <div>
+                    <label for="kategori">Kategori</label>
+                    <!-- th:field otomatis memilih option yang sesuai data -->
+                    <select id="kategori" th:field="*{kategori}" th:errorclass="tidak-valid">
+                        <option value="">Pilih kategori</option>
+                        <option th:each="k : ${daftarKategori}" th:value="${k}" th:text="${k}">Tenda</option>
+                    </select>
+                    <p class="salah" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}"></p>
+                </div>
+
+                <div class="formulir-dua">
+                    <div>
+                        <label for="hargaSewaPerHari">Harga sewa per hari (Rp)</label>
+                        <input id="hargaSewaPerHari" type="number" min="1000" step="500" th:field="*{hargaSewaPerHari}" th:errorclass="tidak-valid" placeholder="35000">
+                        <p class="salah" th:if="${#fields.hasErrors('hargaSewaPerHari')}" th:errors="*{hargaSewaPerHari}"></p>
+                    </div>
+                    <div>
+                        <label for="stok">Stok</label>
+                        <input id="stok" type="number" min="0" th:field="*{stok}" th:errorclass="tidak-valid" placeholder="8">
+                        <p class="salah" th:if="${#fields.hasErrors('stok')}" th:errors="*{stok}"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="deskripsi">Deskripsi <span class="redup">(opsional)</span></label>
+                    <textarea id="deskripsi" rows="4" th:field="*{deskripsi}" th:errorclass="tidak-valid" placeholder="Kapasitas, bahan, kelengkapan"></textarea>
+                    <p class="salah" th:if="${#fields.hasErrors('deskripsi')}" th:errors="*{deskripsi}"></p>
+                </div>
+
+                <div class="aksi-cepat">
+                    <button class="btn btn-utama" type="submit" th:text="${barang == null} ? 'Tambah barang' : 'Simpan perubahan'">Simpan</button>
+                    <a class="btn" th:href="@{/staff/barang}">Batal</a>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

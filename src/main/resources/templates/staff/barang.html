@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Barang')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('barang')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Barang')}"></header>
+
+        <!-- pesan setelah tambah / ubah / hapus (dikirim lewat flash attribute, tampil sekali saja) -->
+        <p class="pesan sukses" role="status" th:if="${pesanSukses}"><i class="ph ph-check-circle"></i><span th:text="${pesanSukses}">Tersimpan</span></p>
+        <p class="pesan gagal" role="alert" th:if="${pesanError}"><i class="ph ph-warning-circle"></i><span th:text="${pesanError}">Gagal</span></p>
+
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Daftar barang</h2>
+                    <p class="redup kecil" th:text="${#lists.size(daftarBarang)} + ' barang'">6 barang</p>
+                </div>
+                <div class="aksi-cepat">
+                    <form class="cari" th:action="@{/staff/barang}" method="get" role="search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="search" name="cari" th:value="${cari}" placeholder="Cari nama barang…" aria-label="Cari nama barang">
+                        <!-- kategori yang sedang dipilih ikut terkirim saat mencari -->
+                        <input type="hidden" name="kategori" th:value="${kategori}" th:if="${kategori != ''}">
+                    </form>
+                    <a class="btn btn-utama" th:href="@{/staff/barang/tambah}"><i class="ph ph-plus"></i>Tambah barang</a>
+                </div>
+            </div>
+
+            <!-- saring berdasarkan kategori -->
+            <nav class="saring" aria-label="Saring kategori">
+                <a class="btn btn-kecil" th:classappend="${kategori == ''} ? 'terpilih'" th:href="@{/staff/barang(cari=${cari})}">Semua</a>
+                <a class="btn btn-kecil" th:each="k : ${daftarKategori}" th:classappend="${k == kategori} ? 'terpilih'"
+                   th:href="@{/staff/barang(cari=${cari},kategori=${k})}" th:text="${k}">Tenda</a>
+            </nav>
+
+            <p class="kosong" th:if="${#lists.isEmpty(daftarBarang)}">Tidak ada barang yang cocok.
+                <a th:if="${cari != '' or kategori != ''}" th:href="@{/staff/barang}">Tampilkan semua</a></p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(daftarBarang)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Barang</th><th>Kategori</th><th>Harga / hari</th><th>Stok</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${daftarBarang}">
+                        <td class="redup" th:text="${b.idBarang}">B001</td>
+                        <td>
+                            <div class="sel-barang">
+                                <div th:replace="~{fragments/gambar-barang :: gambar(${b})}"></div>
+                                <div>
+                                    <span class="baris tebal" th:text="${b.namaBarang}">Tenda Dome 4 Orang</span>
+                                    <span class="baris redup mini" th:text="${#strings.abbreviate(b.deskripsi, 60)}">Tenda double layer</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${b.kategori}">Tenda</td>
+                        <td class="tebal" th:text="'Rp ' + ${#numbers.formatInteger(b.hargaSewaPerHari, 1, 'POINT')}">Rp 35.000</td>
+                        <td><span class="chip" th:classappend="${b.stok <= 2 ? 'merah' : (b.stok == 3 ? 'amber' : 'hijau')}"
+                                  th:text="${b.stok == 0} ? 'Habis' : ${b.stok}">8</span></td>
+                        <td>
+                            <div class="aksi-baris">
+                                <a class="btn btn-kecil" th:href="@{/staff/barang/{id}/ubah(id=${b.idBarang})}"><i class="ph ph-pencil-simple"></i>Ubah</a>
+                                <!-- hapus memakai POST, konfirmasinya diatur di panel.js -->
+                                <form th:action="@{/staff/barang/{id}/hapus(id=${b.idBarang})}" method="post"
+                                      th:attr="data-konfirmasi=${'Hapus ' + b.namaBarang + '? Data yang dihapus tidak bisa dikembalikan.'}">
+                                    <button type="submit" class="btn btn-kecil btn-bahaya" th:attr="aria-label=${'Hapus ' + b.namaBarang}"><i class="ph ph-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

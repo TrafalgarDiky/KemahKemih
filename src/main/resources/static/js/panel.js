@@ -42,3 +42,36 @@ if (sidebar) {
     });
   });
 }
+
+// ================= KONFIRMASI HAPUS =================
+// berlaku untuk semua <form data-konfirmasi="pertanyaan">
+document.querySelectorAll("form[data-konfirmasi]").forEach((form) => {
+  form.addEventListener("submit", (e) => {
+    if (!confirm(form.dataset.konfirmasi)) e.preventDefault();
+  });
+});
+
+// ================= PRATINJAU FOTO SEBELUM DI-UPLOAD =================
+document.querySelectorAll("input[data-pratinjau]").forEach((input) => {
+  const kotak = document.getElementById(input.dataset.pratinjau);
+  const isiAwal = kotak.innerHTML;
+  const salah = document.getElementById("salahFoto");
+
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    salah.textContent = "";
+    kotak.innerHTML = isiAwal;
+    if (!file) return;
+
+    // dicek juga di server (FotoService), di sini supaya pengguna langsung tahu
+    if (file.size > 2 * 1024 * 1024) {
+      salah.textContent = "Ukuran foto maksimal 2 MB";
+      input.value = "";
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "Pratinjau foto";
+    img.src = URL.createObjectURL(file);
+    kotak.replaceChildren(img);
+  });
+});
