@@ -90,3 +90,13 @@ document.querySelectorAll("[data-mode]").forEach((btn) =>
 document.querySelector("[data-tutup]").addEventListener("click", tutupModal);
 modal.addEventListener("click", (e) => { if (e.target === modal) tutupModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupModal(); });
+
+// pop-up sudah dibuka dari server (login gagal, belum login, isian daftar salah, dst.)
+if (modal.classList.contains("buka")) {
+  bukaModal(authBox.classList.contains("mode-daftar") ? "daftar" : "masuk");
+}
+
+// hapus ?gagal, ?keluar, dst. dari alamat supaya pesannya tidak muncul lagi saat di-refresh
+if (location.pathname === "/" && location.search) {
+  history.replaceState(null, "", "/" + location.hash);
+}

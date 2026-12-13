@@ -29,14 +29,14 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
-                .loginPage("/login")                     // pakai halaman login buatan kita
+                .loginPage("/login")                     // diarahkan HomeController ke pop-up di landing page
                 .successHandler(this::arahkanSesuaiRole) // setelah login, arahkan sesuai role
-                .failureUrl("/login?error")
+                .failureUrl("/?gagal")                   // kembali ke pop-up dengan pesan salah
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
+                .logoutSuccessUrl("/?keluar")            // setelah keluar kembali ke landing page
                 .permitAll()
             )
             .exceptionHandling(ex -> ex.accessDeniedPage("/akses-ditolak"));

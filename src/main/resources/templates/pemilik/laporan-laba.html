@@ -1,19 +1,16 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Laporan Laba — KemahKemih</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/kepala :: kepala('Laporan Laba')}"></head>
 <body>
-<div th:replace="~{fragments/header :: topbar}"></div>
-<div class="container">
-    <div class="card">
-        <h1>Laporan Laba</h1>
-        <p class="muted">Halaman ini khusus Pemilik. Isinya dibuat di tahap laporan.</p>
-        <p style="margin-top:16px"><a th:href="@{/staff/dashboard}">← Kembali ke dashboard</a></p>
-    </div>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('laporan-laba')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Laporan laba')}"></header>
+        <section class="kaca panel">
+            <p class="kosong">Isi laporan dibuat di tahap laporan.</p>
+        </section>
+    </main>
 </div>
 </body>
 </html>

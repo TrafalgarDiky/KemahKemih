@@ -1,19 +1,17 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Akses Ditolak — KemahKemih</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/kepala :: kepala('Akses Ditolak')}"></head>
 <body>
-<div th:replace="~{fragments/header :: topbar}"></div>
-<div class="container">
-    <div class="card">
+<main class="tengah">
+    <div class="kaca kartu-info">
+        <i class="ph ph-lock-key"></i>
         <h1>Akses ditolak</h1>
-        <p class="muted">Akun kamu tidak punya izin untuk membuka halaman ini.</p>
-        <p style="margin-top:16px"><a href="javascript:history.back()">← Kembali</a></p>
+        <p class="redup">Akun kamu tidak punya izin untuk membuka halaman ini, atau sesi kamu sudah berakhir.</p>
+        <!-- tujuan tombol mengikuti role yang sedang login -->
+        <a class="btn btn-utama" th:if="${roleLogin == null}" th:href="@{/}">Ke halaman utama</a>
+        <a class="btn btn-utama" th:if="${roleLogin == 'PELANGGAN'}" th:href="@{/pelanggan/beranda}">Kembali ke beranda</a>
+        <a class="btn btn-utama" th:if="${roleLogin == 'PEMILIK' or roleLogin == 'KARYAWAN'}" th:href="@{/staff/dashboard}">Kembali ke dashboard</a>
     </div>
-</div>
+</main>
 </body>
 </html>

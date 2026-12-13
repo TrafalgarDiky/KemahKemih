@@ -46,6 +46,9 @@
     </div>
 </header>
 
+<!-- pesan singkat setelah keluar, hilang sendiri (animasi CSS) -->
+<p class="pesan-keluar" role="status" th:if="${param.keluar != null and namaLogin == null}"><i class="ph ph-check-circle"></i>Kamu sudah keluar. Sampai jumpa lagi!</p>
+
 <!-- ================= 1. SUNRISE: PERKENALAN + KELEBIHAN ================= -->
 <section class="parallax" id="beranda">
     <div class="bg bg-sunrise"></div>
@@ -191,8 +194,15 @@
 </section>
 
 <!-- ================= POP-UP MASUK / DAFTAR (model slide) ================= -->
-<div class="modal" id="modalAkun" aria-hidden="true">
-    <div class="auth-box" id="authBox" role="dialog" aria-modal="true">
+<!-- "awal" menentukan pop-up langsung terbuka atau tidak saat halaman dimuat:
+     /?masuk, /?gagal, /?terdaftar -> form masuk;  /?daftar atau isian daftar salah -> form daftar -->
+<div class="modal" id="modalAkun" aria-hidden="true"
+     th:with="awal=${namaLogin != null ? '' :
+                    (bukaDaftar == true or param.daftar != null ? 'daftar' :
+                    (param.masuk != null or param.gagal != null or param.terdaftar != null ? 'masuk' : ''))}"
+     th:classappend="${awal != ''} ? 'buka'">
+    <div class="auth-box" id="authBox" role="dialog" aria-modal="true" aria-label="Masuk atau daftar"
+         th:classappend="${awal == 'daftar'} ? 'mode-daftar'">
         <button type="button" class="tutup" data-tutup aria-label="Tutup"><i class="ph ph-x"></i></button>
 
         <!-- FORM MASUK -->
@@ -200,6 +210,9 @@
             <form th:action="@{/login}" method="post">
                 <h3>Masuk</h3>
                 <p class="sub">Gunakan akun KemahKemih kamu.</p>
+
+                <p class="info-form gagal" role="alert" th:if="${param.gagal != null}">Username atau password salah.</p>
+                <p class="info-form sukses" role="status" th:if="${param.terdaftar != null}">Pendaftaran berhasil, silakan masuk.</p>
 
                 <label for="m-username">Username</label>
                 <input id="m-username" name="username" required>
@@ -214,43 +227,51 @@
 
         <!-- FORM DAFTAR -->
         <div class="form-pane pane-daftar">
-            <form th:action="@{/daftar}" method="post">
+            <form th:action="@{/daftar}" th:object="${form}" method="post">
                 <h3>Daftar Akun</h3>
                 <p class="sub">Data sesuai KTP, dipakai sebagai jaminan penyewaan.</p>
 
                 <div class="dua-kolom">
                     <div>
                         <label for="d-ktp">No. KTP</label>
-                        <input id="d-ktp" name="noKtp" maxlength="16" placeholder="16 digit" required>
+                        <input id="d-ktp" th:field="*{noKtp}" th:errorclass="tidak-valid" maxlength="16" placeholder="16 digit" required>
+                        <p class="salah" th:if="${#fields.hasErrors('noKtp')}" th:errors="*{noKtp}"></p>
                     </div>
                     <div>
                         <label for="d-nama">Nama Lengkap</label>
-                        <input id="d-nama" name="namaPelanggan" required>
+                        <input id="d-nama" th:field="*{namaPelanggan}" th:errorclass="tidak-valid" required>
+                        <p class="salah" th:if="${#fields.hasErrors('namaPelanggan')}" th:errors="*{namaPelanggan}"></p>
                     </div>
                     <div>
                         <label for="d-hp">No. HP</label>
-                        <input id="d-hp" name="noHp" placeholder="08xxxxxxxxxx" required>
+                        <input id="d-hp" th:field="*{noHp}" th:errorclass="tidak-valid" placeholder="08xxxxxxxxxx" required>
+                        <p class="salah" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
                     </div>
                     <div>
                         <label for="d-email">Email <span class="opsional">(opsional)</span></label>
-                        <input id="d-email" name="email" type="email">
+                        <input id="d-email" th:field="*{email}" th:errorclass="tidak-valid" type="email">
+                        <p class="salah" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
                     </div>
                 </div>
 
                 <label for="d-alamat">Alamat</label>
-                <input id="d-alamat" name="alamat" required>
+                <input id="d-alamat" th:field="*{alamat}" th:errorclass="tidak-valid" required>
+                <p class="salah" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></p>
 
                 <label for="d-username">Username</label>
-                <input id="d-username" name="username" required>
+                <input id="d-username" th:field="*{username}" th:errorclass="tidak-valid" required>
+                <p class="salah" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
 
                 <div class="dua-kolom">
                     <div>
                         <label for="d-password">Password</label>
-                        <input id="d-password" name="password" type="password" required>
+                        <input id="d-password" th:field="*{password}" th:errorclass="tidak-valid" type="password" required>
+                        <p class="salah" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
                     </div>
                     <div>
                         <label for="d-ulang">Ulangi Password</label>
-                        <input id="d-ulang" name="konfirmasiPassword" type="password" required>
+                        <input id="d-ulang" th:field="*{konfirmasiPassword}" th:errorclass="tidak-valid" type="password" required>
+                        <p class="salah" th:if="${#fields.hasErrors('konfirmasiPassword')}" th:errors="*{konfirmasiPassword}"></p>
                     </div>
                 </div>
 

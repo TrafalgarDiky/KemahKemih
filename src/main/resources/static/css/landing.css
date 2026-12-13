@@ -146,6 +146,18 @@ button{font-family:inherit}
 .overlay-kanan{right:0}
 .auth-box.mode-daftar .overlay-kanan{transform:translateX(20%)}
 
+/* pesan di dalam form */
+.form-pane input.tidak-valid{border-color:#D9534F;background:#FFF8F7}
+.form-pane .salah{margin-top:4px;font-size:12px;line-height:1.4;color:#9B2C22}
+.info-form{margin:12px 0 4px;padding:11px 14px;border-radius:10px;font-size:14px}
+.info-form.gagal{background:#FBE3E1;color:#9B2C22}
+.info-form.sukses{background:#FBEBDB;color:#7A3D12}
+
+/* pesan setelah keluar */
+.pesan-keluar{position:fixed;top:92px;left:50%;z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:999px;background:rgba(22,27,54,.92);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14px;transform:translateX(-50%);animation:pesan-hilang 5s forwards}
+.pesan-keluar i{font-size:20px;color:var(--amber)}
+@keyframes pesan-hilang{0%,85%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+
 /* ===== RESPONSIF ===== */
 @media(max-width:960px){
   .kelebihan{grid-template-columns:repeat(2,1fr)}
