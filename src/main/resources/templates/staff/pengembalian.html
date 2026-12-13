@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala('Pengembalian')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pengembalian')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar('Pengembalian')}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <!-- ===== MASIH DI PELANGGAN ===== -->
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Belum kembali</h2>
+                    <p class="redup kecil">Pilih pesanan yang barangnya sudah dibawa kembali ke toko.</p>
+                </div>
+            </div>
+
+            <p class="kosong" th:if="${#lists.isEmpty(belumKembali)}">Tidak ada barang yang sedang disewa.</p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(belumKembali)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Pelanggan</th><th>Tanggal sewa</th><th>Batas kembali</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${belumKembali}" th:with="sisa=${sisaHari[p.idPenyewaan]}">
+                        <td class="tebal"><a th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}" th:text="${p.idPenyewaan}">SW014</a></td>
+                        <td>
+                            <span class="baris" th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</span>
+                            <span class="baris redup mini" th:text="${p.pelanggan.noHp}">081298765401</span>
+                        </td>
+                        <td th:text="${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">18–20 Des 2026</td>
+                        <td>
+                            <span class="chip merah" th:if="${sisa < 0}" th:text="'Telat ' + ${-sisa} + ' hari'">Telat 2 hari</span>
+                            <span class="chip amber" th:if="${sisa == 0}">Hari ini</span>
+                            <span class="chip abu" th:if="${sisa > 0}" th:text="${sisa} + ' hari lagi'">2 hari lagi</span>
+                        </td>
+                        <td class="kanan"><a class="btn btn-kecil btn-utama" th:href="@{/staff/pengembalian/tambah(idPenyewaan=${p.idPenyewaan})}">Catat</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== RIWAYAT ===== -->
+        <section class="kaca panel">
+            <div class="panel-judul">
+                <div>
+                    <h2>Riwayat pengembalian</h2>
+                    <p class="redup kecil" th:text="${#lists.size(riwayat)} + ' pengembalian, terbaru di atas'">5 pengembalian</p>
+                </div>
+                <form class="cari" th:action="@{/staff/pengembalian}" method="get" role="search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="search" name="cari" th:value="${cari}" placeholder="ID atau nama pelanggan…" aria-label="Cari pengembalian">
+                    <input type="hidden" name="denda" th:value="${denda}" th:if="${denda != ''}">
+                </form>
+            </div>
+
+            <nav class="saring" aria-label="Saring denda">
+                <a class="btn btn-kecil" th:classappend="${denda != 'belum'} ? 'terpilih'" th:href="@{/staff/pengembalian(cari=${cari})}">Semua</a>
+                <a class="btn btn-kecil" th:classappend="${denda == 'belum'} ? 'terpilih'" th:href="@{/staff/pengembalian(cari=${cari},denda='belum')}">Denda belum dibayar</a>
+            </nav>
+
+            <p class="kosong" th:if="${#lists.isEmpty(riwayat)}">
+                <th:block th:text="${cari == '' and denda == ''} ? 'Belum ada pengembalian.' : 'Tidak ada pengembalian yang cocok.'"></th:block>
+                <a th:if="${cari != '' or denda != ''}" th:href="@{/staff/pengembalian}">Tampilkan semua</a></p>
+
+            <div class="tabel-bungkus" th:unless="${#lists.isEmpty(riwayat)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Pelanggan</th><th>Kembali</th><th>Denda</th><th>Bayar denda</th><th><span class="sr-only">Aksi</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="k : ${riwayat}">
+                        <td>
+                            <span class="baris tebal" th:text="${k.idPengembalian}">KB001</span>
+                            <span class="baris redup mini" th:text="${k.penyewaan.idPenyewaan}">SW014</span>
+                        </td>
+                        <td th:text="${k.penyewaan.pelanggan.namaPelanggan}">Andi Bersari</td>
+                        <td>
+                            <span class="baris" th:text="${@formatTanggal.rentang(k.tglKembali, k.tglKembali)}">20 Des 2026</span>
+                            <span class="baris redup mini" th:text="${k.hariTerlambat > 0 ? 'Telat ' + k.hariTerlambat + ' hari' : 'Tepat waktu'}">Tepat waktu</span>
+                        </td>
+                        <td class="tebal" th:text="'Rp ' + ${#numbers.formatInteger(k.totalDenda, 1, 'POINT')}">Rp 0</td>
+                        <td><span th:replace="~{fragments/chip :: status(${k.statusBayarDenda ?: 'Tanpa Denda'})}"></span></td>
+                        <td class="kanan"><a class="btn btn-kecil" th:href="@{/staff/pengembalian/{id}(id=${k.idPengembalian})}">Buka</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

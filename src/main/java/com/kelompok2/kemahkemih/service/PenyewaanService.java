@@ -202,16 +202,31 @@ public class PenyewaanService {
         Penyewaan p = kunci(id, usernameStaff);
         pastikan(belumKeluar(p), "Pesanan ini sudah tidak bisa dibatalkan");
         p.setStatus("Dibatalkan");
-        kembalikanStok(p);
+        kembalikanStok(p, Map.of());
     }
 
-    private void kembalikanStok(Penyewaan p) {
+    // barang sudah kembali ke toko. dipanggil PengembalianService dalam transaksi yang sama
+    @Transactional
+    public Penyewaan selesaikan(String id, Map<String, Integer> hilang, String usernameStaff) {
+        Penyewaan p = kunci(id, usernameStaff);
+        pastikan("Disewa".equals(p.getStatus()), "Pesanan ini tidak sedang disewa");
+        p.setStatus("Selesai");
+        kembalikanStok(p, hilang);
+        return p;
+    }
+
+    // hilang: id barang -> unit yang hilang / rusak berat, jadi tidak masuk stok lagi
+    private void kembalikanStok(Penyewaan p, Map<String, Integer> hilang) {
         p.getDetails().stream()
                 .sorted((a, b) -> a.getBarang().getIdBarang().compareTo(b.getBarang().getIdBarang()))
                 .forEach(d -> {
                     Barang barang = d.getBarang();
+                    Integer isian = hilang.get(barang.getIdBarang());
+                    int jumlahHilang = isian == null ? 0 : isian;
+                    pastikan(jumlahHilang >= 0 && jumlahHilang <= d.getJumlah(),
+                            "Unit hilang " + barang.getNamaBarang() + " harus antara 0 dan " + d.getJumlah());
                     entityManager.refresh(barang, LockModeType.PESSIMISTIC_WRITE);
-                    barang.setStok(barang.getStok() + d.getJumlah());
+                    barang.setStok(barang.getStok() + d.getJumlah() - jumlahHilang);
                 });
     }
 

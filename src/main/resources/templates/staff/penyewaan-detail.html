@@ -103,7 +103,10 @@
                         <p class="redup kecil">Barang sedang dipakai pelanggan. Catat pengembalian saat barang kembali ke toko.</p>
                         <a class="btn btn-utama" th:href="@{/staff/pengembalian/tambah(idPenyewaan=${p.idPenyewaan})}"><i class="ph ph-hand-coins"></i>Catat pengembalian</a>
                     </th:block>
-                    <p class="redup kecil" th:if="${p.status == 'Selesai'}">Pesanan sudah selesai.</p>
+                    <th:block th:if="${p.status == 'Selesai'}">
+                        <p class="redup kecil">Barang sudah kembali dan pesanan selesai.</p>
+                        <a class="btn" th:href="@{/staff/pengembalian(cari=${p.idPenyewaan})}">Lihat pengembalian</a>
+                    </th:block>
                     <p class="redup kecil" th:if="${p.status == 'Dibatalkan'}"
                        th:text="${lunas} ? 'Pesanan dibatalkan setelah dibayar. Pastikan uang pelanggan sudah dikembalikan.' : 'Pesanan dibatalkan.'">Pesanan dibatalkan.</p>
 

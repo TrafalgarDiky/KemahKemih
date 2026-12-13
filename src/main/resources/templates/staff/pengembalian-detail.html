@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/kepala :: kepala(${'Pengembalian ' + k.idPengembalian})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('pengembalian')}"></aside>
+
+    <main class="isi">
+        <header th:replace="~{fragments/topbar :: topbar(${'Pengembalian ' + k.idPengembalian})}"></header>
+        <th:block th:replace="~{fragments/pesan :: pesan}"></th:block>
+
+        <div class="dua-sisi">
+            <section class="kaca panel-lebar pesanan-aktif">
+                <div class="pesanan-judul">
+                    <div>
+                        <p class="redup kecil" th:text="'Pesanan ' + ${p.idPenyewaan}">Pesanan SW014</p>
+                        <h2 th:text="${p.pelanggan.namaPelanggan}">Andi Bersari</h2>
+                        <p class="redup" th:text="'Sewa ' + ${@formatTanggal.rentang(p.tglSewa, p.tglRencanaKembali)}">Sewa 18–20 Des 2026</p>
+                    </div>
+                    <span th:replace="~{fragments/chip :: status(${k.statusBayarDenda ?: 'Tanpa Denda'})}"></span>
+                </div>
+
+                <div class="info-grid">
+                    <div>
+                        <p class="redup kecil">Barang kembali</p>
+                        <p class="tebal" th:text="${@formatTanggal.rentang(k.tglKembali, k.tglKembali)}">20 Des 2026</p>
+                        <p class="kecil" th:text="${k.hariTerlambat > 0 ? 'Telat ' + k.hariTerlambat + ' hari' : 'Tepat waktu'}">Tepat waktu</p>
+                    </div>
+                    <div>
+                        <p class="redup kecil">Diterima oleh</p>
+                        <p class="tebal" th:text="${k.staff.namaStaff}">Suep</p>
+                    </div>
+                </div>
+
+                <div class="tabel-bungkus">
+                    <table>
+                        <thead><tr><th>Barang</th><th class="kanan">Jumlah disewa</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${p.details}">
+                            <td class="tebal" th:text="${d.barang.namaBarang}">Tenda Dome 4 Orang</td>
+                            <td class="kanan" th:text="${d.jumlah}">1</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${k.keteranganKerusakan != null}">
+                    <p class="redup kecil">Keterangan</p>
+                    <p class="keterangan" th:text="${k.keteranganKerusakan}">Frame tenda patah satu</p>
+                </div>
+            </section>
+
+            <div class="kolom-samping">
+                <section class="kaca panel proses">
+                    <h2>Denda</h2>
+                    <div class="total-pesanan">
+                        <p class="redup kecil" th:text="'Telat Rp ' + ${#numbers.formatInteger(k.dendaKeterlambatan, 1, 'POINT')} + ' · rusak Rp ' + ${#numbers.formatInteger(k.dendaKerusakan, 1, 'POINT')}">Telat Rp 0 · rusak Rp 0</p>
+                        <strong th:text="'Rp ' + ${#numbers.formatInteger(k.totalDenda, 1, 'POINT')}">Rp 0</strong>
+                    </div>
+
+                    <p class="redup kecil" th:if="${k.statusBayarDenda == 'Lunas'}" th:text="'Sudah dibayar lewat ' + ${k.metodeBayarDenda} + '.'">Sudah dibayar lewat Cash.</p>
+
+                    <form th:if="${k.statusBayarDenda == 'Belum Bayar'}" th:action="@{/staff/pengembalian/{id}/bayar-denda(id=${k.idPengembalian})}" method="post"
+                          th:attr="data-konfirmasi=${'Denda ' + k.idPengembalian + ' sudah diterima?'}">
+                        <label for="metode">Metode bayar</label>
+                        <select id="metode" name="metode">
+                            <option value="Cash">Cash</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="QRIS">QRIS</option>
+                        </select>
+                        <button class="btn btn-utama" type="submit"><i class="ph ph-check"></i>Tandai denda lunas</button>
+                    </form>
+
+                    <a class="btn" th:href="@{/staff/penyewaan/{id}(id=${p.idPenyewaan})}">Lihat pesanan</a>
+                </section>
+
+                <a th:href="@{/staff/pengembalian}">← Kembali ke daftar</a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
